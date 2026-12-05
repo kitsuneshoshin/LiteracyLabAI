@@ -1,7 +1,7 @@
 const { getSupabaseAdmin } = require("./_lib/supabaseAdmin");
 const { requireUser, sendError } = require("./_lib/auth");
 const { computeTimeline, computeStreak } = require("./_lib/progressHistory");
-const { getMonthlyUsage } = require("./_lib/usage");
+const { getMonthlyUsage, getPlanCapabilities } = require("./_lib/usage");
 const { dedupeByTerm, buildQuiz } = require("./_lib/vocabQuiz");
 const { readVocabProgress, writeVocabProgress } = require("./_lib/vocabProgress");
 const { readVocabGame, writeVocabGame } = require("./_lib/vocabGame");
@@ -20,7 +20,9 @@ module.exports = async function handler(req, res) {
       res.setHeader("Allow", "GET, POST");
       return res.status(405).json({ error: "Method not allowed." });
     }
+    const startedAt = Date.now();
     const user = await requireUser(req);
+    const authMs = Date.now() - startedAt;
     const supabase = getSupabaseAdmin();
 
     // POST saves how well a learner knows their vocabulary words, so it follows them between devices.
@@ -74,15 +76,19 @@ module.exports = async function handler(req, res) {
     // The Games tab: only the saved game and the past pieces that can be battled, fetched at the same time. The full
     // history below reads up to 500 pieces with all their feedback and takes seconds; this reads a handful of rows.
     if (req.query.games) {
+      // Each step is timed (Server-Timing, readable in the browser) so a slow step shows up instead of being guessed at.
+      const timings = [["auth", authMs]];
+      const timed = (name, p) => { const t = Date.now(); return Promise.resolve(p).then((v) => { timings.push([name, Date.now() - t]); return v; }); };
       const [usage, game, rows] = await Promise.all([
-        getMonthlyUsage(supabase, user.id),
-        readVocabGame(supabase, user.id, childId),
-        supabase.from("submissions").select("id, kind, word_count, created_at, content, feedback")
-          .eq("profile_id", user.id).eq("child_id", childId).order("created_at", { ascending: false }).limit(GAMES_WINDOW),
+        timed("plan", getPlanCapabilities(supabase, user.id)),
+        timed("game", readVocabGame(supabase, user.id, childId)),
+        timed("pieces", supabase.from("submissions").select("id, kind, word_count, created_at, content, feedback")
+          .eq("profile_id", user.id).eq("child_id", childId).order("created_at", { ascending: false }).limit(GAMES_WINDOW)),
       ]);
       if (rows.error) throw rows.error;
       const caps = usage.capabilities;
       const vocabLocked = caps.vocabBank === false;
+      res.setHeader("Server-Timing", timings.concat([["total", Date.now() - startedAt]]).map(([n, ms]) => `${n};dur=${ms}`).join(", "));
       res.setHeader("Cache-Control", "no-store");
       return res.status(200).json({ vocabGame: vocabLocked ? null : game, vocabLocked, pieces: gamePieces(rows.data, caps.recentHistoryLimit) });
     }

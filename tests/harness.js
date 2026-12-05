@@ -63,6 +63,7 @@ function loadHandler(name, { plan = "free", used = 0, db, log, stripe, generate,
   });
   stub(lib("usage.js"), {
     getMonthlyUsage: async () => ({ used, cap: caps.monthlyCap, plan, capabilities: caps }),
+    getPlanCapabilities: async () => ({ plan, capabilities: caps }),
     FREE_MONTHLY_CAP: 3,
   });
   stub(lib("supabaseAdmin.js"), { getSupabaseAdmin: () => Object.assign(fakeSupabase(db || (() => ({ data: null })), log), supabaseExtras || {}) });

@@ -65,4 +65,13 @@ async function getMonthlyUsage(supabase, profileId) {
   return { used: Math.max(0, (count || 0) - (neverDelivered || 0)), cap: caps.monthlyCap + referralBonus, referralBonus, plan, capabilities: caps };
 }
 
-module.exports = { getMonthlyUsage, FREE_MONTHLY_CAP, ABANDONED_AFTER_MS };
+// Just what the account's plan allows, for screens that do not need this month's count (one small query instead of the
+// monthly tally's several): the same plan, the same admin rule and the same capabilities getMonthlyUsage returns.
+async function getPlanCapabilities(supabase, profileId) {
+  const { data: profile, error } = await supabase.from("profiles").select("plan, email").eq("id", profileId).single();
+  if (error) throw error;
+  const plan = ADMIN_EMAILS.includes((profile.email || "").toLowerCase()) ? "admin" : profile.plan;
+  return { plan, capabilities: capabilitiesFor(plan) };
+}
+
+module.exports = { getMonthlyUsage, getPlanCapabilities, FREE_MONTHLY_CAP, ABANDONED_AFTER_MS };

@@ -106,9 +106,37 @@ test("the piece chooser keeps the order, skips what cannot be battled and clips 
 
 test("wiring: the page asks for the light response and does not wait for a second request to open a piece", () => {
   const history = fs.readFileSync(path.join(__dirname, "..", "api", "history.js"), "utf8");
-  assert.match(history, /if \(req\.query\.games\) \{[\s\S]{0,400}Promise\.all\(\[\s*getMonthlyUsage\(supabase, user\.id\),\s*readVocabGame\(supabase, user\.id, childId\),/, "the three reads run at the same time");
+  assert.match(history, /if \(req\.query\.games\) \{[\s\S]{0,900}Promise\.all\(\[\s*timed\("plan", getPlanCapabilities\(supabase, user\.id\)\),\s*timed\("game", readVocabGame\(supabase, user\.id, childId\)\),/, "the three reads run at the same time, and only the plan lookup (not the monthly tally) is needed");
   const APP = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
   const ui = APP.slice(APP.indexOf("function BossPieces("), APP.indexOf("// Tell us what you think: a short form"));
   assert.match(ui, /\/api\/history\?childId=\$\{childId\}&games=1/);
   assert.ok(!/submissionId=/.test(ui), "opening a piece makes no second request");
+});
+
+test("the response says how long each step took, so a slow step can be seen", async () => {
+  const res = await get("core", [piece("a")]);
+  const timing = res.headers["Server-Timing"];
+  assert.ok(timing, "a Server-Timing header");
+  for (const name of ["auth", "plan", "game", "pieces", "total"]) assert.match(timing, new RegExp("(^|, )" + name + ";dur=[0-9]+"));
+});
+
+test("the plan lookup is one small query and gives the same plan and admin rule as the monthly tally", async () => {
+  // The shared test harness replaces this module with a stand-in, so load the real one.
+  delete require.cache[require.resolve("../api/_lib/usage")];
+  const real = require("../api/_lib/usage");
+  const ask = async (profile) => {
+    const log = [];
+    const sb = { from(t) { log.push(t); const chain = { select() { return chain; }, eq() { return chain; }, single: async () => ({ data: profile, error: null }) }; return chain; } };
+    return { r: await real.getPlanCapabilities(sb, "u1"), log };
+  };
+  const free = await ask({ plan: "free", email: "a@example.com" });
+  assert.equal(free.r.plan, "free");
+  assert.equal(free.r.capabilities.vocabBank, false);
+  assert.equal(free.r.capabilities.recentHistoryLimit, 10);
+  assert.deepEqual(free.log, ["profiles"], "one small query, not the monthly count");
+  const core = await ask({ plan: "core", email: "a@example.com" });
+  assert.equal(core.r.capabilities.vocabBank, true);
+  assert.equal(core.r.capabilities.recentHistoryLimit, 500);
+  const failing = { from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: null, error: new Error("nope") }) }) }) }) };
+  await assert.rejects(real.getPlanCapabilities(failing, "u"), /nope/);
 });
