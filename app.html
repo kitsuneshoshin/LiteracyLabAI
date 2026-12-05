@@ -3157,6 +3157,7 @@ function LeagueCard({ childId, session, online, canSync, tick }){
   }, [childId, online, canSync, tick, again]);
   function choose(out){
     setBusy(true);
+    setSt((s) => (s ? { ...s, state: out ? "out" : "start" } : s)); // shown at once; the server's answer follows
     authedFetch(session, "/api/history", { method: "POST", body: JSON.stringify({ childId, league: { out } }) })
       .then(() => setAgain((n) => n + 1)).catch(() => {}).finally(() => setBusy(false));
   }
