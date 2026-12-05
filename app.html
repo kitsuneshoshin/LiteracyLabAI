@@ -570,6 +570,14 @@ const COUNTRY_FLAG_CODE = {
   "🇨🇦 Canada": "ca", "🇦🇪 UAE & GCC Hubs": "ae", "🇸🇬 Singapore & SE Asia": "sg",
   "🇳🇿 New Zealand": "nz", "🇮🇪 Ireland": "ie", "🇮🇳 India": "in", "🇿🇦 South Africa": "za", "🇭🇰 Hong Kong": "hk",
 };
+// 1st, 2nd, 3rd, 4th ... 11th, 12th, 13th, 21st, 22nd, 101st. Used for the percentile tile.
+function ordinal(n) {
+  const v = Math.abs(Math.round(Number(n) || 0)), last2 = v % 100, last = v % 10;
+  const suffix = last2 >= 11 && last2 <= 13 ? "th" : last === 1 ? "st" : last === 2 ? "nd" : last === 3 ? "rd" : "th";
+  return v + suffix;
+}
+// end ordinal
+
 function stripFlag(country) {
   return (country || "").replace(/^\S+\s/, "");
 }
@@ -4401,7 +4409,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
                     <div className="text-2xl font-display font-bold mt-1" style={{ color: "var(--ink)" }}>{peerStats.yourScore}% <span className="text-base font-semibold" style={{ color: "var(--cyan-ink)" }}>· {peerStats.guide.label}</span></div>
                     <div className="text-xs mt-0.5" style={{ color: "var(--ink-faint)" }}>Overall mastery</div>
                   </div>
-                  <div className="mt-4 grid grid-cols-4 gap-1.5" role="img" aria-label={`Reading guide: ${peerStats.guide.label}`}>
+                  <div className="mt-4 grid grid-cols-4 gap-1.5" role="group" aria-label="Reading guide">
                     {peerStats.guide.bands.map((b) => (
                       <div key={b.key} className="rounded-xl px-2 py-2 text-center"
                         style={{ background: b.key === peerStats.guide.band ? "var(--cyan-tint)" : "var(--surface-2)", border: b.key === peerStats.guide.band ? "2px solid var(--cyan-ink)" : "2px solid transparent" }}>
@@ -4438,7 +4446,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
                   <Tooltip text="What share of the other students in this cohort this learner is ahead of, based on overall mastery. Ties count as half a step, so being tied with everyone else would land exactly at the 50th percentile.">
                     <div className="text-[11px] font-semibold uppercase tracking-wide cursor-help" style={{ color: "var(--good)", borderBottom: "1px dashed var(--good)" }}>Percentile</div>
                   </Tooltip>
-                  <div className="text-2xl font-display font-bold mt-1" style={{ color: "var(--ink)" }}>{peerStats.percentile}th</div>
+                  <div className="text-2xl font-display font-bold mt-1" style={{ color: "var(--ink)" }}>{ordinal(peerStats.percentile)}</div>
                   <div className="text-xs mt-0.5" style={{ color: "var(--ink-faint)" }}>Ahead of {peerStats.percentile}% of peers</div>
                 </div>
               </div>

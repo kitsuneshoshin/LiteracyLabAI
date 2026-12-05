@@ -162,3 +162,33 @@ test("real comparison below EARLY_DATA_BELOW is flagged as early data; at or abo
   assert.equal(buildCohortResult(mk(EARLY_DATA_BELOW), "you").earlyData, false);
   assert.equal(buildCohortResult(mk(60), "you").earlyData, false);
 });
+
+const fs = require("node:fs");
+const path = require("node:path");
+const APPSRC = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
+const ordStart = APPSRC.indexOf("function ordinal(n)");
+const ordEnd = APPSRC.indexOf("// end ordinal");
+assert.ok(ordStart > 0 && ordEnd > ordStart, "ordinal helper is in app.html");
+const ordinal = new Function(APPSRC.slice(ordStart, ordEnd) + "\nreturn ordinal;")();
+
+test("percentile ordinal: 1st 2nd 3rd 4th, the teens are all th, 21st 22nd 23rd, 100th, 101st", () => {
+  const want = { 0: "0th", 1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 10: "10th", 11: "11th", 12: "12th", 13: "13th", 14: "14th", 21: "21st", 22: "22nd", 23: "23rd", 50: "50th", 63: "63rd", 72: "72nd", 81: "81st", 99: "99th", 100: "100th", 101: "101st", 111: "111th" };
+  for (const [n, out] of Object.entries(want)) assert.equal(ordinal(Number(n)), out);
+});
+
+test("percentile ordinal: every 0-100 value ends in a valid suffix and never 'th' after a 1/2/3 outside the teens", () => {
+  for (let n = 0; n <= 100; n++) {
+    const o = ordinal(n);
+    assert.ok(/^\d+(st|nd|rd|th)$/.test(o), o);
+    if (n % 100 < 11 || n % 100 > 13) {
+      if (n % 10 === 1) assert.ok(o.endsWith("st"), o);
+      if (n % 10 === 2) assert.ok(o.endsWith("nd"), o);
+      if (n % 10 === 3) assert.ok(o.endsWith("rd"), o);
+    }
+  }
+});
+
+test("the parent page and admin page both use the helper, not a hard-coded 'th'", () => {
+  assert.ok(!/percentile\}th/.test(APPSRC), "app.html must not append a fixed th");
+  assert.ok(!/percentile \+ "th"/.test(fs.readFileSync(path.join(__dirname, "..", "admin.html"), "utf8")), "admin.html must not append a fixed th");
+});
