@@ -1,3 +1,4 @@
+const { missingId } = require("./_lib/ids");
 const { getSupabaseAdmin } = require("./_lib/supabaseAdmin");
 const { requireUser, sendError } = require("./_lib/auth");
 const { targetsForGrade, isMappedCountry } = require("./_lib/masteryTargets");
@@ -14,7 +15,7 @@ module.exports = async function handler(req, res) {
     const user = await requireUser(req);
     const { tier, country, gradeLabel, childId } = req.query;
     if (!tier || !country) return res.status(400).json({ error: "tier and country query params are required." });
-    if (!childId) return res.status(400).json({ error: "childId is required." });
+    if (missingId(childId)) return res.status(400).json({ error: "childId is required." });
 
     const supabase = getSupabaseAdmin();
     // Filtering by the exact grade (when known) rather than just tier means

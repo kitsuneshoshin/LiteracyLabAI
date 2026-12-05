@@ -1,3 +1,4 @@
+const { missingId } = require("./_lib/ids");
 const { getSupabaseAdmin } = require("./_lib/supabaseAdmin");
 const { requireUser, sendError } = require("./_lib/auth");
 const { computeTimeline, computeStreak } = require("./_lib/progressHistory");
@@ -77,7 +78,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ saved });
     }
     const { childId, quiz, count, submissionId } = req.query;
-    if (!childId) return res.status(400).json({ error: "childId is required." });
+    if (missingId(childId)) return res.status(400).json({ error: "childId is required." });
 
     // The weekly year-group league: where this learner stands among the same year in the same country this week.
     if (req.query.league) {
