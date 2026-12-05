@@ -140,3 +140,14 @@ test("the plan lookup is one small query and gives the same plan and admin rule 
   const failing = { from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: null, error: new Error("nope") }) }) }) }) };
   await assert.rejects(real.getPlanCapabilities(failing, "u"), /nope/);
 });
+
+test("the small row the endpoint really asks for is read the same way as a whole saved piece", () => {
+  const small = { id: "s1", kind: "writing", word_count: 12, created_at: "2026-11-20T01:00:00Z", text: "me and my dad built it.", highlights: [hl("me and my dad", "My dad and I")], pending: null };
+  assert.deepEqual(gamePieces([small], 10).map((p) => [p.id, p.text, p.highlights.length]), [["s1", "me and my dad built it.", 1]]);
+  assert.deepEqual(gamePieces([{ ...small, pending: "true" }], 10), [], "feedback still being written is left out");
+  assert.deepEqual(gamePieces([{ ...small, highlights: null }], 10), []);
+  assert.deepEqual(gamePieces([{ ...small, text: null }], 10), []);
+  assert.deepEqual(gamePieces([{ ...small, kind: "reading" }], 10), []);
+  const history = fs.readFileSync(path.join(__dirname, "..", "api", "history.js"), "utf8");
+  assert.ok(history.includes('select("id, kind, word_count, created_at, text:content->>text, highlights:feedback->highlights, pending:feedback->>_pending")'), "it asks for just the writing and the flagged sentences");
+});

@@ -39,8 +39,12 @@ function gamePieces(rows, recentLimit, max = GAMES_PIECES) {
   for (const r of (Array.isArray(rows) ? rows : []).slice(0, window)) {
     if (out.length >= max) break;
     if (!r || r.kind !== "writing" || !r.id) continue;
-    const feedback = r.feedback && !r.feedback._pending ? r.feedback : null;
-    const text = r.content && typeof r.content.text === "string" ? r.content.text : "";
+    // A row is either the small shape the Games tab asks for ({ text, highlights, pending }) or a whole saved piece
+    // ({ content, feedback }); both are read the same way.
+    const pending = r.pending != null ? r.pending === true || r.pending === "true" : !!(r.feedback && r.feedback._pending);
+    const flagged = r.highlights !== undefined ? r.highlights : r.feedback ? r.feedback.highlights : null;
+    const feedback = !pending && Array.isArray(flagged) ? { highlights: flagged } : null;
+    const text = typeof r.text === "string" ? r.text : r.content && typeof r.content.text === "string" ? r.content.text : "";
     if (!feedback || !text || countFixes(feedback) === 0) continue;
     out.push({
       id: r.id, createdAt: r.created_at, wordCount: r.word_count == null ? null : r.word_count, text,

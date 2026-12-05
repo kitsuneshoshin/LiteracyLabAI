@@ -82,7 +82,8 @@ module.exports = async function handler(req, res) {
       const [usage, game, rows] = await Promise.all([
         timed("plan", getPlanCapabilities(supabase, user.id)),
         timed("game", readVocabGame(supabase, user.id, childId)),
-        timed("pieces", supabase.from("submissions").select("id, kind, word_count, created_at, content, feedback")
+        // Only the writing and the flagged sentences, not the whole saved feedback and prompt (much smaller to read and send).
+        timed("pieces", supabase.from("submissions").select("id, kind, word_count, created_at, text:content->>text, highlights:feedback->highlights, pending:feedback->>_pending")
           .eq("profile_id", user.id).eq("child_id", childId).order("created_at", { ascending: false }).limit(GAMES_WINDOW)),
       ]);
       if (rows.error) throw rows.error;
