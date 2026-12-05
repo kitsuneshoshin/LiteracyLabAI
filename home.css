@@ -102,6 +102,13 @@ section{ padding-block: 88px; }
 .where-tabs button[data-place="sg"]::before{ background-image:url("https://flagcdn.com/40x30/sg.png"); }
 .where-tabs button[data-place="ae"]::before{ background-image:url("https://flagcdn.com/40x30/ae.png"); }
 
+/* country buttons: an even grid, 6 per row on wide screens (two equal rows of 6), fewer per row as the screen narrows */
+.where-tabs{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+.where-tabs button{ justify-content:center; text-align:center; padding:0 12px; min-width:0; }
+@media (max-width: 1000px){ .where-tabs{ grid-template-columns:repeat(4,1fr); } }
+@media (max-width: 640px){ .where-tabs{ grid-template-columns:repeat(2,1fr); } }
+
+
 .where-facts{ margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--border); }
 @media (max-width: 780px){ .where-facts{ grid-template-columns: minmax(0, 1fr); } }
 .where-facts > div{ padding: 26px 28px 26px 0; }
