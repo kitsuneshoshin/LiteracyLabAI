@@ -1773,13 +1773,13 @@ function VocabularyBank({ session, childId, backendLive, onSeePlans, displayName
           </div>
           {total > 0 && view === "words" && (
             <div className="flex flex-wrap gap-2 shrink-0">
-              {total >= 4 && <button onClick={startDash} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
+              {total >= 4 && <button onClick={startDash} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-4 min-h-[44px] text-sm font-bold" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
                 <IconFlame size={14} /> Play Word Dash
               </button>}
-              <button onClick={startCards} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--cyan)", color: "var(--on-solid)" }}>
+              <button onClick={startCards} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-4 min-h-[44px] text-sm font-bold" style={{ background: "var(--cyan)", color: "var(--on-solid)" }}>
                 <IconSparkle size={14} /> Practise flashcards
               </button>
-              <button onClick={startQuiz} disabled={loading} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold disabled:opacity-50" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>
+              <button onClick={startQuiz} disabled={loading} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-4 min-h-[44px] text-sm font-bold disabled:opacity-50" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>
                 {!loading && <IconHelp size={14} />} {loading ? "Loading…" : "Take a quiz"}
               </button>
             </div>
@@ -2852,13 +2852,18 @@ function bossTotals(results){
     coins: list.reduce((s, r) => s + BOSS_COINS[r], 0), bestCombo: best,
   };
 }
-// The past pieces the Games tab offers: writing only, newest first, only those whose feedback could give a boss (the activity
-// list carries that as `fixes`, see api/_lib/bossFixes.js), at most eight.
-function bossPieces(recent, max = 8){
-  return (Array.isArray(recent) ? recent : [])
-    .filter((r) => r && r.kind === "writing" && r.id && Number(r.fixes) > 0)
-    .slice(0, max)
-    .map((r) => ({ id: r.id, createdAt: r.createdAt, wordCount: r.wordCount, bosses: Math.min(BOSS_MAX, Math.floor(Number(r.fixes))) }));
+// The past pieces the Games tab offers. The server sends the newest writing pieces whose feedback could give a boss, each with
+// its text and flagged sentences (api/_lib/bossFixes.js gamePieces), so a battle starts with no second request. The real
+// bosses are worked out here, where the quote can be found in the writing; a piece with none is left out. At most eight.
+function bossPieces(pieces, max = 8){
+  const out = [];
+  for (const p of Array.isArray(pieces) ? pieces : []) {
+    if (out.length >= max) break;
+    if (!p || !p.id || typeof p.text !== "string") continue;
+    const bosses = bossList(p.text, p.highlights).length;
+    if (bosses > 0) out.push({ id: p.id, createdAt: p.createdAt, wordCount: p.wordCount, bosses, text: p.text, highlights: p.highlights });
+  }
+  return out;
 }
 // ---- Boss Battle rules (end)
 
@@ -2887,18 +2892,18 @@ function DashHome({ dash, today, canPlay, onPlay, onPals }){
           <div className="mt-3 max-w-md">
             <div className="flex items-center justify-between text-[12px] mb-1" style={{ color: "var(--ink-soft)" }}>
               <span>{full ? "Every Word Pal collected!" : <><span aria-hidden="true">🥚</span> {"Next Word Pal"}</>}</span>
-              {!full && <span className="tabular">{dash.egg + " / " + DASH_EGG + " coins"}</span>}
+              {!full && <span className="tabular" dir="ltr">{dash.egg + " / " + DASH_EGG + " coins"}</span>}
             </div>
             <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }} role="progressbar" aria-valuemin={0} aria-valuemax={DASH_EGG} aria-valuenow={full ? DASH_EGG : dash.egg} aria-label="Coins towards the next Word Pal">
               <div className="h-full rounded-full" style={{ width: pct + "%", background: "var(--gold)", transition: "width 300ms" }} />
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
-          <button onClick={onPlay} disabled={!canPlay} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold disabled:opacity-40" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:shrink-0">
+          <button onClick={onPlay} disabled={!canPlay} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto disabled:opacity-40" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
             <IconSparkle size={14} /> {played ? "Play again" : "Play Word Dash"}
           </button>
-          <button onClick={onPals} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>
+          <button onClick={onPals} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>
             {"My Word Pals (" + dash.pals.length + "/" + DASH_PALS.length + ")"}
           </button>
         </div>
@@ -2994,73 +2999,35 @@ function DashRound({ words, boxes, onRate, onFinish, onAgain, onPals, onBack }){
     return (
       <div className="card p-6 max-w-xl mx-auto w-full">
         <p className="text-sm py-2 text-center" style={{ color: "var(--ink-faint)" }}>Collect at least 4 words with meanings to play Word Dash.</p>
-        <button onClick={onBack} className="focus-ring mt-3 w-full rounded-full py-2.5 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Back</button>
+        <button onClick={onBack} className="focus-ring touch-manipulation mt-3 w-full rounded-full py-3 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Back</button>
       </div>
     );
   }
 
   if (done) {
     const { res, out } = done;
-    const st = out.state;
-    const full = st.pals.length >= DASH_PALS.length;
     return (
-      <div className="card p-6 sm:p-8 flex flex-col items-center gap-4 text-center max-w-xl mx-auto w-full animate-float-in">
-        <div className="flex items-center gap-1" role="img" aria-label={res.stars + " out of 3 stars"}>
-          {[1, 2, 3].map((n) => <IconStar key={n} size={34} strokeWidth={1.8} style={{ color: n <= res.stars ? "var(--gold)" : "var(--border)", fill: n <= res.stars ? "var(--gold)" : "none" }} />)}
-        </div>
-        <h3 className="font-display font-bold text-2xl" style={{ color: "var(--ink)" }}>{res.perfect ? "Perfect round!" : res.stars >= 2 ? "Great round!" : res.stars === 1 ? "Good going!" : "Keep dashing!"}</h3>
-        <div className="grid grid-cols-3 gap-2 w-full max-w-sm">
-          {[["Right", res.right + " / " + res.outOf, "var(--ink)"], ["Best combo", String(res.bestCombo), "var(--ink)"], ["Coins", "+" + res.coins, "var(--gold-ink)"]].map(([label, value, col]) => (
-            <div key={label} className="rounded-xl py-2 px-1" style={{ background: "var(--surface-2)" }}>
-              <div className="font-display text-2xl tabular" style={{ color: col, lineHeight: 1.1 }}>{value}</div>
-              <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--ink-faint)" }}>{label}</div>
-            </div>
-          ))}
-        </div>
-        {res.bonus > 0 && <p className="text-[13px] font-semibold" style={{ color: "var(--gold-ink)" }}>{"Perfect round bonus: +" + res.bonus + " coins"}</p>}
-        {out.hatched.map((p) => (
-          <div key={p.id} className="rounded-2xl p-4 w-full" style={{ background: "var(--gold-tint)" }} role="status">
-            <div className="text-7xl dash-hatch" aria-hidden="true">{p.emoji}</div>
-            <div className="font-display text-xl mt-1" style={{ color: "var(--ink)" }}>{"A new Word Pal hatched: " + p.name + "!"}</div>
-            <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--gold-ink)" }}>{DASH_RARITY[p.rare]}</div>
+      <RoundResults res={res} out={out}
+        headline={res.perfect ? "Perfect round!" : res.stars >= 2 ? "Great round!" : res.stars === 1 ? "Good going!" : "Keep dashing!"}
+        tiles={[["Right", res.right + " / " + res.outOf, "var(--ink)"], ["Best combo", String(res.bestCombo), "var(--ink)"], ["Coins", "+" + res.coins, "var(--gold-ink)"]]}
+        revisitTitle="Words to revisit"
+        revisit={missed.map((m) => (
+          <div key={m.term} className="rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
+            <span className="font-display text-xl" style={{ color: "var(--ink)" }}>{m.term}</span>
+            <p className="text-[13px] md:text-[14px] mt-0.5" style={{ color: "var(--ink)" }}>{m.definition}</p>
           </div>
-        ))}
-        {!full && (
-          <div className="w-full max-w-sm">
-            <div className="flex items-center justify-between text-[12px] mb-1" style={{ color: "var(--ink-soft)" }}><span><span aria-hidden="true">🥚</span> {"Next Word Pal"}</span><span className="tabular">{st.egg + " / " + DASH_EGG + " coins"}</span></div>
-            <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }}><div className="h-full rounded-full" style={{ width: Math.min(100, (st.egg / DASH_EGG) * 100) + "%", background: "var(--gold)", transition: "width 600ms" }} /></div>
-          </div>
-        )}
-        <div className="flex flex-col gap-1 text-[13.5px]" style={{ color: "var(--ink-soft)" }}>
-          <span className="inline-flex items-center justify-center gap-1.5 font-semibold" style={{ color: "var(--gold-ink)" }}><IconFlame size={15} /> {"Day streak: " + st.streak}</span>
-          {out.extended && st.streak > 1 && <span className="font-semibold" style={{ color: "var(--gold-ink)" }}>{"One more day!"}</span>}
-          {out.usedFreeze && <span><span aria-hidden="true">❄</span> {"A streak freeze covered a missed day, so your streak is safe."}</span>}
-          {out.earnedFreeze && <span><span aria-hidden="true">❄</span> {"You earned a streak freeze. It covers one missed day."}</span>}
-        </div>
-        {missed.length > 0 && (
-          <div className="w-full text-start flex flex-col gap-2">
-            <div className="label-mono" style={{ color: "var(--ink-soft)" }}>Words to revisit</div>
-            {missed.map((m) => (
-              <div key={m.term} className="rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
-                <span className="font-display text-xl" style={{ color: "var(--ink)" }}>{m.term}</span>
-                <p className="text-[13px] mt-0.5" style={{ color: "var(--ink)" }}>{m.definition}</p>
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="flex gap-2 flex-wrap justify-center">
-          <button onClick={onAgain} className="focus-ring rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>One more round</button>
-          <button onClick={onPals} className="focus-ring rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>My Word Pals</button>
-          <button onClick={onBack} className="focus-ring rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Done</button>
-        </div>
-      </div>
+        ))}>
+        <button onClick={onAgain} className="focus-ring touch-manipulation rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>One more round</button>
+        <button onClick={onPals} className="focus-ring touch-manipulation rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>My Word Pals</button>
+        <button onClick={onBack} className="focus-ring touch-manipulation rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Done</button>
+      </RoundResults>
     );
   }
 
   const mult = dashMult(Math.max(1, combo));
   const PRAISE = ["Nice!", "Spot on!", "Brilliant!", "You got it!", "Yes!", "Smart!"];
   return (
-    <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
+    <div className="w-full flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <button onClick={onBack} className="focus-ring text-[13px] font-semibold underline py-3 pe-3" style={{ color: "var(--ink-soft)" }}>Quit</button>
         <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "var(--border)" }} role="progressbar" aria-valuemin={0} aria-valuemax={qs.length} aria-valuenow={idx} aria-label="Round progress">
@@ -3076,7 +3043,7 @@ function DashRound({ words, boxes, onRate, onFinish, onAgain, onPals, onBack }){
       </div>
       <div className={"card p-5 sm:p-6" + (verdict === false ? " dash-shake" : "")}>
         <div className="label-mono mb-1.5" style={{ color: q.retry ? "var(--cyan-ink)" : "var(--ink-soft)" }}>{q.label}</div>
-        <div className={(q.kind === "meaning" ? "font-display text-4xl" : "font-read text-[17px] leading-snug") + " mb-5"} style={{ color: "var(--ink)", lineHeight: q.kind === "meaning" ? 1.1 : undefined }} data-no-i18n="">{q.prompt}</div>
+        <div className={(q.kind === "meaning" ? "font-display text-4xl md:text-5xl" : "font-read text-[17px] md:text-[20px] 2xl:text-[24px] leading-snug") + " mb-5"} style={{ color: "var(--ink)", lineHeight: q.kind === "meaning" ? 1.1 : undefined }} data-no-i18n="">{q.prompt}</div>
         {q.kind === "spell" ? (
           <div>
             <div className="flex flex-wrap gap-1.5 mb-4" role="group" aria-label="Your spelling">
@@ -3095,14 +3062,14 @@ function DashRound({ words, boxes, onRate, onFinish, onAgain, onPals, onBack }){
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="grid gap-2 sm:grid-cols-2">
             {q.options.map((opt, oi) => {
               const isCorrect = oi === q.correctIndex, isChosen = oi === picked;
               let st = { borderColor: "var(--border)", background: "var(--surface)", color: "var(--ink)" };
               if (verdict !== null && isCorrect) st = { borderColor: "var(--good)", background: "var(--good-tint)", color: "var(--ink)" };
               else if (verdict !== null && isChosen) st = { borderColor: "var(--bad)", background: "var(--bad-tint)", color: "var(--ink)" };
               return (
-                <button key={oi} disabled={verdict !== null} onClick={()=>pick(oi)} className="focus-ring text-start rounded-xl border px-3.5 py-2.5 text-[14px] disabled:cursor-default flex items-start gap-2.5" style={st}>
+                <button key={oi} disabled={verdict !== null} onClick={()=>pick(oi)} className="focus-ring touch-manipulation text-start rounded-xl border px-3.5 py-2.5 min-h-[48px] text-[14px] md:text-[16px] 2xl:text-[18px] disabled:cursor-default flex items-start gap-2.5" style={st}>
                   <span className="text-[11px] font-bold rounded-md px-1.5 py-0.5 mt-0.5 shrink-0" style={{ background: "var(--surface-2)", color: "var(--ink-faint)" }} aria-hidden="true">{oi + 1}</span>
                   <span data-no-i18n="">{opt}</span>
                 </button>
@@ -3137,7 +3104,7 @@ function DashRound({ words, boxes, onRate, onFinish, onAgain, onPals, onBack }){
 // Progress is joined with the account's copy of the game the same way the vocabulary tab does it (only on plans that
 // save the game to the account). How each skill is going is joined the same way and travels in the same saved game.
 // The Boss Battle card on the Games tab: the learner's own past pieces that have sentences to fix, newest first.
-function BossPieces({ pieces, opening, error, onOpen }){
+function BossPieces({ pieces, onOpen }){
   const fmt = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   return (
     <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--bad)" }} aria-label="Boss Battle">
@@ -3146,7 +3113,6 @@ function BossPieces({ pieces, opening, error, onOpen }){
         <h3 className="font-display text-2xl" style={{ color: "var(--ink)" }}>Boss Battle</h3>
       </div>
       <p className="text-[13.5px] mt-1" style={{ color: "var(--ink)" }}>Battle the sentences from your own pieces that need work.</p>
-      {error && <p className="text-[13px] font-semibold mt-2" style={{ color: "var(--bad)" }} role="status">{error}</p>}
       {pieces === null ? (
         <p className="text-[13px] mt-3" style={{ color: "var(--ink-faint)" }}>Loading…</p>
       ) : pieces.length === 0 ? (
@@ -3163,9 +3129,7 @@ function BossPieces({ pieces, opening, error, onOpen }){
                     {p.wordCount != null && <><span>{p.wordCount + " words"}</span> · </>}<span>{"Bosses: " + p.bosses}</span>
                   </div>
                 </div>
-                <button type="button" disabled={!!opening} onClick={()=>onOpen(p.id)} className="focus-ring rounded-full px-4 min-h-[44px] text-sm font-bold shrink-0 disabled:opacity-50" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
-                  {opening === p.id ? "Loading…" : "Battle"}
-                </button>
+                <button type="button" onClick={()=>onOpen(p)} className="focus-ring touch-manipulation rounded-full px-4 min-h-[44px] text-sm font-bold shrink-0" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>Battle</button>
               </div>
             ))}
           </div>
@@ -3184,20 +3148,18 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
   const [roundKey, setRoundKey] = useState(0);
   const online = !!(backendLive && childId && session);
   const [pieces, setPieces] = useState(null); // past pieces that can be battled: null = loading, false = not available
-  const [opening, setOpening] = useState("");
-  const [openError, setOpenError] = useState("");
   const [battle, setBattle] = useState(null); // { text, highlights } of the piece being battled
 
   useEffect(()=>{
-    setView("home"); setBattle(null); setOpenError(""); setOpening(""); setPieces(online ? null : false);
+    setView("home"); setBattle(null); setPieces(online ? null : false);
     setDash(childId ? dashLoad(childId) : dashState());
     setFx(childId ? fixitLoad(childId) : fixitState());
     if (!online) return;
     let cancelled = false;
-    authedFetch(session, `/api/history?childId=${childId}`)
+    authedFetch(session, `/api/history?childId=${childId}&games=1`)
       .then(d => {
         if (cancelled) return;
-        setPieces(bossPieces(d.recent));
+        setPieces(bossPieces(d.pieces));
         if (!canSync || d.vocabLocked) return;
         const joined = dashMerge(dashLoad(childId), d.vocabGame);
         setDash(joined); dashSave(childId, joined);
@@ -3211,19 +3173,8 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
     return ()=>{ cancelled = true; };
   }, [childId, canSync, online]);
 
-  // Opens one past piece in full (what was written and the feedback given) and starts a battle with its flagged sentences.
-  async function openPiece(id){
-    setOpening(id); setOpenError("");
-    try {
-      const d = await authedFetch(session, `/api/history?childId=${childId}&submissionId=${encodeURIComponent(id)}`, { cache: "no-store" });
-      const highlights = d && d.feedback ? d.feedback.highlights : null;
-      if (!d || typeof d.text !== "string" || bossList(d.text, highlights).length === 0) setOpenError("This piece has no sentences to battle.");
-      else { setBattle({ text: d.text, highlights }); setView("boss"); }
-    } catch (e) {
-      setOpenError("Couldn't open that piece right now. Please try again.");
-    }
-    setOpening("");
-  }
+  // Starts a battle with a past piece's flagged sentences. Its text and sentences arrived with the list, so this is instant.
+  function openPiece(p){ setBattle({ text: p.text, highlights: p.highlights }); setView("boss"); }
 
   function startRound(){ logEvent("fixit_start", { tier }, childId); setRoundKey((k) => k + 1); setView("round"); }
   // Called when a round ends: adds it to the shared game and to the skill record, and hands back what changed for the summary.
@@ -3251,7 +3202,64 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
   }
   if (view === "round") return <FixItRound key={roundKey} tier={tier} region={region} fx={fx} onFinish={finishRound} onAgain={startRound} onPals={()=>setView("pals")} onBack={()=>setView("home")} />;
   return <FixItHome dash={dash} fx={fx} tier={tier} region={region} onPlay={startRound} onPals={()=>setView("pals")}
-    middle={pieces === false ? null : <BossPieces pieces={pieces} opening={opening} error={openError} onOpen={openPiece} />} />;
+    middle={pieces === false ? null : <BossPieces pieces={pieces} onOpen={openPiece} />} />;
+}
+
+// The end-of-round screen shared by Word Dash, Fix It and Boss Battle. Full width like the rest of the workspace: the result on
+// one side and the rewards (Word Pals, egg, streak) and what to revisit on the other from laptop width up, stacked on a phone.
+function RoundResults({ res, out, headline, tiles, revisitTitle, revisit, children }){
+  const st = out.state;
+  const full = st.pals.length >= DASH_PALS.length;
+  const items = Array.isArray(revisit) ? revisit : [];
+  return (
+    <div className="card p-6 sm:p-8 w-full animate-float-in">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12 items-start">
+        <div className="flex flex-col items-center gap-4 text-center min-w-0">
+          <div className="flex items-center gap-1" role="img" aria-label={res.stars + " out of 3 stars"}>
+            {[1, 2, 3].map((n) => <IconStar key={n} size={34} strokeWidth={1.8} style={{ color: n <= res.stars ? "var(--gold)" : "var(--border)", fill: n <= res.stars ? "var(--gold)" : "none" }} />)}
+          </div>
+          <h3 className="font-display font-bold text-2xl md:text-3xl" style={{ color: "var(--ink)" }}>{headline}</h3>
+          <div className="grid grid-cols-3 gap-2 w-full max-w-sm lg:max-w-md">
+            {tiles.map(([label, value, col]) => (
+              <div key={label} className="rounded-xl py-2 px-1" style={{ background: "var(--surface-2)" }}>
+                <div className="font-display text-2xl tabular" style={{ color: col, lineHeight: 1.1 }} dir="ltr">{value}</div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--ink-faint)" }}>{label}</div>
+              </div>
+            ))}
+          </div>
+          {res.bonus > 0 && <p className="text-[13px] font-semibold" style={{ color: "var(--gold-ink)" }}>{"Perfect round bonus: +" + res.bonus + " coins"}</p>}
+        </div>
+        <div className="flex flex-col gap-4 text-center min-w-0">
+          {out.hatched.map((p) => (
+            <div key={p.id} className="rounded-2xl p-4 w-full" style={{ background: "var(--gold-tint)" }} role="status">
+              <div className="text-7xl dash-hatch" aria-hidden="true">{p.emoji}</div>
+              <div className="font-display text-xl mt-1" style={{ color: "var(--ink)" }}>{"A new Word Pal hatched: " + p.name + "!"}</div>
+              <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--gold-ink)" }}>{DASH_RARITY[p.rare]}</div>
+            </div>
+          ))}
+          {!full && (
+            <div className="w-full">
+              <div className="flex items-center justify-between text-[12px] mb-1" style={{ color: "var(--ink-soft)" }}><span><span aria-hidden="true">🥚</span> {"Next Word Pal"}</span><span className="tabular" dir="ltr">{st.egg + " / " + DASH_EGG + " coins"}</span></div>
+              <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }}><div className="h-full rounded-full" style={{ width: Math.min(100, (st.egg / DASH_EGG) * 100) + "%", background: "var(--gold)", transition: "width 600ms" }} /></div>
+            </div>
+          )}
+          <div className="flex flex-col gap-1 text-[13.5px]" style={{ color: "var(--ink-soft)" }}>
+            <span className="inline-flex items-center justify-center gap-1.5 font-semibold" style={{ color: "var(--gold-ink)" }}><IconFlame size={15} /> {"Day streak: " + st.streak}</span>
+            {out.extended && st.streak > 1 && <span className="font-semibold" style={{ color: "var(--gold-ink)" }}>{"One more day!"}</span>}
+            {out.usedFreeze && <span><span aria-hidden="true">❄</span> {"A streak freeze covered a missed day, so your streak is safe."}</span>}
+            {out.earnedFreeze && <span><span aria-hidden="true">❄</span> {"You earned a streak freeze. It covers one missed day."}</span>}
+          </div>
+          {items.length > 0 && (
+            <div className="w-full text-start flex flex-col gap-2">
+              <div className="label-mono" style={{ color: "var(--ink-soft)" }}>{revisitTitle}</div>
+              <div className="grid gap-2 sm:grid-cols-2">{items}</div>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-2 justify-center">{children}</div>
+    </div>
+  );
 }
 
 // The card on the Games tab: streak, egg, the way in, and how each skill is going.
@@ -3281,7 +3289,7 @@ function FixItHome({ dash, fx, tier, region, onPlay, onPals, middle }){
             <div className="mt-3 max-w-md">
               <div className="flex items-center justify-between text-[12px] mb-1" style={{ color: "var(--ink-soft)" }}>
                 <span>{full ? "Every Word Pal collected!" : <><span aria-hidden="true">🥚</span> {"Next Word Pal"}</>}</span>
-                {!full && <span className="tabular">{dash.egg + " / " + DASH_EGG + " coins"}</span>}
+                {!full && <span className="tabular" dir="ltr">{dash.egg + " / " + DASH_EGG + " coins"}</span>}
               </div>
               <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }} role="progressbar" aria-valuemin={0} aria-valuemax={DASH_EGG} aria-valuenow={full ? DASH_EGG : dash.egg} aria-label="Coins towards the next Word Pal">
                 <div className="h-full rounded-full" style={{ width: pct + "%", background: "var(--gold)", transition: "width 300ms" }} />
@@ -3372,65 +3380,27 @@ function FixItRound({ tier, region, fx, onFinish, onAgain, onPals, onBack }){
   if (!q && !done) {
     return (
       <div className="card p-6 max-w-xl mx-auto w-full">
-        <button onClick={onBack} className="focus-ring w-full rounded-full py-2.5 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Back</button>
+        <button onClick={onBack} className="focus-ring touch-manipulation w-full rounded-full py-3 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Back</button>
       </div>
     );
   }
 
   if (done) {
     const { res, out } = done;
-    const st = out.state;
-    const full = st.pals.length >= DASH_PALS.length;
     return (
-      <div className="card p-6 sm:p-8 flex flex-col items-center gap-4 text-center max-w-xl md:max-w-2xl mx-auto w-full animate-float-in">
-        <div className="flex items-center gap-1" role="img" aria-label={res.stars + " out of 3 stars"}>
-          {[1, 2, 3].map((n) => <IconStar key={n} size={34} strokeWidth={1.8} style={{ color: n <= res.stars ? "var(--gold)" : "var(--border)", fill: n <= res.stars ? "var(--gold)" : "none" }} />)}
-        </div>
-        <h3 className="font-display font-bold text-2xl" style={{ color: "var(--ink)" }}>{res.perfect ? "Perfect round!" : res.stars >= 2 ? "Great round!" : res.stars === 1 ? "Good going!" : "Keep going!"}</h3>
-        <div className="grid grid-cols-3 gap-2 w-full max-w-sm">
-          {[["Right", res.right + " / " + res.outOf, "var(--ink)"], ["Best combo", String(res.bestCombo), "var(--ink)"], ["Coins", "+" + res.coins, "var(--gold-ink)"]].map(([label, value, col]) => (
-            <div key={label} className="rounded-xl py-2 px-1" style={{ background: "var(--surface-2)" }}>
-              <div className="font-display text-2xl tabular" style={{ color: col, lineHeight: 1.1 }} dir="ltr">{value}</div>
-              <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--ink-faint)" }}>{label}</div>
-            </div>
-          ))}
-        </div>
-        {res.bonus > 0 && <p className="text-[13px] font-semibold" style={{ color: "var(--gold-ink)" }}>{"Perfect round bonus: +" + res.bonus + " coins"}</p>}
-        {out.hatched.map((p) => (
-          <div key={p.id} className="rounded-2xl p-4 w-full" style={{ background: "var(--gold-tint)" }} role="status">
-            <div className="text-7xl dash-hatch" aria-hidden="true">{p.emoji}</div>
-            <div className="font-display text-xl mt-1" style={{ color: "var(--ink)" }}>{"A new Word Pal hatched: " + p.name + "!"}</div>
-            <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--gold-ink)" }}>{DASH_RARITY[p.rare]}</div>
+      <RoundResults res={res} out={out}
+        headline={res.perfect ? "Perfect round!" : res.stars >= 2 ? "Great round!" : res.stars === 1 ? "Good going!" : "Keep going!"}
+        tiles={[["Right", res.right + " / " + res.outOf, "var(--ink)"], ["Best combo", String(res.bestCombo), "var(--ink)"], ["Coins", "+" + res.coins, "var(--gold-ink)"]]}
+        revisitTitle="Sentences to revisit"
+        revisit={missed.map((m) => (
+          <div key={m.id} className="rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
+            <p className="font-read text-[15px] md:text-[17px]" style={{ color: "var(--ink)" }} dir="ltr" lang="en" data-no-i18n="">{m.fixed}</p>
           </div>
-        ))}
-        {!full && (
-          <div className="w-full max-w-sm">
-            <div className="flex items-center justify-between text-[12px] mb-1" style={{ color: "var(--ink-soft)" }}><span><span aria-hidden="true">🥚</span> {"Next Word Pal"}</span><span className="tabular">{st.egg + " / " + DASH_EGG + " coins"}</span></div>
-            <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }}><div className="h-full rounded-full" style={{ width: Math.min(100, (st.egg / DASH_EGG) * 100) + "%", background: "var(--gold)", transition: "width 600ms" }} /></div>
-          </div>
-        )}
-        <div className="flex flex-col gap-1 text-[13.5px]" style={{ color: "var(--ink-soft)" }}>
-          <span className="inline-flex items-center justify-center gap-1.5 font-semibold" style={{ color: "var(--gold-ink)" }}><IconFlame size={15} /> {"Day streak: " + st.streak}</span>
-          {out.extended && st.streak > 1 && <span className="font-semibold" style={{ color: "var(--gold-ink)" }}>{"One more day!"}</span>}
-          {out.usedFreeze && <span><span aria-hidden="true">❄</span> {"A streak freeze covered a missed day, so your streak is safe."}</span>}
-          {out.earnedFreeze && <span><span aria-hidden="true">❄</span> {"You earned a streak freeze. It covers one missed day."}</span>}
-        </div>
-        {missed.length > 0 && (
-          <div className="w-full text-start flex flex-col gap-2">
-            <div className="label-mono" style={{ color: "var(--ink-soft)" }}>Sentences to revisit</div>
-            {missed.map((m) => (
-              <div key={m.id} className="rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
-                <p className="font-read text-[15px]" style={{ color: "var(--ink)" }} dir="ltr" lang="en" data-no-i18n="">{m.fixed}</p>
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="flex gap-2 flex-wrap justify-center">
-          <button onClick={onAgain} className="focus-ring rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>One more round</button>
-          <button onClick={onPals} className="focus-ring rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>My Word Pals</button>
-          <button onClick={onBack} className="focus-ring rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Done</button>
-        </div>
-      </div>
+        ))}>
+        <button onClick={onAgain} className="focus-ring touch-manipulation rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>One more round</button>
+        <button onClick={onPals} className="focus-ring touch-manipulation rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>My Word Pals</button>
+        <button onClick={onBack} className="focus-ring touch-manipulation rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Done</button>
+      </RoundResults>
     );
   }
 
@@ -3472,7 +3442,7 @@ function FixItRound({ tier, region, fx, onFinish, onAgain, onPals, onBack }){
             else if (verdict === null && stage === "fix" && isErr) st = { borderColor: "var(--cyan)", background: "var(--cyan-tint)", color: "var(--ink)" };
             return (
               <button key={i} type="button" disabled={verdict !== null || stage !== "spot"} onClick={()=>spot(i)}
-                className="focus-ring rounded-lg border-2 px-1.5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center disabled:cursor-default" style={{ ...st, cursor: verdict === null && stage === "spot" ? "pointer" : "default" }}>{shown}</button>
+                className="focus-ring touch-manipulation rounded-lg border-2 px-1.5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center disabled:cursor-default" style={{ ...st, cursor: verdict === null && stage === "spot" ? "pointer" : "default" }}>{shown}</button>
             );
           })}
         </div>
@@ -3484,7 +3454,7 @@ function FixItRound({ tier, region, fx, onFinish, onAgain, onPals, onBack }){
               if (verdict !== null && isCorrect) st = { borderColor: "var(--good)", background: "var(--good-tint)", color: "var(--ink)" };
               else if (verdict !== null && isChosen) st = { borderColor: "var(--bad)", background: "var(--bad-tint)", color: "var(--ink)" };
               return (
-                <button key={oi} disabled={verdict !== null} onClick={()=>pick(oi)} className={"focus-ring text-start rounded-xl border px-3.5 py-2.5 min-h-[48px] disabled:cursor-default flex items-start gap-2.5 font-read " + (big ? "text-[20px] md:text-[24px] 2xl:text-[28px]" : "text-[16px] md:text-[18px] 2xl:text-[21px]")} style={st}>
+                <button key={oi} disabled={verdict !== null} onClick={()=>pick(oi)} className={"focus-ring touch-manipulation text-start rounded-xl border px-3.5 py-2.5 min-h-[48px] disabled:cursor-default flex items-start gap-2.5 font-read " + (big ? "text-[20px] md:text-[24px] 2xl:text-[28px]" : "text-[16px] md:text-[18px] 2xl:text-[21px]")} style={st}>
                   <span className="text-[11px] font-bold rounded-md px-1.5 py-0.5 mt-1 shrink-0 font-sans" style={{ background: "var(--surface-2)", color: "var(--ink-faint)" }} aria-hidden="true">{oi + 1}</span>
                   <span data-no-i18n="" lang="en">{opt}</span>
                 </button>
@@ -3597,47 +3567,13 @@ function BossBattle({ text, highlights, plan, tier, childId, session, backendLiv
 
   if (done) {
     const { res, out, exact } = done;
-    const st = out.state;
-    const full = st.pals.length >= DASH_PALS.length;
     return (
-      <div className="card p-6 sm:p-8 flex flex-col items-center gap-4 text-center max-w-xl md:max-w-2xl mx-auto w-full animate-float-in">
-        <div className="flex items-center gap-1" role="img" aria-label={res.stars + " out of 3 stars"}>
-          {[1, 2, 3].map((n) => <IconStar key={n} size={34} strokeWidth={1.8} style={{ color: n <= res.stars ? "var(--gold)" : "var(--border)", fill: n <= res.stars ? "var(--gold)" : "none" }} />)}
-        </div>
-        <h3 className="font-display font-bold text-2xl" style={{ color: "var(--ink)" }}>{res.perfect ? "Perfect round!" : res.stars >= 2 ? "Great round!" : res.stars === 1 ? "Good going!" : "Keep going!"}</h3>
-        <div className="grid grid-cols-3 gap-2 w-full max-w-sm">
-          {[["Right", res.right + " / " + res.outOf, "var(--ink)"], ["Direct hits", String(exact), "var(--ink)"], ["Coins", "+" + res.coins, "var(--gold-ink)"]].map(([label, value, col]) => (
-            <div key={label} className="rounded-xl py-2 px-1" style={{ background: "var(--surface-2)" }}>
-              <div className="font-display text-2xl tabular" style={{ color: col, lineHeight: 1.1 }} dir="ltr">{value}</div>
-              <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--ink-faint)" }}>{label}</div>
-            </div>
-          ))}
-        </div>
-        {res.bonus > 0 && <p className="text-[13px] font-semibold" style={{ color: "var(--gold-ink)" }}>{"Perfect round bonus: +" + res.bonus + " coins"}</p>}
-        {out.hatched.map((p) => (
-          <div key={p.id} className="rounded-2xl p-4 w-full" style={{ background: "var(--gold-tint)" }} role="status">
-            <div className="text-7xl dash-hatch" aria-hidden="true">{p.emoji}</div>
-            <div className="font-display text-xl mt-1" style={{ color: "var(--ink)" }}>{"A new Word Pal hatched: " + p.name + "!"}</div>
-            <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--gold-ink)" }}>{DASH_RARITY[p.rare]}</div>
-          </div>
-        ))}
-        {!full && (
-          <div className="w-full max-w-sm">
-            <div className="flex items-center justify-between text-[12px] mb-1" style={{ color: "var(--ink-soft)" }}><span><span aria-hidden="true">🥚</span> {"Next Word Pal"}</span><span className="tabular">{st.egg + " / " + DASH_EGG + " coins"}</span></div>
-            <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }}><div className="h-full rounded-full" style={{ width: Math.min(100, (st.egg / DASH_EGG) * 100) + "%", background: "var(--gold)", transition: "width 600ms" }} /></div>
-          </div>
-        )}
-        <div className="flex flex-col gap-1 text-[13.5px]" style={{ color: "var(--ink-soft)" }}>
-          <span className="inline-flex items-center justify-center gap-1.5 font-semibold" style={{ color: "var(--gold-ink)" }}><IconFlame size={15} /> {"Day streak: " + st.streak}</span>
-          {out.extended && st.streak > 1 && <span className="font-semibold" style={{ color: "var(--gold-ink)" }}>{"One more day!"}</span>}
-          {out.usedFreeze && <span><span aria-hidden="true">❄</span> {"A streak freeze covered a missed day, so your streak is safe."}</span>}
-          {out.earnedFreeze && <span><span aria-hidden="true">❄</span> {"You earned a streak freeze. It covers one missed day."}</span>}
-        </div>
-        <div className="flex gap-2 flex-wrap justify-center w-full">
-          <button onClick={onBack} className="focus-ring rounded-full px-5 py-3 text-sm font-bold" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>{backLabel}</button>
-          {onGames && <button onClick={onGames} className="focus-ring rounded-full px-5 py-3 text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Play Fix It</button>}
-        </div>
-      </div>
+      <RoundResults res={res} out={out}
+        headline={res.perfect ? "Perfect round!" : res.stars >= 2 ? "Great round!" : res.stars === 1 ? "Good going!" : "Keep going!"}
+        tiles={[["Right", res.right + " / " + res.outOf, "var(--ink)"], ["Direct hits", String(exact), "var(--ink)"], ["Coins", "+" + res.coins, "var(--gold-ink)"]]}>
+        <button onClick={onBack} className="focus-ring touch-manipulation rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>{backLabel}</button>
+        {onGames && <button onClick={onGames} className="focus-ring touch-manipulation rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Play Fix It</button>}
+      </RoundResults>
     );
   }
 

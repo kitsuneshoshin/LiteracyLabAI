@@ -25,4 +25,29 @@ function countFixes(feedback) {
   return Math.min(BOSS_MAX, n);
 }
 
-module.exports = { BOSS_MAX, norm, countFixes };
+// The Games tab asks for one light response instead of the whole history: the learner's saved game plus the past writing
+// pieces that can be battled, each with its text and flagged sentences so opening one needs no second request. Only the
+// newest GAMES_WINDOW pieces are looked at, and never further back than the plan's own recent window (10 on Free), which is
+// the same rule the single-piece view uses, so a plan can never reach a piece it could not already open.
+const GAMES_WINDOW = 60;
+const GAMES_PIECES = 8;
+const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+
+function gamePieces(rows, recentLimit, max = GAMES_PIECES) {
+  const window = Math.max(0, Math.min(GAMES_WINDOW, Number.isFinite(recentLimit) ? recentLimit : GAMES_WINDOW));
+  const out = [];
+  for (const r of (Array.isArray(rows) ? rows : []).slice(0, window)) {
+    if (out.length >= max) break;
+    if (!r || r.kind !== "writing" || !r.id) continue;
+    const feedback = r.feedback && !r.feedback._pending ? r.feedback : null;
+    const text = r.content && typeof r.content.text === "string" ? r.content.text : "";
+    if (!feedback || !text || countFixes(feedback) === 0) continue;
+    out.push({
+      id: r.id, createdAt: r.created_at, wordCount: r.word_count == null ? null : r.word_count, text,
+      highlights: feedback.highlights.filter((h) => h && h.quote).map((h) => ({ type: h.type === "grow" ? "grow" : "glow", quote: clip(h.quote, 400), revision: clip(h.revision, 400), note: clip(h.note, 400) })),
+    });
+  }
+  return out;
+}
+
+module.exports = { BOSS_MAX, GAMES_WINDOW, GAMES_PIECES, norm, countFixes, gamePieces };

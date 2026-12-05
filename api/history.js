@@ -5,7 +5,7 @@ const { getMonthlyUsage } = require("./_lib/usage");
 const { dedupeByTerm, buildQuiz } = require("./_lib/vocabQuiz");
 const { readVocabProgress, writeVocabProgress } = require("./_lib/vocabProgress");
 const { readVocabGame, writeVocabGame } = require("./_lib/vocabGame");
-const { countFixes } = require("./_lib/bossFixes");
+const { countFixes, gamePieces, GAMES_WINDOW } = require("./_lib/bossFixes");
 const { checkRateLimit } = require("./_lib/rateLimit");
 const { translatableLanguage } = require("./_lib/languages");
 const { translateFeedback } = require("./_lib/translateFeedback");
@@ -70,6 +70,22 @@ module.exports = async function handler(req, res) {
     }
     const { childId, quiz, count, submissionId } = req.query;
     if (!childId) return res.status(400).json({ error: "childId is required." });
+
+    // The Games tab: only the saved game and the past pieces that can be battled, fetched at the same time. The full
+    // history below reads up to 500 pieces with all their feedback and takes seconds; this reads a handful of rows.
+    if (req.query.games) {
+      const [usage, game, rows] = await Promise.all([
+        getMonthlyUsage(supabase, user.id),
+        readVocabGame(supabase, user.id, childId),
+        supabase.from("submissions").select("id, kind, word_count, created_at, content, feedback")
+          .eq("profile_id", user.id).eq("child_id", childId).order("created_at", { ascending: false }).limit(GAMES_WINDOW),
+      ]);
+      if (rows.error) throw rows.error;
+      const caps = usage.capabilities;
+      const vocabLocked = caps.vocabBank === false;
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({ vocabGame: vocabLocked ? null : game, vocabLocked, pieces: gamePieces(rows.data, caps.recentHistoryLimit) });
+    }
 
     // One past piece in full - what the learner wrote (or read and answered) and the feedback they were given - so the
     // activity list can be opened rather than only skimmed. Kept to the pieces the activity list itself shows: a free

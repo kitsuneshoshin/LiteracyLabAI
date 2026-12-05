@@ -105,6 +105,8 @@ test("Boss Battle is on the writing feedback for every plan, shares the Word Das
   assert.ok(!/onSeePlans|isPaidPlan|LockedFeature/.test(ui), "Boss Battle is not behind a plan");
   // The child's story is English text: never flipped or translated; counters and scores keep their order.
   assert.match(ui, /dir="ltr" lang="en" data-no-i18n=""/);
-  assert.match(ui, /dir="ltr">\{value\}/);
+  const results = APP.slice(APP.indexOf("function RoundResults("), APP.indexOf("// The card on the Games tab: streak, egg"));
+  assert.match(results, /dir="ltr">\{value\}/, "the scores keep their order right to left");
+  assert.match(APP.slice(APP.indexOf("function BossBattle(")), /<RoundResults res=\{res\} out=\{out\}/, "Boss Battle ends on the shared full-width results screen");
   assert.match(ui, /min-h-\[48px\]/, "easy to tap");
 });
