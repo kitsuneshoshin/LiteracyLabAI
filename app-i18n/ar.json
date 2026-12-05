@@ -697,6 +697,12 @@
   "Battle": "قاتل",
   "Finish a piece of writing and read its feedback to unlock boss battles here.": "أنهِ قطعة كتابة واقرأ ملاحظاتها لتفتح هنا معارك الزعماء.",
   "Couldn't open that piece right now. Please try again.": "تعذّر فتح هذه القطعة الآن. حاول مرة أخرى.",
-  "This piece has no sentences to battle.": "ليس في هذه القطعة جمل لمواجهتها."
+  "This piece has no sentences to battle.": "ليس في هذه القطعة جمل لمواجهتها.",
+  "Emerging": "ناشئ",
+  "Developing": "في طور النمو",
+  "Secure": "راسخ",
+  "Strong": "قوي",
+  "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "هذا دليل لقراءة النتيجة وليس مقارنة مع طلاب آخرين. لم ينضم بعد عدد كافٍ من الطلاب في {0} · {1} لإجراء مقارنة عادلة ومجهولة الهوية. وستتحول تلقائيًا إلى مقارنة حقيقية كلما انضم المزيد.",
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "بيانات أولية: تستند حتى الآن إلى {0} طلاب فقط، فاعتبرها مؤشرًا تقريبيًا. وتزداد موثوقيتها كلما انضم المزيد من الطلاب."
  }
 }

@@ -573,6 +573,8 @@ const COUNTRY_FLAG_CODE = {
 // 1st, 2nd, 3rd, 4th ... 11th, 12th, 13th, 21st, 22nd, 101st. Used for the percentile tile.
 function ordinal(n) {
   const v = Math.abs(Math.round(Number(n) || 0)), last2 = v % 100, last = v % 10;
+  // "st/nd/rd/th" are English: in any other app language show the plain number rather than an English ending.
+  if (typeof document !== "undefined" && document.documentElement && document.documentElement.lang && !/^en/i.test(document.documentElement.lang)) return String(v);
   const suffix = last2 >= 11 && last2 <= 13 ? "th" : last === 1 ? "st" : last === 2 ? "nd" : last === 3 ? "rd" : "th";
   return v + suffix;
 }

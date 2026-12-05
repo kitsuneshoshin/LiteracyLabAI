@@ -677,6 +677,12 @@
   "Battle": "挑战",
   "Finish a piece of writing and read its feedback to unlock boss battles here.": "完成一篇写作并阅读它的反馈，就能在这里解锁头目挑战。",
   "Couldn't open that piece right now. Please try again.": "暂时无法打开这篇作品。请再试一次。",
-  "This piece has no sentences to battle.": "这篇作品没有可挑战的句子。"
+  "This piece has no sentences to battle.": "这篇作品没有可挑战的句子。",
+  "Emerging": "起步",
+  "Developing": "发展中",
+  "Secure": "扎实",
+  "Strong": "出色",
+  "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "这只是帮助理解分数的参考指南，不是与其他学生的比较。{0} · {1} 加入的学生还不够多，无法做出公平且匿名的比较。随着更多学生加入，它会自动切换为真正的比较。",
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "早期数据：目前仅基于 {0} 名学生，请把它当作大致参考。随着更多学生加入，它会越来越可靠。"
  }
 }

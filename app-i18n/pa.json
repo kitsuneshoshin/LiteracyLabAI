@@ -681,6 +681,12 @@
   "Battle": "ਭਿੜੋ",
   "Finish a piece of writing and read its feedback to unlock boss battles here.": "ਕੋਈ ਲਿਖਤ ਪੂਰੀ ਕਰੋ ਅਤੇ ਉਸਦੀ ਫੀਡਬੈਕ ਪੜ੍ਹੋ, ਤਾਂ ਇੱਥੇ ਬੌਸ ਦੀਆਂ ਲੜਾਈਆਂ ਖੁੱਲ੍ਹਣਗੀਆਂ।",
   "Couldn't open that piece right now. Please try again.": "ਇਹ ਲਿਖਤ ਹੁਣ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
-  "This piece has no sentences to battle.": "ਇਸ ਲਿਖਤ ਵਿੱਚ ਲੜਨ ਲਈ ਕੋਈ ਵਾਕ ਨਹੀਂ ਹੈ।"
+  "This piece has no sentences to battle.": "ਇਸ ਲਿਖਤ ਵਿੱਚ ਲੜਨ ਲਈ ਕੋਈ ਵਾਕ ਨਹੀਂ ਹੈ।",
+  "Emerging": "ਉੱਭਰ ਰਿਹਾ",
+  "Developing": "ਵਿਕਾਸ ਅਧੀਨ",
+  "Secure": "ਪੱਕਾ",
+  "Strong": "ਮਜ਼ਬੂਤ",
+  "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "ਇਹ ਸਕੋਰ ਸਮਝਣ ਲਈ ਇੱਕ ਗਾਈਡ ਹੈ, ਹੋਰ ਵਿਦਿਆਰਥੀਆਂ ਨਾਲ ਤੁਲਨਾ ਨਹੀਂ। {0} · {1} ਵਿੱਚ ਅਜੇ ਇੰਨੇ ਵਿਦਿਆਰਥੀ ਨਹੀਂ ਜੁੜੇ ਕਿ ਨਿਰਪੱਖ ਅਤੇ ਗੁਮਨਾਮ ਤੁਲਨਾ ਹੋ ਸਕੇ। ਹੋਰ ਵਿਦਿਆਰਥੀ ਜੁੜਨ 'ਤੇ ਇਹ ਆਪਣੇ-ਆਪ ਅਸਲੀ ਤੁਲਨਾ ਵਿੱਚ ਬਦਲ ਜਾਵੇਗਾ।",
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "ਸ਼ੁਰੂਆਤੀ ਅੰਕੜੇ: ਇਹ ਹੁਣ ਤੱਕ ਸਿਰਫ਼ {0} ਵਿਦਿਆਰਥੀਆਂ 'ਤੇ ਆਧਾਰਿਤ ਹੈ, ਇਸ ਲਈ ਇਸਨੂੰ ਮੋਟਾ ਅੰਦਾਜ਼ਾ ਸਮਝੋ। ਹੋਰ ਵਿਦਿਆਰਥੀ ਜੁੜਨ 'ਤੇ ਇਹ ਹੋਰ ਭਰੋਸੇਯੋਗ ਹੁੰਦਾ ਜਾਵੇਗਾ।"
  }
 }

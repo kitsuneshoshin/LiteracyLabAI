@@ -685,6 +685,12 @@
   "Battle": "Luptă",
   "Finish a piece of writing and read its feedback to unlock boss battles here.": "Termină un text și citește feedbackul lui ca să deblochezi aici luptele cu șefii.",
   "Couldn't open that piece right now. Please try again.": "Nu s-a putut deschide acest text acum. Încearcă din nou.",
-  "This piece has no sentences to battle.": "Acest text nu are propoziții de luptat."
+  "This piece has no sentences to battle.": "Acest text nu are propoziții de luptat.",
+  "Emerging": "Incipient",
+  "Developing": "În dezvoltare",
+  "Secure": "Stabil",
+  "Strong": "Puternic",
+  "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "Acesta este un ghid de citire, nu o comparație cu alți elevi. Încă nu s-au alăturat suficienți elevi din {0} · {1} pentru o comparație corectă și anonimă. Va trece automat la o comparație reală pe măsură ce se alătură mai mulți.",
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "Date timpurii: se bazează deocamdată pe doar {0} elevi, așa că tratează-le ca pe o orientare aproximativă. Devin mai fiabile pe măsură ce se alătură mai mulți elevi."
  }
 }

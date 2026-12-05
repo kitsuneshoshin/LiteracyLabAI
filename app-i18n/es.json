@@ -681,6 +681,12 @@
   "Battle": "Combatir",
   "Finish a piece of writing and read its feedback to unlock boss battles here.": "Termina un texto y lee sus comentarios para desbloquear aquí los combates contra jefes.",
   "Couldn't open that piece right now. Please try again.": "No se pudo abrir ese texto ahora. Inténtalo de nuevo.",
-  "This piece has no sentences to battle.": "Este texto no tiene oraciones para combatir."
+  "This piece has no sentences to battle.": "Este texto no tiene oraciones para combatir.",
+  "Emerging": "Incipiente",
+  "Developing": "En desarrollo",
+  "Secure": "Sólido",
+  "Strong": "Sobresaliente",
+  "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "Esto es una guía de lectura, no una comparación con otros estudiantes. Todavía no se han unido suficientes estudiantes de {0} · {1} para una comparación justa y anónima. Cambiará automáticamente a una comparación real cuando se unan más.",
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "Datos iniciales: se basa solo en {0} estudiantes por ahora, así que tómalo como una guía aproximada. Será más fiable cuando se unan más estudiantes."
  }
 }

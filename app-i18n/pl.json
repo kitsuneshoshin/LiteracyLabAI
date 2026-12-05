@@ -689,6 +689,12 @@
   "Battle": "Walcz",
   "Finish a piece of writing and read its feedback to unlock boss battles here.": "Skończ pracę pisemną i przeczytaj informację zwrotną, aby tu odblokować walki z bossami.",
   "Couldn't open that piece right now. Please try again.": "Nie udało się teraz otworzyć tej pracy. Spróbuj ponownie.",
-  "This piece has no sentences to battle.": "Ta praca nie ma zdań do walki."
+  "This piece has no sentences to battle.": "Ta praca nie ma zdań do walki.",
+  "Emerging": "Początkujący",
+  "Developing": "Rozwijający się",
+  "Secure": "Pewny",
+  "Strong": "Zaawansowany",
+  "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "To przewodnik do odczytywania wyniku, a nie porównanie z innymi uczniami. W grupie {0} · {1} nie dołączyło jeszcze dość uczniów na rzetelne, anonimowe porównanie. Gdy dołączy ich więcej, strona sama przełączy się na prawdziwe porównanie.",
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "Wczesne dane: to wynik tylko {0} uczniów, więc traktuj go jako orientacyjny. Z czasem, gdy dołączy więcej uczniów, będzie dokładniejszy."
  }
 }

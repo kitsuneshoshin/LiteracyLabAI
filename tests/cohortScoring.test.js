@@ -192,3 +192,11 @@ test("the parent page and admin page both use the helper, not a hard-coded 'th'"
   assert.ok(!/percentile\}th/.test(APPSRC), "app.html must not append a fixed th");
   assert.ok(!/percentile \+ "th"/.test(fs.readFileSync(path.join(__dirname, "..", "admin.html"), "utf8")), "admin.html must not append a fixed th");
 });
+
+test("percentile ordinal: in a non-English app language it is the plain number, never an English ending", () => {
+  const withLang = (lang) => new Function("document", APPSRC.slice(ordStart, ordEnd) + "\nreturn ordinal;")({ documentElement: { lang } });
+  assert.equal(withLang("pl")(63), "63");
+  assert.equal(withLang("ar")(21), "21");
+  assert.equal(withLang("en")(21), "21st");
+  assert.equal(withLang("en-GB")(22), "22nd");
+});

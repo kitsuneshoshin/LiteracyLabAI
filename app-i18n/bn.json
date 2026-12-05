@@ -681,6 +681,12 @@
   "Battle": "লড়ুন",
   "Finish a piece of writing and read its feedback to unlock boss battles here.": "একটি লেখা শেষ করে তার ফিডব্যাক পড়ুন, তাহলে এখানে বসের লড়াই খুলবে।",
   "Couldn't open that piece right now. Please try again.": "এই লেখাটি এখন খোলা যায়নি। আবার চেষ্টা করুন।",
-  "This piece has no sentences to battle.": "এই লেখায় লড়ার মতো কোনো বাক্য নেই।"
+  "This piece has no sentences to battle.": "এই লেখায় লড়ার মতো কোনো বাক্য নেই।",
+  "Emerging": "উদীয়মান",
+  "Developing": "বিকাশমান",
+  "Secure": "দৃঢ়",
+  "Strong": "শক্তিশালী",
+  "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "এটি স্কোর বোঝার একটি নির্দেশিকা, অন্য শিক্ষার্থীদের সঙ্গে তুলনা নয়। {0} · {1}-এ এখনও এত শিক্ষার্থী যোগ দেয়নি যে ন্যায্য ও বেনামি তুলনা করা যায়। আরও শিক্ষার্থী যোগ দিলে এটি নিজে থেকেই আসল তুলনায় বদলে যাবে।",
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "প্রাথমিক তথ্য: এটি এখন পর্যন্ত মাত্র {0} জন শিক্ষার্থীর ওপর ভিত্তি করে, তাই এটিকে মোটামুটি ধারণা হিসেবে দেখুন। আরও শিক্ষার্থী যোগ দিলে এটি আরও নির্ভরযোগ্য হবে।"
  }
 }

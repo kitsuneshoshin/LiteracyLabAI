@@ -681,6 +681,12 @@
   "Battle": "مقابلہ",
   "Finish a piece of writing and read its feedback to unlock boss battles here.": "تحریر مکمل کریں اور اس کا فیڈ بیک پڑھیں تاکہ یہاں باس کے مقابلے کھلیں۔",
   "Couldn't open that piece right now. Please try again.": "یہ تحریر ابھی نہیں کھل سکی۔ دوبارہ کوشش کریں۔",
-  "This piece has no sentences to battle.": "اس تحریر میں مقابلے کے لیے کوئی جملہ نہیں۔"
+  "This piece has no sentences to battle.": "اس تحریر میں مقابلے کے لیے کوئی جملہ نہیں۔",
+  "Emerging": "ابتدائی",
+  "Developing": "ترقی پذیر",
+  "Secure": "پختہ",
+  "Strong": "مضبوط",
+  "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "یہ نتیجہ سمجھنے کے لیے ایک رہنما ہے، دوسرے طلبہ سے موازنہ نہیں۔ {0} · {1} میں ابھی اتنے طلبہ شامل نہیں ہوئے کہ منصفانہ اور گمنام موازنہ ہو سکے۔ مزید طلبہ کے شامل ہونے پر یہ خود بخود اصل موازنے میں بدل جائے گا۔",
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "ابتدائی ڈیٹا: یہ اب تک صرف {0} طلبہ پر مبنی ہے، اس لیے اسے موٹا اندازہ سمجھیں۔ مزید طلبہ کے شامل ہونے پر یہ زیادہ قابلِ اعتماد ہوتا جائے گا۔"
  }
 }
