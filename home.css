@@ -86,6 +86,22 @@ section{ padding-block: 88px; }
   border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
 }
 .where-tabs button[aria-pressed="true"]{ background: var(--ink); color: var(--bg); }
+/* flags on the country buttons (CSS only, so the translated pages need no change) */
+.where-tabs button{ display:inline-flex; align-items:center; gap:9px; }
+.where-tabs button::before{ content:"🌐"; font-size:15px; line-height:1; }
+.where-tabs button[data-place]:not([data-place="esl"])::before{ content:""; width:20px; height:15px; border-radius:2px; background-size:cover; background-position:center; box-shadow:0 0 0 1px rgba(0,0,0,.18); }
+.where-tabs button[data-place="au"]::before{ background-image:url("https://flagcdn.com/40x30/au.png"); }
+.where-tabs button[data-place="uk"]::before{ background-image:url("https://flagcdn.com/40x30/gb.png"); }
+.where-tabs button[data-place="us"]::before{ background-image:url("https://flagcdn.com/40x30/us.png"); }
+.where-tabs button[data-place="ca"]::before{ background-image:url("https://flagcdn.com/40x30/ca.png"); }
+.where-tabs button[data-place="nz"]::before{ background-image:url("https://flagcdn.com/40x30/nz.png"); }
+.where-tabs button[data-place="ie"]::before{ background-image:url("https://flagcdn.com/40x30/ie.png"); }
+.where-tabs button[data-place="in"]::before{ background-image:url("https://flagcdn.com/40x30/in.png"); }
+.where-tabs button[data-place="za"]::before{ background-image:url("https://flagcdn.com/40x30/za.png"); }
+.where-tabs button[data-place="hk"]::before{ background-image:url("https://flagcdn.com/40x30/hk.png"); }
+.where-tabs button[data-place="sg"]::before{ background-image:url("https://flagcdn.com/40x30/sg.png"); }
+.where-tabs button[data-place="ae"]::before{ background-image:url("https://flagcdn.com/40x30/ae.png"); }
+
 .where-facts{ margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--border); }
 @media (max-width: 780px){ .where-facts{ grid-template-columns: minmax(0, 1fr); } }
 .where-facts > div{ padding: 26px 28px 26px 0; }
