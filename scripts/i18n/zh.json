@@ -243,8 +243,7 @@
   "Where is your child learning?": "孩子在哪里学习？",
   "Why not just use ChatGPT?": "为什么不直接用 ChatGPT？",
   "Here's what a general chatbot can't do.": "通用聊天机器人做不到的，我们来告诉你。",
-  "A general chatbot doesn't know your child's year group, their curriculum, or what they wrote last month.": "通用聊天机器人不了解孩子的年级、所学课程，也不知道孩子上个月写过什么。",
-  "How we check every piece of feedback<span class=\"faq-plus\"></span>": "我们如何检查每一条反馈<span class=\"faq-plus\"></span>"
+  "A general chatbot doesn't know your child's year group, their curriculum, or what they wrote last month.": "通用聊天机器人不了解孩子的年级、所学课程，也不知道孩子上个月写过什么。"
  },
  "script": {
   "'READ IT'": "'阅读'",

@@ -483,7 +483,14 @@
   }
 
   /* comparison */
-  .verify-head{ margin-top:64px; }
+  .verify-head{ margin-top:64px; margin-inline:auto; text-align:center; }
+  .verify-head .eyebrow{ justify-content:center; }
+  .verify-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px; }
+  .verify-card{ background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:20px 22px; font-family:"Lexend",sans-serif; }
+  .verify-card svg{ color:var(--accent); margin-bottom:10px; }
+  .verify-card p{ font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0; }
+  .verify-chips{ margin-top:22px; }
+  @media (max-width:860px){ .verify-grid{ grid-template-columns:1fr; } }
   .verify-head h3{ font-size:clamp(26px,3.4vw,38px); font-weight:400; line-height:1.2; }
   .compare{ border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface); }
   .compare-row{ display:grid; grid-template-columns: 1.3fr 1fr 1fr; align-items:center; }
@@ -816,33 +823,22 @@
       </div>
     </div>
 
-    <details class="faq-item verify-fold" style="margin-top:40px;">
-      <summary>How we check every piece of feedback<span class="faq-plus"></span></summary>
-      <div class="faq-a verify-body">
     <div class="section-head verify-head">
       <span class="eyebrow">How feedback is checked</span>
       <h3>Verification, not vibes.</h3>
       <p>An AI model generating a response is not the same as that response being correct. Every piece of feedback goes through automated checks before your child ever sees it — not a single unreviewed model output, trusted blindly.</p>
     </div>
-    <div class="split">
-      <div class="split-copy">
-        <div class="split-list">
-          <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 12.5l5 5 10-11"/></svg> Every curriculum citation is checked against that grade's real standard list — an invented or mismatched citation is rejected automatically, not shown.</div>
-          <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 12.5l5 5 10-11"/></svg> When feedback rewrites part of your child's own story, that rewrite is checked for duplication and tone before it's spliced in — it has to actually apply the suggestion, not just describe it.</div>
-          <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 12.5l5 5 10-11"/></svg> If a response fails those checks, it's automatically regenerated — up to three attempts — before your child ever sees a result.</div>
-        </div>
-      </div>
-      <div class="split-media">
-        <div class="trust" style="justify-content:flex-start;">
-          <div class="trust-item">Parent-managed accounts only</div>
-          <div class="trust-item">Instant self-service data export &amp; deletion</div>
-          <div class="trust-item">Never sold. Never used to train public AI models.</div>
-          <div class="trust-item">COPPA-minded by design</div>
-        </div>
-      </div>
+    <div class="verify-grid">
+      <div class="verify-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 12.5l5 5 10-11"/></svg><p>Every curriculum citation is checked against that grade's real standard list — an invented or mismatched citation is rejected automatically, not shown.</p></div>
+      <div class="verify-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 12.5l5 5 10-11"/></svg><p>When feedback rewrites part of your child's own story, that rewrite is checked for duplication and tone before it's spliced in — it has to actually apply the suggestion, not just describe it.</p></div>
+      <div class="verify-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 12.5l5 5 10-11"/></svg><p>If a response fails those checks, it's automatically regenerated — up to three attempts — before your child ever sees a result.</p></div>
     </div>
-      </div>
-    </details>
+    <div class="trust verify-chips">
+      <div class="trust-item">Parent-managed accounts only</div>
+      <div class="trust-item">Instant self-service data export &amp; deletion</div>
+      <div class="trust-item">Never sold. Never used to train public AI models.</div>
+      <div class="trust-item">COPPA-minded by design</div>
+    </div>
   </div>
 </section>
 

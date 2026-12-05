@@ -243,8 +243,7 @@
   "Where is your child learning?": "أين يتعلّم طفلك؟",
   "Why not just use ChatGPT?": "لماذا لا نستخدم ChatGPT فقط؟",
   "Here's what a general chatbot can't do.": "إليك ما لا يستطيع روبوت الدردشة العام فعله.",
-  "A general chatbot doesn't know your child's year group, their curriculum, or what they wrote last month.": "روبوت الدردشة العام لا يعرف صفّ طفلك الدراسي ولا منهجه ولا ما كتبه الشهر الماضي.",
-  "How we check every piece of feedback<span class=\"faq-plus\"></span>": "كيف نتحقق من كل ملاحظة<span class=\"faq-plus\"></span>"
+  "A general chatbot doesn't know your child's year group, their curriculum, or what they wrote last month.": "روبوت الدردشة العام لا يعرف صفّ طفلك الدراسي ولا منهجه ولا ما كتبه الشهر الماضي."
  },
  "script": {
   "'READ IT'": "'القراءة'",

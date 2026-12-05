@@ -243,8 +243,7 @@
   "Where is your child learning?": "आपका बच्चा कहाँ पढ़ता है?",
   "Why not just use ChatGPT?": "ChatGPT ही क्यों न इस्तेमाल करें?",
   "Here's what a general chatbot can't do.": "एक आम चैटबॉट जो नहीं कर सकता, वह यह है।",
-  "A general chatbot doesn't know your child's year group, their curriculum, or what they wrote last month.": "एक आम चैटबॉट आपके बच्चे की कक्षा, उसका पाठ्यक्रम, या उसने पिछले महीने क्या लिखा था, यह नहीं जानता।",
-  "How we check every piece of feedback<span class=\"faq-plus\"></span>": "हम हर फ़ीडबैक की जाँच कैसे करते हैं<span class=\"faq-plus\"></span>"
+  "A general chatbot doesn't know your child's year group, their curriculum, or what they wrote last month.": "एक आम चैटबॉट आपके बच्चे की कक्षा, उसका पाठ्यक्रम, या उसने पिछले महीने क्या लिखा था, यह नहीं जानता।"
  },
  "script": {
   "'READ IT'": "'पढ़ना'",
