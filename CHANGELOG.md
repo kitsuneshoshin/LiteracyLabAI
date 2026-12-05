@@ -4,6 +4,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-05
 
+- `906fa8a` Homepage: the "How feedback is checked" block is unfolded and shown as a trust strip before pricing (centred heading, three check cards, four privacy badges). Same sentences, so no new translations; the folded-heading translation was removed from the 10 dictionaries (index.html, scripts/i18n/*.json, generated pages)
 - `905cf9e` `440ec83` Homepage country buttons: flags added in CSS (globe for English learners) and laid out as an even grid, 6 per row (2 rows of 6), 4 per row under 1000px, 2 per row under 640px (home.css v=21, all 10 translated homepages rebuilt)
 - `07887e3` Homepage restructured so a parent gets the proposition faster: shorter hero sub-line, the three steps moved directly under the hero, feature and dashboard copy trimmed (3 bullets each), duplicate country badge row removed, the verification explainer folded into a closed details block, section order now how it works, what your child gets, what you see, curriculum, workspaces, ChatGPT comparison, pricing, FAQ. 29 new sentences translated into all 10 homepages (index.html, scripts/i18n/*.json, generated pages)
 
