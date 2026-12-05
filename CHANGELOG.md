@@ -4,6 +4,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-05
 
+- `07887e3` Homepage restructured so a parent gets the proposition faster: shorter hero sub-line, the three steps moved directly under the hero, feature and dashboard copy trimmed (3 bullets each), duplicate country badge row removed, the verification explainer folded into a closed details block, section order now how it works, what your child gets, what you see, curriculum, workspaces, ChatGPT comparison, pricing, FAQ. 29 new sentences translated into all 10 homepages (index.html, scripts/i18n/*.json, generated pages)
+
 - `d17ea9f` Percentile tile now reads 1st, 2nd, 3rd, 11th, 21st and so on instead of always ending in "th" ("72th", "1th"), on the parent page and the admin page. The admin page also now says 4 other students are needed for a comparison (it said 5). The reading guide band row is announced properly to screen readers (app.html, admin.html, 3 new tests)
 - `594625f` Year-group comparison card: when fewer than 5 real students share a country and year, the parent now sees the child's own mastery score on a labelled Emerging / Developing / Secure / Strong reading guide (clearly marked as not a peer comparison) instead of a dead-end message. From 5 to 19 students the real comparison shows with an early-data note. No invented students, percentiles or ranks; the privacy floor is unchanged (api/_lib/cohortScoring.js guideForScore, EARLY_DATA_BELOW, app.html, admin.html, 5 new tests)
 
