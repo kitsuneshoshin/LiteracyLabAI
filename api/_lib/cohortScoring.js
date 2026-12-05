@@ -17,6 +17,28 @@ const MIN_OTHER_PEERS = 4;
 // can never be used to enumerate an entire cohort.
 const LADDER_SIZE = 20;
 
+// Below this many students in the cohort the real comparison is shown, but
+// flagged as early data - a score from a handful of children is far less
+// reliable than one from hundreds, and the parent should be told so.
+const EARLY_DATA_BELOW = 20;
+
+// A fixed reading guide for the overall mastery score, shown when there are
+// not yet enough real peers. It is NOT a made-up cohort: it never invents
+// students, percentiles or ranks, and the page labels it as a guide. The
+// names match the Emerging / Developing / Secure / Strong levels used on the
+// per-skill bands elsewhere in the product.
+const GUIDE_BANDS = [
+  { key: "emerging",   label: "Emerging",   min: 0,  max: 34 },
+  { key: "developing", label: "Developing", min: 35, max: 54 },
+  { key: "secure",     label: "Secure",     min: 55, max: 74 },
+  { key: "strong",     label: "Strong",     min: 75, max: 100 },
+];
+
+function guideForScore(score) {
+  const band = GUIDE_BANDS.find((b) => score >= b.min && score <= b.max) || GUIDE_BANDS[0];
+  return { band: band.key, label: band.label, bands: GUIDE_BANDS };
+}
+
 // Same algorithm as progress.js's scoreTargets, but scores one child's
 // submissions in isolation - the caller groups by child_id first, since the
 // whole point of this file is comparing many children rather than showing
@@ -56,7 +78,11 @@ function buildCohortResult(scoresByChild, childId) {
 
   const others = [...scoresByChild.entries()].filter(([id]) => id !== childId).map(([, pct]) => pct);
   if (others.length < MIN_OTHER_PEERS) {
-    return { available: false, reason: "not_enough_peers", cohortSize: others.length };
+    return {
+      available: false, reason: "not_enough_peers", cohortSize: others.length,
+      // The child's own score plus a labelled guide. No peer figure of any kind.
+      yourScore, guide: guideForScore(yourScore),
+    };
   }
 
   const cohortAverage = Math.round(others.reduce((a, b) => a + b, 0) / others.length);
@@ -79,9 +105,10 @@ function buildCohortResult(scoresByChild, childId) {
     cohortAverage,
     percentile,
     cohortSize: others.length + 1,
+    earlyData: others.length + 1 < EARLY_DATA_BELOW,
     yourRank,
     ladder,
   };
 }
 
-module.exports = { MIN_OTHER_PEERS, LADDER_SIZE, scoreChildTargets, buildCohortResult };
+module.exports = { MIN_OTHER_PEERS, LADDER_SIZE, EARLY_DATA_BELOW, GUIDE_BANDS, guideForScore, scoreChildTargets, buildCohortResult };

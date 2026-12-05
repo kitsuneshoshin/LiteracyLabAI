@@ -4394,7 +4394,29 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
               <div className="text-sm py-6 text-center" style={{ color: "var(--ink-faint)" }}>Submit a story or reading exercise first to see how {displayName || "your learner"} compares.</div>
             )}
             {peerStats && !peerStats.available && peerStats.reason === "not_enough_peers" && (
-              <div className="text-sm py-6 text-center" style={{ color: "var(--ink-faint)" }}>Not enough other students in {stripFlag(country)} · {gradeLabel} yet for a fair, anonymous comparison. Check back as more students join.</div>
+              peerStats.guide ? (
+                <div>
+                  <div className="rounded-2xl p-4" style={{ background: "var(--cyan-tint)" }}>
+                    <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--cyan-ink)" }}>{displayName || "Your learner"}</div>
+                    <div className="text-2xl font-display font-bold mt-1" style={{ color: "var(--ink)" }}>{peerStats.yourScore}% <span className="text-base font-semibold" style={{ color: "var(--cyan-ink)" }}>· {peerStats.guide.label}</span></div>
+                    <div className="text-xs mt-0.5" style={{ color: "var(--ink-faint)" }}>Overall mastery</div>
+                  </div>
+                  <div className="mt-4 grid grid-cols-4 gap-1.5" role="img" aria-label={`Reading guide: ${peerStats.guide.label}`}>
+                    {peerStats.guide.bands.map((b) => (
+                      <div key={b.key} className="rounded-xl px-2 py-2 text-center"
+                        style={{ background: b.key === peerStats.guide.band ? "var(--cyan-tint)" : "var(--surface-2)", border: b.key === peerStats.guide.band ? "2px solid var(--cyan-ink)" : "2px solid transparent" }}>
+                        <div className="text-[12px] font-semibold" style={{ color: b.key === peerStats.guide.band ? "var(--cyan-ink)" : "var(--ink-soft)" }}>{b.label}</div>
+                        <div className="text-[10.5px]" style={{ color: "var(--ink-faint)" }}>{b.min}–{b.max}%</div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs mt-3" style={{ color: "var(--ink-faint)" }}>
+                    This is a reading guide, not a comparison with other students. Not enough other students in {stripFlag(country)} · {gradeLabel} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.
+                  </p>
+                </div>
+              ) : (
+                <div className="text-sm py-6 text-center" style={{ color: "var(--ink-faint)" }}>Not enough other students in {stripFlag(country)} · {gradeLabel} yet for a fair, anonymous comparison. Check back as more students join.</div>
+              )
             )}
             {peerStats && peerStats.available && (
               <div className="grid sm:grid-cols-3 gap-4">
@@ -4420,6 +4442,11 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
                   <div className="text-xs mt-0.5" style={{ color: "var(--ink-faint)" }}>Ahead of {peerStats.percentile}% of peers</div>
                 </div>
               </div>
+            )}
+            {peerStats && peerStats.available && peerStats.earlyData && (
+              <p className="text-xs mt-3" style={{ color: "var(--ink-faint)" }}>
+                Early data: this is based on only {peerStats.cohortSize} students so far, so treat it as a rough guide. It becomes more reliable as more students join.
+              </p>
             )}
             {peerStats && peerStats.available && peerStats.ladder && (
               <div className="mt-5">

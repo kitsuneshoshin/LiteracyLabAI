@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { MIN_OTHER_PEERS, LADDER_SIZE, scoreChildTargets, buildCohortResult } = require("../api/_lib/cohortScoring");
+const { MIN_OTHER_PEERS, LADDER_SIZE, EARLY_DATA_BELOW, GUIDE_BANDS, guideForScore, scoreChildTargets, buildCohortResult } = require("../api/_lib/cohortScoring");
 
 const TARGETS = [{ name: "A" }, { name: "B" }];
 
@@ -112,4 +112,53 @@ test("league ladder: caller inside the top LADDER_SIZE is not duplicated", () =>
   assert.equal(youRows.length, 1, "the caller must appear exactly once, not duplicated by the append-if-outside-cap logic");
   assert.equal(result.ladder[0].isYou, true);
   assert.equal(result.ladder[0].rank, 1);
+});
+
+// ---- Reading guide (few real peers) and early-data flag ----------------------
+
+test("guide bands cover 0-100 with no gaps or overlaps", () => {
+  for (let n = 0; n <= 100; n++) {
+    const hits = GUIDE_BANDS.filter((b) => n >= b.min && n <= b.max);
+    assert.equal(hits.length, 1, `score ${n} must fall in exactly one band`);
+  }
+});
+
+test("guideForScore picks the right band at the edges", () => {
+  assert.equal(guideForScore(0).band, "emerging");
+  assert.equal(guideForScore(34).band, "emerging");
+  assert.equal(guideForScore(35).band, "developing");
+  assert.equal(guideForScore(55).band, "secure");
+  assert.equal(guideForScore(74).band, "secure");
+  assert.equal(guideForScore(75).band, "strong");
+  assert.equal(guideForScore(100).band, "strong");
+});
+
+test("few peers: returns the child's own score and a guide, and NO peer figures", () => {
+  const scores = new Map([["you", 62], ["p1", 50], ["p2", 70]]); // 2 others
+  const r = buildCohortResult(scores, "you");
+  assert.equal(r.available, false);
+  assert.equal(r.reason, "not_enough_peers");
+  assert.equal(r.yourScore, 62);
+  assert.equal(r.guide.band, "secure");
+  for (const k of ["cohortAverage", "percentile", "yourRank", "ladder"]) {
+    assert.ok(!(k in r), `${k} must not be revealed below the privacy floor`);
+  }
+  // Nothing in the payload may carry another child's score.
+  const json = JSON.stringify(r);
+  assert.ok(!/"(50|70)"/.test(json) && !json.includes("p1") && !json.includes("p2"));
+});
+
+test("guide never invents students: even with zero other peers there is no cohort data", () => {
+  const r = buildCohortResult(new Map([["you", 40]]), "you");
+  assert.equal(r.available, false);
+  assert.equal(r.cohortSize, 0);
+  assert.equal(r.guide.band, "developing");
+});
+
+test("real comparison below EARLY_DATA_BELOW is flagged as early data; at or above it is not", () => {
+  const mk = (n) => { const m = new Map([["you", 60]]); for (let i = 0; i < n - 1; i++) m.set(`p${i}`, 40 + (i % 40)); return m; };
+  assert.equal(buildCohortResult(mk(5), "you").earlyData, true);
+  assert.equal(buildCohortResult(mk(EARLY_DATA_BELOW - 1), "you").earlyData, true);
+  assert.equal(buildCohortResult(mk(EARLY_DATA_BELOW), "you").earlyData, false);
+  assert.equal(buildCohortResult(mk(60), "you").earlyData, false);
 });

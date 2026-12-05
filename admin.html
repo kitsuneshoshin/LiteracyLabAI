@@ -548,11 +548,12 @@ function renderDash(d){
   var pc = el("div"), p = d.peers;
   if (d.locked.peers) add(pc, lockedNote("Locked for this plan: the parent sees an upgrade prompt here (Core and Premium only). Shown below for you anyway."));
   if (!p) add(pc, el("p", "muted", "Needs a piece with a year group first."));
-  else if (!p.available) add(pc, el("p", "muted", p.reason === "no_data_yet" ? "Submit a story or reading exercise first to see a comparison." : "Not enough other students in this year yet for a fair, anonymous comparison (" + (p.cohortSize || 0) + " others so far; 5 needed)."));
+  else if (!p.available) add(pc, el("p", "muted", p.reason === "no_data_yet" ? "Submit a story or reading exercise first to see a comparison." : "Not enough other students in this year yet for a fair, anonymous comparison (" + (p.cohortSize || 0) + " others so far; 5 needed)." + (p.guide ? " The parent sees a reading guide instead: " + p.yourScore + "% = " + p.guide.label + " (not a peer comparison)." : "")));
   else {
     var pt = el("div", "tiles");
     add(pt, tile(name, p.yourScore + "%", "Overall mastery"), tile("Peer average", p.cohortAverage + "%", p.cohortSize + " students in this cohort"), tile("Percentile", p.percentile + "th", "Ahead of " + p.percentile + "% of peers"));
     add(pc, pt);
+    if (p.earlyData) add(pc, el("p", "muted", "Early data: only " + p.cohortSize + " students so far, the parent is told to treat it as a rough guide."));
     (p.ladder || []).forEach(function(r){ var line = el("div", "item"); add(line, (r.isYou ? "★ " : "") + "#" + r.rank + "  " + (r.isYou ? name : "Student " + r.rank) + "  —  " + r.score + "%"); pc.appendChild(line); });
   }
   add(box, panel("How " + name + " compares", m ? m.country + " · " + (m.gradeLabel || "") : "", pc));
