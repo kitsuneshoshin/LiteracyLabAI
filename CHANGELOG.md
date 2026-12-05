@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-05
+
+- `594625f` Year-group comparison card: when fewer than 5 real students share a country and year, the parent now sees the child's own mastery score on a labelled Emerging / Developing / Secure / Strong reading guide (clearly marked as not a peer comparison) instead of a dead-end message. From 5 to 19 students the real comparison shows with an early-data note. No invented students, percentiles or ranks; the privacy floor is unchanged (api/_lib/cohortScoring.js guideForScore, EARLY_DATA_BELOW, app.html, admin.html, 5 new tests)
+
 ## 2026-11-26
 
 - `4c43385` Homepage 'sentence, step by step' example now uses the Patrick Hand handwriting font instead of italic EB Garamond (briefly Kalam) (home.css, font link on the homepage and all 10 translated homepages, home.css cache bumped to v=19)
