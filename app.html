@@ -3139,6 +3139,79 @@ function BossPieces({ pieces, onOpen }){
   );
 }
 
+// The weekly year-group league on the Games tab: where this learner stands among the same year in the same country this
+// week, by coins earned across all three games. Only numbers are shown (never a name, picture or any writing), the board opens
+// once enough learners in the year have played, and a parent can leave it. The server works out the standing and the score.
+function LeagueCard({ childId, session, online, canSync, tick }){
+  const [st, setSt] = useState(null); // null = loading, false = not available (demo, signed out, offline, error)
+  const [busy, setBusy] = useState(false);
+  const [again, setAgain] = useState(0);
+  useEffect(()=>{
+    if (!online) { setSt(false); return; }
+    if (!canSync) { setSt({ state: "locked" }); return; }
+    let cancelled = false;
+    authedFetch(session, `/api/history?childId=${childId}&league=1`, { cache: "no-store" })
+      .then((d) => { if (!cancelled) setSt(d && d.state ? d : false); })
+      .catch(() => { if (!cancelled) setSt(false); });
+    return ()=>{ cancelled = true; };
+  }, [childId, online, canSync, tick, again]);
+  function choose(out){
+    setBusy(true);
+    authedFetch(session, "/api/history", { method: "POST", body: JSON.stringify({ childId, league: { out } }) })
+      .then(() => setAgain((n) => n + 1)).catch(() => {}).finally(() => setBusy(false));
+  }
+  if (st === false) return null;
+  const days = st && st.endsAt ? Math.max(0, Math.ceil((Date.parse(st.endsAt) - Date.now()) / 86400000)) : null;
+  const btn = "focus-ring touch-manipulation rounded-full px-4 min-h-[44px] text-sm font-bold";
+  return (
+    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Year group league">
+      <div className="flex items-center gap-2 flex-wrap justify-between">
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="text-2xl">🏆</span>
+          <h3 className="font-display text-2xl" style={{ color: "var(--ink)" }}>Year group league</h3>
+        </div>
+        {days != null && st.state !== "out" && st.state !== "locked" && (
+          <span className="text-[12px] font-semibold" style={{ color: "var(--ink-soft)" }}>{days > 1 ? "New league in " + days + " days" : days === 1 ? "New league tomorrow" : "New league today"}</span>
+        )}
+      </div>
+      <p className="text-[13.5px] mt-1" style={{ color: "var(--ink)" }}>Earn coins this week to climb the board. It only shows scores, never names.</p>
+      {st === null && <p className="text-[13px] mt-3" style={{ color: "var(--ink-faint)" }}>Loading…</p>}
+      {st && st.state === "locked" && <p className="text-[13px] mt-3" style={{ color: "var(--ink-soft)" }}>The weekly league is part of Core and Premium, where your game is saved to your account.</p>}
+      {st && st.state === "start" && <p className="text-[13px] mt-3" style={{ color: "var(--ink-soft)" }}>Play a round to join this week's league.</p>}
+      {st && st.state === "building" && (
+        <div className="mt-3">
+          <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>{st.size + " of " + st.min + " learners in your year have played this week. The board opens when enough have joined."}</p>
+          <p className="text-[13px] font-semibold mt-1" style={{ color: "var(--gold-ink)" }}>{"Coins this week: " + st.coins}</p>
+        </div>
+      )}
+      {st && st.state === "ranked" && (
+        <div className="mt-3 grid gap-4 md:grid-cols-2 items-start">
+          <div>
+            <div className="font-display text-xl" style={{ color: "var(--ink)" }}>{"Rank " + st.rank + " of " + st.size + " learners in your year"}</div>
+            <p className="text-[13px] font-semibold mt-1" style={{ color: "var(--gold-ink)" }}>{"Coins this week: " + st.coins}</p>
+            <p className="text-[13px] mt-1" style={{ color: "var(--ink-soft)" }}>{st.rank === 1 ? "You are top of the league!" : st.toNext + " coins to move up a place"}</p>
+          </div>
+          <ol className="flex flex-col gap-1.5" aria-label="Year group league">
+            {st.board.map((r, i) => (
+              <li key={i} className="flex items-center justify-between rounded-xl px-3 py-1.5 text-[13.5px]" style={{ background: r.you ? "var(--gold-tint)" : "var(--surface-2)", color: "var(--ink)", fontWeight: r.you ? 700 : 500 }}>
+                <span className="tabular" dir="ltr">{"#" + r.rank}</span>
+                <span>{r.you ? "You" : ""}</span>
+                <span className="tabular" dir="ltr">{r.coins + " coins"}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {st && st.state === "out" && <p className="text-[13px] mt-3" style={{ color: "var(--ink-soft)" }}>You have left the league. Your scores are hidden and you are not on anyone's board.</p>}
+      {st && st.state !== "locked" && (
+        <div className="mt-4">
+          <button type="button" disabled={busy} onClick={()=>choose(st.state !== "out")} className={btn} style={{ background: "var(--surface-2)", color: "var(--ink)" }}>{st.state === "out" ? "Join the league" : "Leave the league"}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function GamesHub({ plan, country, tier, childId, session, backendLive }){
   const region = fixitRegion(country);
   const canSync = !!(backendLive && childId && session && planMeta(plan).vocabBank);
@@ -3146,6 +3219,7 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
   const [fx, setFx] = useState(() => fixitState());
   const [view, setView] = useState("home"); // home | round | pals | boss
   const [roundKey, setRoundKey] = useState(0);
+  const [leagueTick, setLeagueTick] = useState(0); // bumped when a round has been saved, so the league board reloads
   const online = !!(backendLive && childId && session);
   const [pieces, setPieces] = useState(null); // past pieces that can be battled: null = loading, false = not available
   const [battle, setBattle] = useState(null); // { text, highlights } of the piece being battled
@@ -3183,6 +3257,7 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
     const out = dashFinishRound(dash, res, {
       childId, session, canSync, extra: { fixit: nextFx },
       onJoined: (g) => {
+        setLeagueTick((n) => n + 1);
         setDash((prev) => { const m = dashMerge(prev, g); if (childId) dashSave(childId, m); return m; });
         if (g.fixit) setFx((prev) => { const m = fixitMerge(prev, g.fixit); if (childId) fixitSave(childId, m); return m; });
       },
@@ -3202,7 +3277,10 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
   }
   if (view === "round") return <FixItRound key={roundKey} tier={tier} region={region} fx={fx} onFinish={finishRound} onAgain={startRound} onPals={()=>setView("pals")} onBack={()=>setView("home")} />;
   return <FixItHome dash={dash} fx={fx} tier={tier} region={region} onPlay={startRound} onPals={()=>setView("pals")}
-    middle={pieces === false ? null : <BossPieces pieces={pieces} onOpen={openPiece} />} />;
+    middle={<>
+      <LeagueCard childId={childId} session={session} online={online} canSync={canSync} tick={leagueTick} />
+      {pieces === false ? null : <BossPieces pieces={pieces} onOpen={openPiece} />}
+    </>} />;
 }
 
 // The end-of-round screen shared by Word Dash, Fix It and Boss Battle. Full width like the rest of the workspace: the result on

@@ -4,6 +4,8 @@
 // agree. Two devices never undo each other: pals are joined, counts take the larger, the streak comes from whichever
 // device played most recently. The table is in supabase/schema.sql.
 
+const { creditLeague, sanitizeLeague } = require("./league");
+
 // Must match DASH_PALS in app.html (tests/vocab-game.test.js checks).
 const PAL_IDS = ["fox", "penguin", "turtle", "frog", "bee", "hedgehog", "panda", "octopus", "owl", "butterfly", "dolphin", "lion", "trex", "dragon", "unicorn", "peacock"];
 const DASH_EGG = 150;
@@ -97,12 +99,19 @@ async function readVocabGame(supabase, profileId, childId) {
 // could not be saved: the device keeps its copy and tries again next time.
 async function writeVocabGame(supabase, profileId, childId, incoming) {
   try {
-    const stored = await readVocabGame(supabase, profileId, childId);
+    const { data: row, error: readErr } = await supabase.from("vocab_game").select("state").eq("profile_id", profileId).eq("child_id", childId).maybeSingle();
+    if (readErr) throw readErr;
+    const stored = row && row.state ? withFixit(sanitizeGame(row.state), row.state) : null;
     const game = stored ? mergeGame(stored, incoming) : sanitizeGame(incoming);
     // A save that carries no skill record (Word Dash, Boss Battle) leaves the stored one exactly as it was.
     const sent = incoming && typeof incoming === "object" && incoming.fixit && typeof incoming.fixit === "object" ? incoming.fixit : null;
-    const merged = stored && stored.fixit ? { ...game, fixit: mergeFixit(stored.fixit, sent) } : sent ? { ...game, fixit: mergeFixit(null, sent) } : game;
-    const { error } = await supabase.from("vocab_game").upsert({ child_id: childId, profile_id: profileId, state: merged, updated_at: new Date().toISOString() }, { onConflict: "child_id" });
+    let merged = stored && stored.fixit ? { ...game, fixit: mergeFixit(stored.fixit, sent) } : sent ? { ...game, fixit: mergeFixit(null, sent) } : game;
+    // The weekly league is credited here, from how far the stored coin total went up (never from a total the page sent).
+    // The first ever save credits nothing: a device's old coins are not this week's play.
+    const league = creditLeague(row && row.state && row.state.league, stored ? game.coins - stored.coins : 0, Date.now());
+    const hadLeague = row && row.state && row.state.league;
+    const toSave = hadLeague || league.coins > 0 ? { ...merged, league } : merged;
+    const { error } = await supabase.from("vocab_game").upsert({ child_id: childId, profile_id: profileId, state: toSave, updated_at: new Date().toISOString() }, { onConflict: "child_id" });
     if (error) throw error;
     return merged;
   } catch (err) {
@@ -111,4 +120,21 @@ async function writeVocabGame(supabase, profileId, childId, incoming) {
   }
 }
 
-module.exports = { PAL_IDS, DASH_EGG, FIXIT_SKILL_IDS, sanitizeGame, mergeGame, sanitizeFixit, mergeFixit, readVocabGame, writeVocabGame };
+// Leaves or rejoins the weekly year-group league (a parent's choice). Leaving clears this week's score and keeps the learner
+// out, and off every board, until they rejoin. Returns the new state, or null if it could not be saved.
+async function setLeagueOut(supabase, profileId, childId, out) {
+  try {
+    const { data: row, error: readErr } = await supabase.from("vocab_game").select("state").eq("profile_id", profileId).eq("child_id", childId).maybeSingle();
+    if (readErr) throw readErr;
+    const state = row && row.state && typeof row.state === "object" ? row.state : sanitizeGame({});
+    const league = out ? { ...sanitizeLeague(state.league), out: true, coins: 0, dayCoins: 0 } : { ...sanitizeLeague(state.league), out: false };
+    const { error } = await supabase.from("vocab_game").upsert({ child_id: childId, profile_id: profileId, state: { ...state, league }, updated_at: new Date().toISOString() }, { onConflict: "child_id" });
+    if (error) throw error;
+    return { out: !!out };
+  } catch (err) {
+    console.warn("League choice could not be saved:", err && err.message);
+    return null;
+  }
+}
+
+module.exports = { setLeagueOut, PAL_IDS, DASH_EGG, FIXIT_SKILL_IDS, sanitizeGame, mergeGame, sanitizeFixit, mergeFixit, readVocabGame, writeVocabGame };

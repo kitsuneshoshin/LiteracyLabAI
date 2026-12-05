@@ -687,6 +687,23 @@
   "Secure": "দৃঢ়",
   "Strong": "শক্তিশালী",
   "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "এটি স্কোর বোঝার একটি নির্দেশিকা, অন্য শিক্ষার্থীদের সঙ্গে তুলনা নয়। {0} · {1}-এ এখনও এত শিক্ষার্থী যোগ দেয়নি যে ন্যায্য ও বেনামি তুলনা করা যায়। আরও শিক্ষার্থী যোগ দিলে এটি নিজে থেকেই আসল তুলনায় বদলে যাবে।",
-  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "প্রাথমিক তথ্য: এটি এখন পর্যন্ত মাত্র {0} জন শিক্ষার্থীর ওপর ভিত্তি করে, তাই এটিকে মোটামুটি ধারণা হিসেবে দেখুন। আরও শিক্ষার্থী যোগ দিলে এটি আরও নির্ভরযোগ্য হবে।"
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "প্রাথমিক তথ্য: এটি এখন পর্যন্ত মাত্র {0} জন শিক্ষার্থীর ওপর ভিত্তি করে, তাই এটিকে মোটামুটি ধারণা হিসেবে দেখুন। আরও শিক্ষার্থী যোগ দিলে এটি আরও নির্ভরযোগ্য হবে।",
+  "Year group league": "তোমার ক্লাসের লিগ",
+  "Earn coins this week to climb the board. It only shows scores, never names.": "এই সপ্তাহে কয়েন জিতে বোর্ডে ওপরে ওঠো। এটি শুধু স্কোর দেখায়, কখনও নাম নয়।",
+  "The weekly league is part of Core and Premium, where your game is saved to your account.": "সাপ্তাহিক লিগ Core ও Premium-এর অংশ, যেখানে তোমার খেলা তোমার অ্যাকাউন্টে সংরক্ষিত হয়।",
+  "Play a round to join this week's league.": "এই সপ্তাহের লিগে যোগ দিতে একটি রাউন্ড খেলো।",
+  "{n0} of {n1} learners in your year have played this week. The board opens when enough have joined.": "তোমার ক্লাসের {n1} জনের মধ্যে {n0} জন শিক্ষার্থী এই সপ্তাহে খেলেছে। যথেষ্ট শিক্ষার্থী যোগ দিলে বোর্ড খুলবে।",
+  "Coins this week: {n0}": "এই সপ্তাহের কয়েন: {n0}",
+  "Rank {n0} of {n1} learners in your year": "তোমার ক্লাসের {n1} জন শিক্ষার্থীর মধ্যে {n0} নম্বর",
+  "You are top of the league!": "তুমি লিগে সবার উপরে!",
+  "{n0} coins to move up a place": "এক ধাপ ওপরে উঠতে {n0}টি কয়েন",
+  "You": "তুমি",
+  "{n0} coins": "{n0}টি কয়েন",
+  "New league in {n0} days": "{n0} দিনের মধ্যে নতুন লিগ",
+  "New league tomorrow": "আগামীকাল নতুন লিগ",
+  "New league today": "আজ নতুন লিগ",
+  "You have left the league. Your scores are hidden and you are not on anyone's board.": "তুমি লিগ ছেড়ে দিয়েছ। তোমার স্কোর লুকানো আছে এবং তুমি কারও বোর্ডে নেই।",
+  "Join the league": "লিগে যোগ দাও",
+  "Leave the league": "লিগ ছেড়ে দাও"
  }
 }

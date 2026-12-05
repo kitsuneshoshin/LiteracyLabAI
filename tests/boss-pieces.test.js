@@ -72,7 +72,7 @@ test("wiring: the activity list still carries the count, and the Games tab start
   assert.match(ui, /setPieces\(bossPieces\(d\.pieces\)\);\s*if \(!canSync \|\| d\.vocabLocked\) return;/, "and the account sync stays behind its own plan gate");
   assert.match(ui, /function openPiece\(p\)\{ setBattle\(\{ text: p\.text, highlights: p\.highlights \}\); setView\("boss"\); \}/, "opening a piece is instant");
   assert.match(ui, /backLabel="Back"/, "the way back from the Games tab says Back");
-  assert.match(ui, /middle=\{pieces === false \? null : <BossPieces /, "hidden when the history is not available (demo, signed out, offline)");
+  assert.match(ui, /\{pieces === false \? null : <BossPieces /, "hidden when the history is not available (demo, signed out, offline)");
   assert.ok(!/isPaidPlan|LockedFeature|onSeePlans/.test(ui.slice(0, ui.indexOf("function BossBattle("))), "the Games tab card is not behind a plan");
   // Layout: pieces in one, two or three columns, tap targets at least 44px, no double-tap delay.
   assert.match(ui, /grid gap-2 md:grid-cols-2 xl:grid-cols-3/);

@@ -683,6 +683,23 @@
   "Secure": "扎实",
   "Strong": "出色",
   "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "这只是帮助理解分数的参考指南，不是与其他学生的比较。{0} · {1} 加入的学生还不够多，无法做出公平且匿名的比较。随着更多学生加入，它会自动切换为真正的比较。",
-  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "早期数据：目前仅基于 {0} 名学生，请把它当作大致参考。随着更多学生加入，它会越来越可靠。"
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "早期数据：目前仅基于 {0} 名学生，请把它当作大致参考。随着更多学生加入，它会越来越可靠。",
+  "Year group league": "同年级联赛",
+  "Earn coins this week to climb the board. It only shows scores, never names.": "本周赚取金币，冲上排行榜。排行榜只显示分数，从不显示姓名。",
+  "The weekly league is part of Core and Premium, where your game is saved to your account.": "每周联赛属于 Core 和 Premium，你的游戏会保存在你的账户里。",
+  "Play a round to join this week's league.": "玩一轮，加入本周的联赛。",
+  "{n0} of {n1} learners in your year have played this week. The board opens when enough have joined.": "你所在年级已有 {n0} / {n1} 名学习者本周玩过。人数足够后排行榜才会开启。",
+  "Coins this week: {n0}": "本周金币：{n0}",
+  "Rank {n0} of {n1} learners in your year": "你所在年级 {n1} 名学习者中的第 {n0} 名",
+  "You are top of the league!": "你是联赛第一名！",
+  "{n0} coins to move up a place": "再赚 {n0} 枚金币就能升一名",
+  "You": "你",
+  "{n0} coins": "{n0} 枚金币",
+  "New league in {n0} days": "{n0} 天后开始新联赛",
+  "New league tomorrow": "明天开始新联赛",
+  "New league today": "今天开始新联赛",
+  "You have left the league. Your scores are hidden and you are not on anyone's board.": "你已退出联赛。你的分数已隐藏，也不会出现在任何人的排行榜上。",
+  "Join the league": "加入联赛",
+  "Leave the league": "退出联赛"
  }
 }

@@ -4,7 +4,8 @@ const { computeTimeline, computeStreak } = require("./_lib/progressHistory");
 const { getMonthlyUsage, getPlanCapabilities } = require("./_lib/usage");
 const { dedupeByTerm, buildQuiz } = require("./_lib/vocabQuiz");
 const { readVocabProgress, writeVocabProgress } = require("./_lib/vocabProgress");
-const { readVocabGame, writeVocabGame } = require("./_lib/vocabGame");
+const { readVocabGame, writeVocabGame, setLeagueOut } = require("./_lib/vocabGame");
+const { readStanding } = require("./_lib/league");
 const { countFixes, gamePieces, GAMES_WINDOW } = require("./_lib/bossFixes");
 const { checkRateLimit } = require("./_lib/rateLimit");
 const { translatableLanguage } = require("./_lib/languages");
@@ -65,6 +66,11 @@ module.exports = async function handler(req, res) {
       if (childErr) throw childErr;
       if (!child) return res.status(404).json({ error: "Learner not found for this account." });
       await checkRateLimit(supabase, user.id, "vocab_progress", { limit: 120, windowSeconds: 300 });
+      // Leave or rejoin the weekly year-group league (a parent's choice).
+      if (body.league && typeof body.league === "object" && !body.game) {
+        const choice = await setLeagueOut(supabase, user.id, child.id, body.league.out === true);
+        return choice ? res.status(200).json({ league: choice }) : res.status(500).json({ error: "That couldn't be saved. Please try again." });
+      }
       const saved = await writeVocabProgress(supabase, user.id, child.id, body.updates);
       // Word Dash (the game): joined with what is stored, then handed back so a second device can pick it up.
       if (body.game && typeof body.game === "object") return res.status(200).json({ saved, game: await writeVocabGame(supabase, user.id, child.id, body.game) });
@@ -72,6 +78,16 @@ module.exports = async function handler(req, res) {
     }
     const { childId, quiz, count, submissionId } = req.query;
     if (!childId) return res.status(400).json({ error: "childId is required." });
+
+    // The weekly year-group league: where this learner stands among the same year in the same country this week.
+    if (req.query.league) {
+      const { capabilities: leagueCaps } = await getPlanCapabilities(supabase, user.id);
+      res.setHeader("Cache-Control", "no-store");
+      if (leagueCaps.vocabBank === false) return res.status(200).json({ state: "locked" });
+      const standing = await readStanding(supabase, user.id, childId);
+      if (!standing) return res.status(404).json({ error: "Learner not found for this account." });
+      return res.status(200).json(standing);
+    }
 
     // The Games tab: only the saved game and the past pieces that can be battled, fetched at the same time. The full
     // history below reads up to 500 pieces with all their feedback and takes seconds; this reads a handful of rows.

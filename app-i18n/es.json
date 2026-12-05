@@ -687,6 +687,23 @@
   "Secure": "Sólido",
   "Strong": "Sobresaliente",
   "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "Esto es una guía de lectura, no una comparación con otros estudiantes. Todavía no se han unido suficientes estudiantes de {0} · {1} para una comparación justa y anónima. Cambiará automáticamente a una comparación real cuando se unan más.",
-  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "Datos iniciales: se basa solo en {0} estudiantes por ahora, así que tómalo como una guía aproximada. Será más fiable cuando se unan más estudiantes."
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "Datos iniciales: se basa solo en {0} estudiantes por ahora, así que tómalo como una guía aproximada. Será más fiable cuando se unan más estudiantes.",
+  "Year group league": "Liga de tu curso",
+  "Earn coins this week to climb the board. It only shows scores, never names.": "Gana monedas esta semana para subir en la clasificación. Solo muestra puntuaciones, nunca nombres.",
+  "The weekly league is part of Core and Premium, where your game is saved to your account.": "La liga semanal forma parte de Core y Premium, donde tu juego se guarda en tu cuenta.",
+  "Play a round to join this week's league.": "Juega una ronda para unirte a la liga de esta semana.",
+  "{n0} of {n1} learners in your year have played this week. The board opens when enough have joined.": "{n0} de {n1} estudiantes de tu curso han jugado esta semana. La clasificación se abre cuando se hayan unido suficientes.",
+  "Coins this week: {n0}": "Monedas esta semana: {n0}",
+  "Rank {n0} of {n1} learners in your year": "Puesto {n0} de {n1} estudiantes de tu curso",
+  "You are top of the league!": "¡Estás en el primer puesto de la liga!",
+  "{n0} coins to move up a place": "{n0} monedas para subir un puesto",
+  "You": "Tú",
+  "{n0} coins": "{n0} monedas",
+  "New league in {n0} days": "Nueva liga en {n0} días",
+  "New league tomorrow": "Nueva liga mañana",
+  "New league today": "Nueva liga hoy",
+  "You have left the league. Your scores are hidden and you are not on anyone's board.": "Has salido de la liga. Tus puntuaciones están ocultas y no apareces en la clasificación de nadie.",
+  "Join the league": "Unirme a la liga",
+  "Leave the league": "Salir de la liga"
  }
 }

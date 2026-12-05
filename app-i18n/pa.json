@@ -687,6 +687,23 @@
   "Secure": "ਪੱਕਾ",
   "Strong": "ਮਜ਼ਬੂਤ",
   "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "ਇਹ ਸਕੋਰ ਸਮਝਣ ਲਈ ਇੱਕ ਗਾਈਡ ਹੈ, ਹੋਰ ਵਿਦਿਆਰਥੀਆਂ ਨਾਲ ਤੁਲਨਾ ਨਹੀਂ। {0} · {1} ਵਿੱਚ ਅਜੇ ਇੰਨੇ ਵਿਦਿਆਰਥੀ ਨਹੀਂ ਜੁੜੇ ਕਿ ਨਿਰਪੱਖ ਅਤੇ ਗੁਮਨਾਮ ਤੁਲਨਾ ਹੋ ਸਕੇ। ਹੋਰ ਵਿਦਿਆਰਥੀ ਜੁੜਨ 'ਤੇ ਇਹ ਆਪਣੇ-ਆਪ ਅਸਲੀ ਤੁਲਨਾ ਵਿੱਚ ਬਦਲ ਜਾਵੇਗਾ।",
-  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "ਸ਼ੁਰੂਆਤੀ ਅੰਕੜੇ: ਇਹ ਹੁਣ ਤੱਕ ਸਿਰਫ਼ {0} ਵਿਦਿਆਰਥੀਆਂ 'ਤੇ ਆਧਾਰਿਤ ਹੈ, ਇਸ ਲਈ ਇਸਨੂੰ ਮੋਟਾ ਅੰਦਾਜ਼ਾ ਸਮਝੋ। ਹੋਰ ਵਿਦਿਆਰਥੀ ਜੁੜਨ 'ਤੇ ਇਹ ਹੋਰ ਭਰੋਸੇਯੋਗ ਹੁੰਦਾ ਜਾਵੇਗਾ।"
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "ਸ਼ੁਰੂਆਤੀ ਅੰਕੜੇ: ਇਹ ਹੁਣ ਤੱਕ ਸਿਰਫ਼ {0} ਵਿਦਿਆਰਥੀਆਂ 'ਤੇ ਆਧਾਰਿਤ ਹੈ, ਇਸ ਲਈ ਇਸਨੂੰ ਮੋਟਾ ਅੰਦਾਜ਼ਾ ਸਮਝੋ। ਹੋਰ ਵਿਦਿਆਰਥੀ ਜੁੜਨ 'ਤੇ ਇਹ ਹੋਰ ਭਰੋਸੇਯੋਗ ਹੁੰਦਾ ਜਾਵੇਗਾ।",
+  "Year group league": "ਤੁਹਾਡੀ ਜਮਾਤ ਦੀ ਲੀਗ",
+  "Earn coins this week to climb the board. It only shows scores, never names.": "ਇਸ ਹਫ਼ਤੇ ਸਿੱਕੇ ਜਿੱਤੋ ਅਤੇ ਬੋਰਡ ਉੱਤੇ ਉੱਪਰ ਚੜ੍ਹੋ। ਇਹ ਸਿਰਫ਼ ਸਕੋਰ ਦਿਖਾਉਂਦਾ ਹੈ, ਕਦੇ ਨਾਮ ਨਹੀਂ।",
+  "The weekly league is part of Core and Premium, where your game is saved to your account.": "ਹਫ਼ਤਾਵਾਰੀ ਲੀਗ Core ਅਤੇ Premium ਦਾ ਹਿੱਸਾ ਹੈ, ਜਿੱਥੇ ਤੁਹਾਡੀ ਖੇਡ ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਸੰਭਾਲੀ ਜਾਂਦੀ ਹੈ।",
+  "Play a round to join this week's league.": "ਇਸ ਹਫ਼ਤੇ ਦੀ ਲੀਗ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣ ਲਈ ਇੱਕ ਰਾਊਂਡ ਖੇਡੋ।",
+  "{n0} of {n1} learners in your year have played this week. The board opens when enough have joined.": "ਤੁਹਾਡੀ ਜਮਾਤ ਦੇ {n1} ਵਿੱਚੋਂ {n0} ਵਿਦਿਆਰਥੀਆਂ ਨੇ ਇਸ ਹਫ਼ਤੇ ਖੇਡਿਆ ਹੈ। ਕਾਫ਼ੀ ਵਿਦਿਆਰਥੀ ਜੁੜਨ ਤੇ ਬੋਰਡ ਖੁੱਲ੍ਹੇਗਾ।",
+  "Coins this week: {n0}": "ਇਸ ਹਫ਼ਤੇ ਦੇ ਸਿੱਕੇ: {n0}",
+  "Rank {n0} of {n1} learners in your year": "ਤੁਹਾਡੀ ਜਮਾਤ ਦੇ {n1} ਵਿਦਿਆਰਥੀਆਂ ਵਿੱਚੋਂ {n0} ਨੰਬਰ",
+  "You are top of the league!": "ਤੁਸੀਂ ਲੀਗ ਵਿੱਚ ਸਭ ਤੋਂ ਉੱਪਰ ਹੋ!",
+  "{n0} coins to move up a place": "ਇੱਕ ਥਾਂ ਉੱਪਰ ਜਾਣ ਲਈ {n0} ਸਿੱਕੇ",
+  "You": "ਤੁਸੀਂ",
+  "{n0} coins": "{n0} ਸਿੱਕੇ",
+  "New league in {n0} days": "{n0} ਦਿਨਾਂ ਵਿੱਚ ਨਵੀਂ ਲੀਗ",
+  "New league tomorrow": "ਕੱਲ੍ਹ ਨਵੀਂ ਲੀਗ",
+  "New league today": "ਅੱਜ ਨਵੀਂ ਲੀਗ",
+  "You have left the league. Your scores are hidden and you are not on anyone's board.": "ਤੁਸੀਂ ਲੀਗ ਛੱਡ ਦਿੱਤੀ ਹੈ। ਤੁਹਾਡੇ ਸਕੋਰ ਲੁਕੇ ਹੋਏ ਹਨ ਅਤੇ ਤੁਸੀਂ ਕਿਸੇ ਦੇ ਬੋਰਡ ਉੱਤੇ ਨਹੀਂ ਹੋ।",
+  "Join the league": "ਲੀਗ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ",
+  "Leave the league": "ਲੀਗ ਛੱਡੋ"
  }
 }

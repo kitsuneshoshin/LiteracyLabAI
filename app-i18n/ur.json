@@ -687,6 +687,23 @@
   "Secure": "پختہ",
   "Strong": "مضبوط",
   "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "یہ نتیجہ سمجھنے کے لیے ایک رہنما ہے، دوسرے طلبہ سے موازنہ نہیں۔ {0} · {1} میں ابھی اتنے طلبہ شامل نہیں ہوئے کہ منصفانہ اور گمنام موازنہ ہو سکے۔ مزید طلبہ کے شامل ہونے پر یہ خود بخود اصل موازنے میں بدل جائے گا۔",
-  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "ابتدائی ڈیٹا: یہ اب تک صرف {0} طلبہ پر مبنی ہے، اس لیے اسے موٹا اندازہ سمجھیں۔ مزید طلبہ کے شامل ہونے پر یہ زیادہ قابلِ اعتماد ہوتا جائے گا۔"
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "ابتدائی ڈیٹا: یہ اب تک صرف {0} طلبہ پر مبنی ہے، اس لیے اسے موٹا اندازہ سمجھیں۔ مزید طلبہ کے شامل ہونے پر یہ زیادہ قابلِ اعتماد ہوتا جائے گا۔",
+  "Year group league": "آپ کی جماعت کی لیگ",
+  "Earn coins this week to climb the board. It only shows scores, never names.": "اس ہفتے سکے جیتیں تاکہ فہرست میں اوپر جائیں۔ یہ صرف سکور دکھاتی ہے، نام کبھی نہیں۔",
+  "The weekly league is part of Core and Premium, where your game is saved to your account.": "ہفتہ وار لیگ Core اور Premium کا حصہ ہے، جہاں آپ کا کھیل آپ کے اکاؤنٹ میں محفوظ ہوتا ہے۔",
+  "Play a round to join this week's league.": "اس ہفتے کی لیگ میں شامل ہونے کے لیے ایک راؤنڈ کھیلیں۔",
+  "{n0} of {n1} learners in your year have played this week. The board opens when enough have joined.": "آپ کی جماعت کے {n1} میں سے {n0} طلبہ نے اس ہفتے کھیلا ہے۔ کافی طلبہ شامل ہونے پر فہرست کھل جائے گی۔",
+  "Coins this week: {n0}": "اس ہفتے کے سکے: {n0}",
+  "Rank {n0} of {n1} learners in your year": "آپ کی جماعت کے {n1} طلبہ میں سے {n0} نمبر",
+  "You are top of the league!": "آپ لیگ میں پہلے نمبر پر ہیں!",
+  "{n0} coins to move up a place": "ایک درجہ اوپر جانے کے لیے {n0} سکے",
+  "You": "آپ",
+  "{n0} coins": "{n0} سکے",
+  "New league in {n0} days": "نئی لیگ {n0} دن میں",
+  "New league tomorrow": "نئی لیگ کل",
+  "New league today": "نئی لیگ آج",
+  "You have left the league. Your scores are hidden and you are not on anyone's board.": "آپ نے لیگ چھوڑ دی ہے۔ آپ کے سکور چھپے ہوئے ہیں اور آپ کسی کی فہرست میں نہیں ہیں۔",
+  "Join the league": "لیگ میں شامل ہوں",
+  "Leave the league": "لیگ چھوڑیں"
  }
 }

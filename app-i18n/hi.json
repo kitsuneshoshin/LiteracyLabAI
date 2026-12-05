@@ -687,6 +687,23 @@
   "Secure": "सुदृढ़",
   "Strong": "मज़बूत",
   "This is a reading guide, not a comparison with other students. Not enough other students in {0} · {1} have joined yet for a fair, anonymous comparison. It will switch to a real comparison automatically as more join.": "यह स्कोर समझने के लिए एक गाइड है, अन्य विद्यार्थियों से तुलना नहीं। {0} · {1} में अभी इतने विद्यार्थी नहीं जुड़े हैं कि निष्पक्ष और गुमनाम तुलना हो सके। और विद्यार्थी जुड़ने पर यह अपने आप असली तुलना में बदल जाएगा।",
-  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "शुरुआती आँकड़े: यह अभी केवल {0} विद्यार्थियों पर आधारित है, इसलिए इसे मोटा अंदाज़ा समझें। और विद्यार्थी जुड़ने पर यह ज़्यादा भरोसेमंद होता जाएगा।"
+  "Early data: this is based on only {0} students so far, so treat it as a rough guide. It becomes more reliable as more students join.": "शुरुआती आँकड़े: यह अभी केवल {0} विद्यार्थियों पर आधारित है, इसलिए इसे मोटा अंदाज़ा समझें। और विद्यार्थी जुड़ने पर यह ज़्यादा भरोसेमंद होता जाएगा।",
+  "Year group league": "आपकी कक्षा की लीग",
+  "Earn coins this week to climb the board. It only shows scores, never names.": "इस हफ़्ते सिक्के कमाएँ और बोर्ड पर ऊपर चढ़ें। यह सिर्फ़ स्कोर दिखाता है, नाम कभी नहीं।",
+  "The weekly league is part of Core and Premium, where your game is saved to your account.": "साप्ताहिक लीग Core और Premium का हिस्सा है, जहाँ आपका खेल आपके खाते में सहेजा जाता है।",
+  "Play a round to join this week's league.": "इस हफ़्ते की लीग में शामिल होने के लिए एक राउंड खेलें।",
+  "{n0} of {n1} learners in your year have played this week. The board opens when enough have joined.": "आपकी कक्षा के {n1} में से {n0} विद्यार्थियों ने इस हफ़्ते खेला है। जब पर्याप्त विद्यार्थी जुड़ जाएँगे तब बोर्ड खुलेगा।",
+  "Coins this week: {n0}": "इस हफ़्ते के सिक्के: {n0}",
+  "Rank {n0} of {n1} learners in your year": "आपकी कक्षा के {n1} विद्यार्थियों में से {n0} स्थान",
+  "You are top of the league!": "आप लीग में सबसे ऊपर हैं!",
+  "{n0} coins to move up a place": "एक स्थान ऊपर जाने के लिए {n0} सिक्के",
+  "You": "आप",
+  "{n0} coins": "{n0} सिक्के",
+  "New league in {n0} days": "नई लीग {n0} दिन में",
+  "New league tomorrow": "नई लीग कल",
+  "New league today": "नई लीग आज",
+  "You have left the league. Your scores are hidden and you are not on anyone's board.": "आपने लीग छोड़ दी है। आपके स्कोर छिपे हैं और आप किसी के बोर्ड पर नहीं हैं।",
+  "Join the league": "लीग में शामिल हों",
+  "Leave the league": "लीग छोड़ें"
  }
 }
