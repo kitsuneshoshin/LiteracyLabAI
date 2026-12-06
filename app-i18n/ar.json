@@ -720,6 +720,7 @@
   "New league today": "دوري جديد اليوم",
   "You have left the league. Your scores are hidden and you are not on anyone's board.": "لقد غادرت الدوري. نتائجك مخفية ولا تظهر في ترتيب أي شخص.",
   "Join the league": "انضم إلى الدوري",
-  "Leave the league": "غادر الدوري"
+  "Leave the league": "غادر الدوري",
+  "Last week you reached rank {n0} of {n1}": "في الأسبوع الماضي وصلت إلى المركز {n0} من {n1}"
  }
 }

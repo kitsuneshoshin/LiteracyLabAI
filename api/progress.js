@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
       res.setHeader("Allow", "GET");
       return res.status(405).json({ error: "Method not allowed." });
     }
-    const user = await requireUser(req);
+    const user = await requireUser(req, { local: true });
     const { tier, country, gradeLabel, childId } = req.query;
     if (!tier || !country) return res.status(400).json({ error: "tier and country query params are required." });
     if (missingId(childId)) return res.status(400).json({ error: "childId is required." });

@@ -704,6 +704,7 @@
   "New league today": "আজ নতুন লিগ",
   "You have left the league. Your scores are hidden and you are not on anyone's board.": "তুমি লিগ ছেড়ে দিয়েছ। তোমার স্কোর লুকানো আছে এবং তুমি কারও বোর্ডে নেই।",
   "Join the league": "লিগে যোগ দাও",
-  "Leave the league": "লিগ ছেড়ে দাও"
+  "Leave the league": "লিগ ছেড়ে দাও",
+  "Last week you reached rank {n0} of {n1}": "গত সপ্তাহে তুমি {n1} জনের মধ্যে {n0} নম্বরে পৌঁছেছিলে"
  }
 }

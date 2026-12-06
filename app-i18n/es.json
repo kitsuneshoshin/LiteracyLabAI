@@ -704,6 +704,7 @@
   "New league today": "Nueva liga hoy",
   "You have left the league. Your scores are hidden and you are not on anyone's board.": "Has salido de la liga. Tus puntuaciones están ocultas y no apareces en la clasificación de nadie.",
   "Join the league": "Unirme a la liga",
-  "Leave the league": "Salir de la liga"
+  "Leave the league": "Salir de la liga",
+  "Last week you reached rank {n0} of {n1}": "La semana pasada llegaste al puesto {n0} de {n1}"
  }
 }

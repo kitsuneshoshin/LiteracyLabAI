@@ -5,7 +5,7 @@ const { captureIfUnexpected } = require("./sentry");
 // and returns the authenticated user. Every data-touching endpoint must call
 // this first — the service-role client bypasses RLS, so this check is the
 // only thing standing between a request and someone else's data.
-async function requireUser(req) {
+async function requireUser(req, options) {
   const authHeader = req.headers.authorization || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
   if (!token) {
@@ -14,6 +14,19 @@ async function requireUser(req) {
     throw err;
   }
   const supabase = getSupabaseAdmin();
+  // { local: true }: for endpoints that only need who the user is (id, email). The signature of the token is checked on
+  // this server against the project's published public key (cached), which avoids a network round trip to Supabase Auth
+  // (0.25 to 0.7 s measured). Expiry is checked too. The one thing it cannot see is a session revoked before it expires
+  // (up to an hour), so anything that changes an account or money keeps the full check. Any problem falls back to the full check.
+  if (options && options.local) {
+    try {
+      const { data: claimsData, error: claimsErr } = await supabase.auth.getClaims(token);
+      const c = claimsData && claimsData.claims;
+      if (!claimsErr && c && typeof c.sub === "string" && c.sub && c.role === "authenticated") {
+        return { id: c.sub, email: c.email, user_metadata: c.user_metadata || {}, app_metadata: c.app_metadata || {} };
+      }
+    } catch (e) { /* fall through to the full check */ }
+  }
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data?.user) {
     const err = new Error("Invalid or expired session.");

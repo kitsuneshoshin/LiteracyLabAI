@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
       return res.status(405).json({ error: "Method not allowed." });
     }
     const startedAt = Date.now();
-    const user = await requireUser(req);
+    const user = await requireUser(req, { local: true });
     const authMs = Date.now() - startedAt;
     const supabase = getSupabaseAdmin();
 

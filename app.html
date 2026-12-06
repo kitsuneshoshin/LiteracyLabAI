@@ -3179,6 +3179,7 @@ function LeagueCard({ childId, session, online, canSync, tick }){
       {st === null && <p className="text-[13px] mt-3" style={{ color: "var(--ink-faint)" }}>Loading…</p>}
       {st && st.state === "locked" && <p className="text-[13px] mt-3" style={{ color: "var(--ink-soft)" }}>The weekly league is part of Core and Premium, where your game is saved to your account.</p>}
       {st && st.state === "start" && <p className="text-[13px] mt-3" style={{ color: "var(--ink-soft)" }}>Play a round to join this week's league.</p>}
+      {st && st.state !== "ranked" && st.last && <p className="text-[12.5px] mt-1" style={{ color: "var(--ink-faint)" }}>{"Last week you reached rank " + st.last.rank + " of " + st.last.size}</p>}
       {st && st.state === "building" && (
         <div className="mt-3">
           <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>{st.size + " of " + st.min + " learners in your year have played this week. The board opens when enough have joined."}</p>
@@ -3191,6 +3192,7 @@ function LeagueCard({ childId, session, online, canSync, tick }){
             <div className="font-display text-xl" style={{ color: "var(--ink)" }}>{"Rank " + st.rank + " of " + st.size + " learners in your year"}</div>
             <p className="text-[13px] font-semibold mt-1" style={{ color: "var(--gold-ink)" }}>{"Coins this week: " + st.coins}</p>
             <p className="text-[13px] mt-1" style={{ color: "var(--ink-soft)" }}>{st.rank === 1 ? "You are top of the league!" : st.toNext + " coins to move up a place"}</p>
+            {st.last && <p className="text-[12.5px] mt-1" style={{ color: "var(--ink-faint)" }}>{"Last week you reached rank " + st.last.rank + " of " + st.last.size}</p>}
           </div>
           <ol className="flex flex-col gap-1.5" aria-label="Year group league">
             {st.board.map((r, i) => (
@@ -3692,10 +3694,12 @@ function BossBattle({ text, highlights, plan, tier, childId, session, backendLiv
               <div className="label-mono mb-1" style={{ color: "var(--ink-soft)" }} dir="auto">Your fix</div>
               <p className={"font-read " + sizeCls} style={{ color: "var(--ink)" }} lang="en" data-no-i18n="">{answer.trim()}</p>
             </div>
-            <div className="rounded-xl p-3" style={{ background: "var(--good-tint)" }}>
-              <div className="label-mono mb-1" style={{ color: "var(--good)" }} dir="auto">Suggested fix</div>
-              <p className={"font-read " + sizeCls} style={{ color: "var(--ink)" }} lang="en" data-no-i18n="">{diffWordsToParts(boss.quote, boss.revision)}</p>
-            </div>
+            {outcome !== "exact" && (
+              <div className="rounded-xl p-3" style={{ background: "var(--good-tint)" }}>
+                <div className="label-mono mb-1" style={{ color: "var(--good)" }} dir="auto">Suggested fix</div>
+                <p className={"font-read " + sizeCls} style={{ color: "var(--ink)" }} lang="en" data-no-i18n="">{diffWordsToParts(boss.quote, boss.revision)}</p>
+              </div>
+            )}
           </div>
         )}
         {stage === "check" && (
@@ -3715,9 +3719,6 @@ function BossBattle({ text, highlights, plan, tier, childId, session, backendLiv
               <p className="text-[14px] font-bold flex items-center gap-2 flex-wrap" style={{ color: "var(--good)" }}>
                 {outcome === "exact" ? "Direct hit! That is exactly the fix." : PRAISE[idx % PRAISE.length]} <span className="dash-pop inline-block rounded-full px-2.5 py-0.5 text-[13px]" style={{ background: "var(--gold-tint)", color: "var(--gold-ink)" }}>+{BOSS_COINS[outcome]} 🪙</span>
               </p>
-            )}
-            {outcome === "exact" && (
-              <p className={"font-read rounded-xl p-3 " + sizeCls} style={{ background: "var(--good-tint)", color: "var(--ink)" }} dir="ltr" lang="en" data-no-i18n="">{answer.trim()}</p>
             )}
             {boss.note && <p className="text-[13px]" style={{ color: "var(--ink-soft)" }} dir="ltr" lang="en" data-no-i18n="">{boss.note}</p>}
           </div>

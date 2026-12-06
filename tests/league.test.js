@@ -131,7 +131,7 @@ test("every language has the lines the league shows", () => {
     "{n0} of {n1} learners in your year have played this week. The board opens when enough have joined.", "Coins this week: {n0}",
     "Rank {n0} of {n1} learners in your year", "You are top of the league!", "{n0} coins to move up a place", "You", "{n0} coins",
     "New league in {n0} days", "New league tomorrow", "New league today",
-    "You have left the league. Your scores are hidden and you are not on anyone's board.", "Join the league", "Leave the league"];
+    "You have left the league. Your scores are hidden and you are not on anyone's board.", "Join the league", "Leave the league", "Last week you reached rank {n0} of {n1}"];
   const ph = (x) => (x.match(/\{n?\d\}/g) || []).map((p) => p.replace("n", "")).sort().join();
   for (const code of I18N.LANGUAGES.map((l) => l.code).filter((c) => c !== "en")) {
     const dict = JSON.parse(fs.readFileSync(path.join(ROOT, "app-i18n", code + ".json"), "utf8")).strings;
@@ -142,4 +142,13 @@ test("every language has the lines the league shows", () => {
       assert.equal(ph(v), ph(k), code + ": placeholders differ for " + k);
     }
   }
+});
+
+test("the last standing is kept across the turn of the week so the next week can say where the learner ended up", () => {
+  const wk = L.weekOf(MON);
+  const lg = L.creditLeague({ week: wk, coins: 50, day: L.dayOf(MON), dayCoins: 50, snap: { week: wk, rank: 3, size: 12 } }, 10, MON + 8 * DAY);
+  assert.deepEqual(lg.snap, { week: wk, rank: 3, size: 12 }, "the snap survives the new week's reset");
+  assert.equal(lg.coins, 10);
+  assert.equal(L.sanitizeLeague({ snap: { week: "x", rank: 0, size: 5 } }).snap, null, "junk is dropped");
+  assert.equal(L.sanitizeLeague({ snap: { week: 1, rank: 2, size: 9, name: "Sam" } }).snap.name, undefined, "nothing but numbers is kept");
 });

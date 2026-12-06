@@ -700,6 +700,7 @@
   "New league today": "今天开始新联赛",
   "You have left the league. Your scores are hidden and you are not on anyone's board.": "你已退出联赛。你的分数已隐藏，也不会出现在任何人的排行榜上。",
   "Join the league": "加入联赛",
-  "Leave the league": "退出联赛"
+  "Leave the league": "退出联赛",
+  "Last week you reached rank {n0} of {n1}": "上周你排名第 {n0}（共 {n1} 人）"
  }
 }

@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
       res.setHeader("Allow", "GET");
       return res.status(405).json({ error: "Method not allowed." });
     }
-    const user = await requireUser(req);
+    const user = await requireUser(req, { local: true });
     const supabase = getSupabaseAdmin();
     const usage = await getMonthlyUsage(supabase, user.id);
     return res.status(200).json(usage);

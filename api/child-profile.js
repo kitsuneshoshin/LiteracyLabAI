@@ -13,7 +13,7 @@ const { ACTIVE_CHANGE_DAYS, lockedChildIds, nextActiveChangeAt, loadLearnerState
 // before calling this).
 module.exports = async function handler(req, res) {
   try {
-    const user = await requireUser(req);
+    const user = await requireUser(req, { local: true });
     const supabase = getSupabaseAdmin();
 
     if (req.method === "GET") {
