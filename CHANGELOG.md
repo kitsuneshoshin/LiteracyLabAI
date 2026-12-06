@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-06
+
+- `7d5dfcb` League follow-ups: the league card shows "Last week you reached rank N of M" (the last standing read in a week is kept as state.league.snap and offered the week after); the pricing comparison table has a Weekly year-group league row (Free none, Core and Premium yes) in all 10 translated homepages; the exact-hit Boss Battle screen no longer repeats the fixed sentence (the Suggested fix panel is hidden when the child hit it exactly); read-only endpoints that only need the user id (history, child-profile, progress, usage, cohort-stats) now verify the sign-in token locally with Supabase getClaims against the cached public key instead of a network call to Supabase Auth (measured 0.25 to 0.7 s per request), falling back to the full check on any problem; account, billing, email and submit keep the full check. Tests: auth-local, league additions
+
 ## 2026-12-05
 
 - `210cd67` `ac1aca8` Weekly year-group league on the Games tab: learners in the same country and school year are ranked by coins earned this week across Word Dash, Fix It and Boss Battle. Scored on the server (api/_lib/league.js): each save adds only how far the stored coin total rose, capped at 200 per save and 400 per day, and the first save adds nothing; the week record lives in the existing vocab_game row (no migration). Anonymous (rank and coins only), opens at 5 learners in the year, Core and Premium, a parent can leave or rejoin (POST league {out}); GET /api/history?league=1. Translated into 10 languages; tests/league.test.js
