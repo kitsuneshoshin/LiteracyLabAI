@@ -158,8 +158,8 @@ const EXAM = {
 
   "gcse-english-language-explained": {
     slug: "gcse-english-language-explained",
-    title: "What are AO5 and AO6 in GCSE English Language? AQA guide",
-    description: "AO5 is content and organisation (24 marks) and AO6 is technical accuracy (16 marks) in AQA's 40-mark writing questions. AO1 to AO4 explained too.",
+    title: "GCSE English Language Assessment Objectives: AO1-AO6 Explained",
+    description: "AO1 to AO6 in plain English for AQA GCSE English Language: what each means, where the marks are (AO5 24, AO6 16) and how to earn them.",
     lead: "GCSE English Language is marked against six assessment objectives, usually shortened to AO1 to AO6: AO1 to AO4 for reading, and AO5 (content and organisation) and AO6 (technical accuracy) for writing. Knowing what they mean, and how they appear in each paper, shows you exactly what examiners are looking for. This guide uses the AQA specification, the most widely taught. Other exam boards have similar objectives but different paper structures, so check your own board's specification.",
     sections: [
       { h: "The GCSE English Language assessment objectives at a glance", ul: [

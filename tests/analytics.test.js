@@ -63,11 +63,11 @@ test("llTrack sends a named event with its parameters", () => {
 
 test("a click on a link into the app is recorded as a CTA click, with the button text only", () => {
   const { dataLayer, listeners } = runAnalytics();
-  const link = { getAttribute: () => "app.html", textContent: "  Start free  " };
+  const link = { getAttribute: (n) => (n === "href" ? "app.html" : n === "data-cta" ? "worksheet-mid" : null), textContent: "  Start free  " };
   listeners.click({ target: { closest: () => link } });
   const ev = [...dataLayer.at(-1)];
   assert.equal(ev[1], "cta_click");
-  assert.deepEqual(JSON.parse(JSON.stringify(ev[2])), { cta_text: "Start free", page: "/index.html" });
+  assert.deepEqual(JSON.parse(JSON.stringify(ev[2])), { cta_text: "Start free", page: "/index.html", cta_position: "worksheet-mid" });
   const before = dataLayer.length;
   listeners.click({ target: { closest: () => ({ getAttribute: () => "privacy.html", textContent: "Privacy" }) } });
   assert.equal(dataLayer.length, before, "other links must not be counted as CTA clicks");
@@ -75,13 +75,13 @@ test("a click on a link into the app is recorded as a CTA click, with the button
 
 test("the app records the key events, and never passes personal data or writing to analytics", () => {
   const app = read("app.html");
-  for (const name of ["sign_up", "login", "begin_checkout", "submission_complete", "first_submission", "view_plans"]) {
+  for (const name of ["sign_up", "login", "begin_checkout", "submission_complete", "first_submission", "view_plans", "purchase"]) {
     assert.ok(app.includes(`llTrack("${name}"`) || app.includes(`llTrack(\\"${name}\\"`) || app.includes(`window.llTrack("${name}"`) || app.includes(`window.llTrack && window.llTrack("${name}"`), `event ${name} is not recorded`);
   }
   const calls = app.match(/llTrack\("[a-z_]+"(, \{[^}]*\})?\)/g) || [];
   assert.ok(calls.length >= 6);
-  // Only these parameter names may ever be sent: a login method, a plan, a kind of exercise, an age tier.
-  const allowedKeys = new Set(["method", "plan", "kind", "tier"]);
+  // Only these parameter names may ever be sent: a login method, a plan, a kind of exercise, an age tier, and the price (currency and amount) of a plan.
+  const allowedKeys = new Set(["method", "plan", "kind", "tier", "currency", "value"]);
   for (const c of calls) {
     const keys = [...c.matchAll(/([a-zA-Z_]+):/g)].map((m) => m[1]);
     for (const k of keys) assert.ok(allowedKeys.has(k), `analytics call sends an unapproved field "${k}": ${c}`);

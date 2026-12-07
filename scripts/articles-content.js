@@ -61,8 +61,8 @@ const ARTICLES = [
   },
   {
     slug: "how-much-should-my-child-write",
-    title: "How much should my child write? Length by year group",
-    description: "How long should a child's writing be? Example targets by year for the UK, US and Australia, and why quality matters more than length.",
+    title: "How Much Should a Child Write? Length by Year (UK, US, AU)",
+    description: "How long should a child's writing be? A target length for every year group in the UK, US and Australia, and why quality beats length.",
     lead: "There is no single correct length for a child's writing, and most curricula do not set one. But a rough target helps you judge whether a piece is thin, about right or long enough to show what a child can do.",
     sections: [
       { h: "Why length matters, and why it does not", p: ["A very short piece gives very little to work with. A child who writes two sentences has not had the chance to organise ideas, support a point or finish properly. On the other hand, a long piece is not automatically good: padding and repetition do not help.", "Think of length as a minimum that gives room to show skill, not a goal in itself."] },
@@ -234,8 +234,8 @@ const ARTICLES = [
   },
   {
     slug: "story-mountain-explained",
-    title: "Story Mountain explained: plan a story step by step",
-    description: "What a Story Mountain is, its five parts (opening, build-up, climax, resolution, ending), a worked example and a template to copy, for children aged 7 to 12.",
+    title: "Story Mountain: The 5 Parts, a Worked Example and Free Template",
+    description: "What a Story Mountain is, its five parts (opening, build-up, climax, resolution, ending), a worked example and a template to copy, ages 7 to 12.",
     lead: "The Story Mountain is a simple way to plan a story so it has a shape. Picture a mountain: the story climbs to an exciting peak and then comes back down. Children aged about 7 to 12 use it in many schools.",
     sections: [
       { h: "The five parts", ul: [

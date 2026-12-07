@@ -44,7 +44,9 @@
     if (!a) return;
     var href = a.getAttribute("href") || "";
     if (/^\/?app\.html/.test(href)) {
-      window.llTrack("cta_click", { cta_text: (a.textContent || "").trim().slice(0, 40), page: location.pathname });
+      // data-cta names where on the page the link sits (e.g. "worksheet-mid", "worksheet-sticky"),
+      // so GA4 shows which placement earns the click, not just which page.
+      window.llTrack("cta_click", { cta_text: (a.textContent || "").trim().slice(0, 40), page: location.pathname, cta_position: a.getAttribute("data-cta") || "other" });
     }
   });
 

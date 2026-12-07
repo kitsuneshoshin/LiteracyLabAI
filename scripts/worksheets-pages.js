@@ -141,6 +141,14 @@ const EXTRA_CSS = `
   .ans:last-child{ border-bottom:0; margin-bottom:0; }
   .ans .why{ color:var(--ink-soft); margin:4px 0 0; }
   .wa{ background:var(--surface); border-left:4px solid var(--gold); border-radius:10px; padding:14px 18px; margin:0 0 14px; }
+  .midcta{ background:var(--surface); border:1.5px solid var(--cyan); border-radius:14px; padding:16px 20px; margin:6px 0 22px; }
+  .midcta p{ margin:0 0 8px; }
+  .midcta p:last-child{ margin-bottom:0; }
+  .stickycta{ position:fixed; left:0; right:0; bottom:0; z-index:900; display:none; align-items:center; justify-content:center; gap:8px; background:var(--cyan); padding:10px 12px; }
+  .stickycta:not([hidden]){ display:flex; }
+  .stickycta a{ color:#fff; font-family:"Lexend",sans-serif; font-weight:700; font-size:15px; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+  .stickycta button{ background:transparent; border:0; color:#fff; font-size:26px; line-height:1; min-width:44px; min-height:44px; cursor:pointer; }
+  @media (min-width:900px){ .stickycta{ display:none !important; } }
 `;
 
 const marksText = (s, n) => `${n} ${unitWord(s, n)}`;
@@ -167,9 +175,31 @@ function sheetCtaHtml(s) {
 <section class="cta">
   <h2>Want feedback on your child's own writing?</h2>
   <p>You mark the worksheet yourself with the answer key. LiteracyLab AI is different: it reads what your child has written and gives specific feedback, such as what worked, one thing to try next, and a corrected version, matched to their ${r.gradeNoun}. The Free plan includes 3 pieces a month and needs no card.</p>
-  <p><a class="btn" href="/app.html">Try it free</a></p>
+  <p><a class="btn" href="/app.html" data-cta="worksheet-bottom">Try it free</a></p>
 </section>`;
 }
+
+// Shown straight after the questions, where a parent has just finished the worksheet. The
+// answer key marks the questions, but a written answer is the part a parent cannot mark
+// easily, so that is what the card offers. The bottom CTA below the writing task stays too.
+function sheetMidCtaHtml(s) {
+  const r = regionOf(s);
+  return `<aside class="midcta" aria-label="Free feedback on your child's writing">
+  <p><b>Questions done? Writing is the hard part to mark.</b></p>
+  <p>Have your child type their answer to the writing task and LiteracyLab AI gives specific feedback matched to their ${r.gradeNoun}. Free plan: 3 pieces a month, no card.</p>
+  <p><a class="btn" href="/app.html" data-cta="worksheet-mid">Get feedback on their writing</a></p>
+</aside>`;
+}
+
+// A slim bar for phones (UK mobile is the biggest audience and was converting at zero). It
+// appears once a visitor has scrolled past the passage, sits above the cookie banner if that is
+// showing, and can be dismissed. Its link carries data-cta so GA4 can tell it from the others.
+const STICKY_HTML = `<div class="stickycta" id="stickyCta" hidden><a href="/app.html" data-cta="worksheet-sticky">Free feedback on your child's writing</a><button type="button" id="stickyClose" aria-label="Close">×</button></div>
+<script>(function(){var b=document.getElementById("stickyCta");if(!b)return;var closed=false;
+function place(){var c=document.querySelector('[role=dialog][aria-label]');b.style.bottom=c?c.offsetHeight+"px":"0";}
+function check(){if(closed)return;var h=document.documentElement;var p=(window.scrollY+window.innerHeight)/h.scrollHeight;if(p>0.35){place();b.hidden=false;}}
+window.addEventListener("scroll",check,{passive:true});window.addEventListener("resize",place);
+document.getElementById("stickyClose").addEventListener("click",function(){closed=true;b.hidden=true;});})();</script>`;
 
 function buildSheetPage(s, ctx, siblings) {
   const { layout, breadcrumbLd } = ctx;
@@ -198,12 +228,14 @@ function buildSheetPage(s, ctx, siblings) {
 <div class="passage">${passageHtml(s)}</div>
 <h2>Answer the questions</h2>
 ${questionsHtml(s)}
+${sheetMidCtaHtml(s)}
 <details class="key"><summary>Answer key for parents and teachers</summary>${answerKeyHtml(s)}</details>
 <h2>What this ${r.slug === "us" ? "practices" : "practises"}</h2>
 <p>${esc(skills.join(", "))}. ${curriculumLink(s) && r.slug === "australia" ? `This sheet links to ${esc(curriculumLink(s))}. ` : ""}${esc(r.standards)} ${r.unit === "point" ? "Points" : "Marks"} and answers are a guide: accept any sensible answer that is backed up by the text.</p>
 ${sheetCtaHtml(s)}
 ${more}
-<p class="small">${esc(COPYRIGHT)} The passage and questions were written for LiteracyLab AI.</p>`;
+<p class="small">${esc(COPYRIGHT)} The passage and questions were written for LiteracyLab AI.</p>
+${STICKY_HTML}`;
   return layout({ title: trimmed, description, canonical: pageUrl(s), jsonld, body, css: EXTRA_CSS });
 }
 
@@ -223,9 +255,9 @@ function buildHubPage(ctx) {
   const list = published();
   const regions = [...new Set(list.map((s) => s.region))].sort((x, y) => REGION[x].order - REGION[y].order);
   const names = levelsSummary(list);
-  const title = regions.length > 2 ? "Free printable reading worksheets for children, with answers" : regions.length > 1 ? `Free reading comprehension worksheets: ${joinAnd(names)}` : "Free printable reading comprehension worksheets, Years 3 to 6 (UK)";
+  const title = regions.length > 2 ? "Free Reading Comprehension Worksheets (PDF), Years 3-6" : regions.length > 1 ? `Free reading comprehension worksheets: ${joinAnd(names)}` : "Free printable reading comprehension worksheets, Years 3 to 6 (UK)";
   const description = regions.length > 2
-    ? "Free printable reading worksheets for children: comprehension passages for UK, US and Australian Years 3 to 6, with answer keys in PDF."
+    ? "Free printable reading comprehension worksheets for UK, US and Australian Years 3 to 6: original passages, questions and full answer keys. No sign-up."
     : regions.length > 1
       ? "Free printable reading comprehension worksheets for UK Years 3 to 6 and US Grades 3 to 6, with original passages, questions and answer keys in PDF. No sign-up."
       : "Free printable reading comprehension worksheets for UK Years 3 to 6: original passages, questions and answer keys, in PDF. No sign-up needed.";

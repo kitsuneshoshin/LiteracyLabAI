@@ -409,7 +409,7 @@ function ctaBlock(campaign, heading) {
   return `<section class="cta">
   <h2>${esc(heading)}</h2>
   <p>LiteracyLab AI reads a child's own writing and gives specific feedback: what worked, one thing to try next, and a corrected version, matched to their year and curriculum. The Free plan includes 3 pieces a month and needs no card.</p>
-  <p><a class="btn" href="/app.html">Try it free</a></p>
+  <p><a class="btn" href="/app.html" data-cta="${esc(campaign)}">Try it free</a></p>
 </section>`;
 }
 

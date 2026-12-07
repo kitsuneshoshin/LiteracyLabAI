@@ -7553,6 +7553,16 @@ function App({ session }){
       setUsed(usage.used);
       setTotal(usage.cap == null ? 999 : usage.cap);
       setPlan(usage.plan || "free");
+      // GA4 "purchase": the paid conversion the dashboard was missing. Plan name, amount and
+      // currency only, nothing personal. The Stripe webhook has already flipped the plan by now.
+      try {
+        const paidPlan = usage.plan;
+        if (window.llTrack && paidPlan && paidPlan !== "free") {
+          const P = window.LL_PRICING;
+          const currency = P ? P.detectCurrency() : "USD";
+          window.llTrack("purchase", { plan: paidPlan, currency, value: P ? Number(P.amountFor(paidPlan, currency)) : undefined });
+        }
+      } catch (e) {}
     }).catch((err)=> logAppError("Failed to refresh usage after upgrade:", err));
     refreshLearners(); // an upgrade unpauses any paused learners
     window.history.replaceState(null, "", window.location.pathname);
