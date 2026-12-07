@@ -1,11 +1,13 @@
 // Makes a Pinterest pin image (1000x1500) for every published worksheet, plus one text
 // file with each pin's title, description, destination link and board, ready to paste.
 //
-//   node scripts/build-pins.js [output folder] [--region=us]
+//   node scripts/build-pins.js [output folder] [--region=us] [--added=2026-12-08]
 //
 // The default folder is outside the repo (Documents/LiteracyLab-pinterest) because pins are
 // marketing material, not part of the site. Chrome does the rendering. With --region=us (or
-// uk) only that country's pins are made, and the notes go to pins-us.txt (pins-uk.txt).
+// uk) only that country's pins are made, and the notes go to pins-us.txt (pins-uk.txt). With
+// --added=DATE only the sheets added on that date are made (notes go to pins-added-DATE.txt), so
+// a new batch never remakes or overwrites the pins that are already scheduled.
 
 const fs = require("node:fs");
 const os = require("node:os");
@@ -15,6 +17,7 @@ const W = require("./worksheets-pages");
 
 const args = process.argv.slice(2);
 const regionArg = (args.find((a) => a.startsWith("--region=")) || "").replace("--region=", "");
+const addedArg = (args.find((a) => a.startsWith("--added=")) || "").replace("--added=", "");
 const OUT = args.find((a) => !a.startsWith("--")) || path.join(os.homedir(), "OneDrive", "Documents", "LiteracyLab-pinterest");
 const findChrome = () => [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"].find((p) => p && fs.existsSync(p));
 
@@ -68,7 +71,7 @@ const CHROME = findChrome();
 if (!CHROME) { console.error("Chrome not found. Set CHROME_PATH."); process.exit(1); }
 fs.mkdirSync(OUT, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pins-"));
-const list = W.published().filter((s) => !regionArg || s.region === regionArg);
+const list = W.published().filter((s) => (!regionArg || s.region === regionArg) && (!addedArg || W.added(s) === addedArg));
 const notes = ["LiteracyLab AI: Pinterest pins", "", "How to post: create the board named in each entry (once), then Create Pin, upload the image, paste the title, description and destination link. Post 1 to 2 a day, not all at once.", ""];
 for (const s of list) {
   const html = path.join(tmp, `${s.id}.html`);
@@ -78,7 +81,7 @@ for (const s of list) {
   if (!fs.existsSync(png)) { console.error("Failed:", s.id, r.stderr); process.exit(1); }
   notes.push(`---`, `Image: ${path.basename(png)}`, `Board: ${pinBoard(s)}`, `Title: ${pinTitle(s)}`, `Description: ${pinDescription(s)}`, `Link: ${pinLink(s)}`, "");
 }
-const notesFile = regionArg ? `pins-${regionArg}.txt` : "pins.txt";
+const notesFile = addedArg ? `pins-added-${addedArg}.txt` : regionArg ? `pins-${regionArg}.txt` : "pins.txt";
 fs.writeFileSync(path.join(OUT, notesFile), notes.join("\r\n"));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`Wrote ${list.length} pins and ${notesFile} to ${OUT}`);
