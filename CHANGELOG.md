@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-07
+
+- `b2d4ef6` `644ef50` `0d20c23` Feedback model switched from gpt-5.4-mini to gpt-6-luna (Vercel production OPENAI_MODEL, redeployed). Same 8-sample quality check: Luna 8/8 right first time and 8/8 delivered in two runs, avg 9 to 10 s, slowest 10.5 s (gpt-5.4-mini 5/8, 8/8, avg 12.8 s; gpt-6-sol 7/8 with one dropped; gpt-6.2-sol 7/8, avg 24.8 s); list price $0.10/$0.50 per 1M tokens against $0.75/$4.50, about 8 times cheaper. Side-by-side read of three samples found Luna as good or better on grammar catches. Bug fixed on the way: usesCompletionTokens only matched gpt-5 and o-series, so every gpt-6 model was sent max_tokens and failed instantly; it now matches gpt-5 and later (new test file openai-model-params.test.js). Admin-only `?action=qa&save=0&full=1&model=<id>` now also returns each sample's feedback text so two models can be read side by side. Roll back by setting OPENAI_MODEL to gpt-5.4-mini and redeploying
+
 ## 2026-12-06
 
 - `7d5dfcb` League follow-ups: the league card shows "Last week you reached rank N of M" (the last standing read in a week is kept as state.league.snap and offered the week after); the pricing comparison table has a Weekly year-group league row (Free none, Core and Premium yes) in all 10 translated homepages; the exact-hit Boss Battle screen no longer repeats the fixed sentence (the Suggested fix panel is hidden when the child hit it exactly); read-only endpoints that only need the user id (history, child-profile, progress, usage, cohort-stats) now verify the sign-in token locally with Supabase getClaims against the cached public key instead of a network call to Supabase Auth (measured 0.25 to 0.7 s per request), falling back to the full check on any problem; account, billing, email and submit keep the full check. Tests: auth-local, league additions
