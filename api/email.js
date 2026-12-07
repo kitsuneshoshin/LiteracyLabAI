@@ -124,6 +124,9 @@ async function handleQa(req, res) {
   const model = req.query && /^[a-z0-9][a-z0-9.\-]{2,40}$/.test(String(req.query.model || "")) ? String(req.query.model) : undefined;
   const summary = await runQa({ generate: (prompt, o = {}) => generateFeedbackJSON(prompt, { model, maxTokens: o.maxTokens || 3800 }) });
   if (model) summary.model = model;
+  // ?full=1 (with ?save=0) also returns each sample's feedback so two models can be read side by side.
+  const wantFull = Boolean(req.query && req.query.full === "1" && req.query.save === "0");
+  if (!wantFull) summary.results.forEach((r) => { delete r.feedback; });
   let saved = false;
   if (!(req.query && req.query.save === "0") && !model) {
     const { error } = await getSupabaseAdmin().from("qa_runs").insert({ passed: summary.passed, total: summary.total, summary });
@@ -131,7 +134,7 @@ async function handleQa(req, res) {
     else saved = true;
   }
   console.log("qa-run", JSON.stringify({ passed: summary.passed, delivered: summary.delivered, total: summary.total, avgMs: summary.avgMs, saved }));
-  return res.status(200).json({ saved, passedFirstTry: summary.passed, delivered: summary.delivered, total: summary.total, passRate: summary.passRate, deliveredRate: summary.deliveredRate, timedOut: summary.timedOut, avgAttempts: summary.avgAttempts, avgMs: summary.avgMs, results: summary.results.map((r) => ({ name: r.name, firstTry: r.firstTry, outcome: r.outcome, attempts: r.attempts, ms: r.ms, issues: r.issues })) });
+  return res.status(200).json({ saved, passedFirstTry: summary.passed, delivered: summary.delivered, total: summary.total, passRate: summary.passRate, deliveredRate: summary.deliveredRate, timedOut: summary.timedOut, avgAttempts: summary.avgAttempts, avgMs: summary.avgMs, results: summary.results.map((r) => ({ name: r.name, firstTry: r.firstTry, outcome: r.outcome, attempts: r.attempts, ms: r.ms, issues: r.issues, ...(wantFull ? { feedback: r.feedback } : {}) })) });
 }
 
 // ------------------------------------------------------------------ content spot-check

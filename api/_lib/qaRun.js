@@ -157,6 +157,7 @@ async function runOne(s, kind, generate, deadline = Infinity, validate = validat
           overallScore: Number.isInteger(parsed.overallScore) ? parsed.overallScore : null,
         };
         out.model = attempt.modelUsed || null;
+        out.feedback = parsed; // only returned to an admin who asks (?full=1); stripped before saving
         break;
       }
       out.lastIssues = check.issues.slice(0, 6).map((x) => String(x).slice(0, 200));
