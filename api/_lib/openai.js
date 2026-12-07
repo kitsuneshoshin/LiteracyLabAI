@@ -33,10 +33,10 @@ function friendlyProviderMessage(e) {
 // Calls the model with the given prompt and parses the response as JSON.
 // Uses OpenAI's native JSON mode (response_format) so the model is
 // constrained to valid JSON rather than relying on prompt instructions alone.
-// Newer model families (gpt-5 and the o-series) reject max_tokens and spend part of the budget
+// Newer model families (gpt-5 and later, and the o-series) reject max_tokens and spend part of the budget
 // thinking, so they get max_completion_tokens with room to think and a low reasoning effort.
 function usesCompletionTokens(model) {
-  return /^(gpt-5|o\d)/.test(String(model));
+  return /^(gpt-[5-9]|o\d)/.test(String(model));
 }
 
 async function generateFeedbackJSON(prompt, { maxTokens, model: modelOverride } = {}) {
