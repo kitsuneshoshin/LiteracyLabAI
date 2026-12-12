@@ -209,6 +209,22 @@
         <div class="card"><h3 class="ch">Pages visited</h3><div id="views"></div></div>
         <div class="card"><h3 class="ch">Actions taken</h3><div id="actions"></div></div>
       </div>
+      <div id="truncNote" class="msg hidden"></div>
+      <h2 class="sec">Games <span class="muted" id="gamesWin" style="font-weight:400;font-size:13px"></span></h2>
+      <div class="grid" id="gameTiles"></div>
+      <div class="cols">
+        <div class="card"><h3 class="ch">By game</h3><div class="scroll"><table id="gameTable"></table></div></div>
+        <div class="card"><h3 class="ch">Players by plan</h3><div id="gamePlans"></div><p class="sub" style="margin-top:8px">Free progress stays on the device, so these counts come from usage events and cover every plan.</p></div>
+        <div class="card"><h3 class="ch">Rounds finished per day</h3><div id="gameDays"></div></div>
+      </div>
+      <h2 class="sec">Weekly league <span class="muted" id="leagueWin" style="font-weight:400;font-size:13px"></span></h2>
+      <div class="grid" id="leagueTiles"></div>
+      <div class="card"><div class="scroll"><table id="leagueTable"></table></div></div>
+      <h2 class="sec">Home languages</h2>
+      <div class="cols">
+        <div class="card"><h3 class="ch">Pieces translated, by language</h3><div id="langs"></div></div>
+        <div class="card"><h3 class="ch">Website events (Google Analytics, last 28 days)</h3><div id="gaEvents"><p class="muted">Loading…</p></div></div>
+      </div>
       <h2 class="sec">What learners choose</h2>
       <div class="cols">
         <div class="card"><h3 class="ch">Interests chosen</h3><div id="interests"></div></div>
@@ -234,11 +250,11 @@
 
     <!-- People: who has an account, and one learner's dashboard as their parent sees it -->
     <section role="tabpanel" id="panel-people" aria-labelledby="tab-people" class="hidden">
-      <p class="lead">Everyone with an account. Click a row to open that learner's dashboard below.</p>
+      <p class="lead">Everyone with an account. Click a row to open that learner's dashboard below. Word Dash, Fix It and Boss are rounds finished in the chosen window; Language is the home language their feedback was translated into.</p>
       <div class="filters">
         <input id="uSearch" type="search" placeholder="Search email" aria-label="Search people">
         <select id="uPlan" aria-label="Plan"><option value="">All plans</option><option value="free">Free</option><option value="core">Core</option><option value="premium">Premium</option></select>
-        <select id="uState" aria-label="Activity"><option value="">Any activity</option><option value="used">Has used it</option><option value="never">Never used it</option><option value="cancelled">Cancelled</option></select>
+        <select id="uState" aria-label="Activity"><option value="">Any activity</option><option value="used">Has used it</option><option value="never">Never used it</option><option value="cancelled">Cancelled</option><option value="games">Plays the games</option><option value="nogames">Active but never played a game</option></select>
         <span class="muted" id="uCount"></span>
       </div>
       <div class="card">
@@ -496,6 +512,34 @@ function panel(title, sub, body, right){
 function tile(label, value, sub){ var t = el("div", "tile"); add(t, el("div", "t", label), el("div", "v", String(value)), el("div", "s", sub || "")); return t; }
 function lockedNote(text){ return el("div", "locked", text); }
 
+var FIXIT_LABELS = { caps: "Capital letters", stop: "Full stops", question: "Question marks", comma: "Commas", apos: "Apostrophes", speech: "Speech marks", homophone: "Sound-alike words", tense: "Verb tenses", agree: "Verb agreement", pronoun: "Pronouns", spell: "Spelling", endings: "Word endings", splice: "Run-on sentences", semi: "Semicolons and colons", tone: "Formal tone" };
+function gamesPanel(g){
+  var body = el("div");
+  if (!g) { add(body, el("p", "muted", "Game details could not be read for this learner.")); return panel("Games", "Word Dash, Fix It and Boss Battle.", body); }
+  var tiles = el("div", "tiles");
+  g.rounds.forEach(function(r){ add(tiles, tile(r.label, r.rounds + " round" + (r.rounds === 1 ? "" : "s"), r.starts + " started" + (r.avgStars != null ? " · avg " + r.avgStars + " of 3 stars" : "") + (r.last ? " · last " + when(r.last) : ""))); });
+  add(body, tiles);
+  if (!g.anyPlay) add(body, el("p", "muted", "No game rounds recorded for this learner yet."));
+  if (g.saved) {
+    var t2 = el("div", "tiles"); t2.style.marginTop = "10px";
+    add(t2, tile("Coins", g.saved.coins.toLocaleString(), "Shared across the three games"), tile("Word Pals", g.saved.pals + " of " + g.saved.palsTotal, "Collected from the egg"), tile("Game streak", g.saved.streak + " day" + (g.saved.streak === 1 ? "" : "s"), "Best combo " + g.saved.bestCombo), tile("Word Dash rounds saved", g.saved.rounds, g.saved.right + " right answers · " + g.saved.perfect + " perfect rounds"));
+    add(body, t2);
+    if (g.fixit && g.fixit.length) {
+      var fx = el("div"); fx.style.marginTop = "10px"; add(fx, el("h3", "ch", "Fix It skills"));
+      var pairs = g.fixit.map(function(f){ return { label: (FIXIT_LABELS[f.skill] || f.skill) + " · " + f.r + "/" + f.n, pct: Math.round(f.r / f.n * 100) }; });
+      var bx = el("div"); add(fx, bx); bars(bx, pairs, "label", "pct", 100); add(body, fx);
+    }
+  } else add(body, el("p", "muted", g.plan === "free" ? "Free keeps game progress on the device, so coins, Word Pals and skills are not saved here. The round counts above still come from usage events." : "No saved game for this learner yet."));
+  var lg = g.league, lt = el("p", "note"); lt.style.marginTop = "10px";
+  if (!lg) lt.textContent = g.saved ? "League: not read." : "League: needs a saved game (Core or Premium).";
+  else if (lg.state === "out") lt.textContent = "League: this learner has left the league.";
+  else if (lg.state === "start") lt.textContent = "League: no coins earned this week yet (" + lg.size + " in the year group so far).";
+  else if (lg.state === "building") lt.textContent = "League: " + lg.size + " in the year group this week; the board opens at " + lg.min + ". Their coins: " + lg.coins + ".";
+  else lt.textContent = "League: " + ordinal(lg.rank) + " of " + lg.size + " this week with " + lg.coins + " coins (top is " + lg.top + ").";
+  add(body, lt);
+  return panel("Games", "Rounds come from usage events (every plan). Coins, Word Pals, streak and skills are the saved game (Core and Premium).", body);
+}
+
 function renderDash(d){
   var box = $("dash"); box.textContent = "";
   var name = d.child && d.child.name ? d.child.name : "This learner";
@@ -573,6 +617,7 @@ function renderDash(d){
     });
     add(vb, vg);
   }
+  add(box, gamesPanel(d.games));
   add(box, panel("Vocabulary bank", d.vocab.total + " word" + (d.vocab.total === 1 ? "" : "s") + " collected from feedback, newest first.", vb));
   if (d.locked.historyLimit != null && d.locked.historyLimit < 500) add(box, el("p", "muted", "On this plan the parent's Activity history shows only the last " + d.locked.historyLimit + " pieces."));
 }
@@ -637,11 +682,13 @@ function renderUsers(){
     if (state === "used" && !used) return false;
     if (state === "never" && used) return false;
     if (state === "cancelled" && !u.cancelled) return false;
+    if (state === "games" && (u.dash + u.fixit + u.boss) === 0) return false;
+    if (state === "nogames" && (!used || (u.dash + u.fixit + u.boss) > 0)) return false;
     return true;
   });
   $("uCount").textContent = list.length + " of " + DATA.users.length + " people";
   var tb = $("users"); tb.textContent = "";
-  var head = el("tr"); ["Person", "Plan", "Joined", "Writing", "Reading", "Stopped", "Events", "Last seen", "Cancelled"].forEach(function(h){ head.appendChild(el("th", null, h)); });
+  var head = el("tr"); ["Person", "Plan", "Joined", "Writing", "Reading", "Stopped", "Word Dash", "Fix It", "Boss", "Language", "Events", "Last seen", "Cancelled"].forEach(function(h){ head.appendChild(el("th", null, h)); });
   tb.appendChild(head);
   list.forEach(function(u){
     var r = el("tr", "click"); r.title = "Open this person's learner dashboard";
@@ -653,15 +700,60 @@ function renderUsers(){
       td.appendChild(el("span", "muted", " → "));
       td.appendChild(u.plan === u.cancelled.plan ? tag("cancelled", "bad") : tag(u.plan, PLAN_TAG[u.plan] || "plain"));
     } else td.appendChild(tag(u.plan, PLAN_TAG[u.plan] || "plain"));
-    [u.email || u.userId.slice(0, 8), null, when(u.joined), u.writing, u.reading, u.stopped, u.events, when(u.lastSeen), u.cancelled ? when(u.cancelled.when) + " - " + u.cancelled.reason : "-"].forEach(function(v){
+    [u.email || u.userId.slice(0, 8), null, when(u.joined), u.writing, u.reading, u.stopped, u.dash, u.fixit, u.boss, (u.languages && u.languages.length ? u.languages.join(", ") : "-"), u.events, when(u.lastSeen), u.cancelled ? when(u.cancelled.when) + " - " + u.cancelled.reason : "-"].forEach(function(v){
       if (v === null) { r.appendChild(td); return; }
       r.appendChild(el("td", null, String(v)));
     });
     tb.appendChild(r);
   });
-  if (!list.length) { var er = el("tr"); var ec = el("td", "muted", "No one matches these filters."); ec.colSpan = 9; er.appendChild(ec); tb.appendChild(er); }
+  if (!list.length) { var er = el("tr"); var ec = el("td", "muted", "No one matches these filters."); ec.colSpan = 13; er.appendChild(ec); tb.appendChild(er); }
 }
 ["uSearch", "uPlan", "uState"].forEach(function(id){ $(id).addEventListener("input", function(){ if (DATA) renderUsers(); }); });
+
+function renderGames(){
+  var G = DATA.games, L = DATA.league;
+  var tn = $("truncNote");
+  tn.textContent = DATA.eventsTruncated ? "This window holds more events than the page reads (20,000), so the newest are shown and older counts are low. Choose a shorter window for exact numbers." : "";
+  tn.classList.toggle("hidden", !DATA.eventsTruncated);
+  $("gamesWin").textContent = "last " + G.windowDays + " days";
+  var gt = $("gameTiles"); gt.textContent = "";
+  var rounds = G.byGame.reduce(function(n, x){ return n + x.rounds; }, 0);
+  [["Players", G.players], ["Of active people", G.playRate == null ? "-" : G.playRate + "%"], ["Rounds finished", rounds], ["Opened flashcards or quiz", G.flashcardPeople]].forEach(function(x){ var s = el("div", "stat"); s.appendChild(el("b", null, String(x[1]))); s.appendChild(el("span", null, x[0])); gt.appendChild(s); });
+  var tb = $("gameTable"); tb.textContent = "";
+  var head = el("tr"); ["Game", "Players", "Started", "Finished", "Finish rate", "Avg stars", "3-star rounds"].forEach(function(h){ head.appendChild(el("th", null, h)); }); tb.appendChild(head);
+  G.byGame.forEach(function(x){ var r = el("tr"); [x.label, x.players, x.starts, x.rounds, x.finishRate == null ? "-" : x.finishRate + "%", x.avgStars == null ? "-" : x.avgStars, x.threeStarRate == null ? "-" : x.threeStarRate + "%"].forEach(function(v){ r.appendChild(el("td", null, String(v))); }); tb.appendChild(r); });
+  var plans = $("gamePlans"); plans.textContent = "";
+  ["free", "core", "premium"].forEach(function(k){ var p = G.byPlan[k]; var row = el("div", "bar"); row.appendChild(el("span", "lbl", k)); var tr = el("span", "track"), f = el("span", "fill"); f.style.width = (p.accounts ? Math.max(3, Math.round(p.players / p.accounts * 100)) : 0) + "%"; tr.appendChild(f); row.appendChild(tr); row.appendChild(el("span", "n", p.players + " of " + p.accounts)); plans.appendChild(row); });
+  bars($("gameDays"), G.perDay.slice(-14).map(function(d){ return { label: d.day.slice(5), count: d.rounds }; }), "label", "count");
+
+  $("leagueWin").textContent = "week ends " + when(L.endsAt) + " · opens at " + L.min + " learners per year group";
+  var lt = $("leagueTiles"); lt.textContent = "";
+  [["Learners with coins this week", L.playersThisWeek], ["Year groups with a board", L.rankedGroups], ["Year groups still building", L.buildingGroups], ["Left the league", L.optedOut]].forEach(function(x){ var s = el("div", "stat"); s.appendChild(el("b", null, String(x[1]))); s.appendChild(el("span", null, x[0])); lt.appendChild(s); });
+  var lb = $("leagueTable"); lb.textContent = "";
+  var lh = el("tr"); ["Country", "Year group", "Learners", "Top coins", "Board"].forEach(function(h){ lh.appendChild(el("th", null, h)); }); lb.appendChild(lh);
+  L.groups.forEach(function(g){ var r = el("tr"); [g.country, g.grade, g.size, g.top].forEach(function(v){ r.appendChild(el("td", null, String(v))); }); var c = el("td"); c.appendChild(tag(g.status === "ranked" ? "showing" : "needs " + (L.min - g.size) + " more", g.status === "ranked" ? "good" : "warn")); r.appendChild(c); lb.appendChild(r); });
+  if (!L.groups.length) { var er = el("tr"); var ec = el("td", "muted", "No one has earned league coins this week yet."); ec.colSpan = 5; er.appendChild(ec); lb.appendChild(er); }
+
+  bars($("langs"), DATA.languages.map(function(x){ return { label: x.label + " · " + x.people + " ppl", count: x.count }; }), "label", "count");
+}
+var GA_LOADED = false;
+async function loadGaEvents(){
+  if (GA_LOADED) return; GA_LOADED = true;
+  var box = $("gaEvents");
+  try {
+    var res = await sb.auth.getSession(), session = res.data && res.data.session;
+    var r = await fetch("/api/email?action=ga&events=1", { headers: { Authorization: "Bearer " + session.access_token } });
+    var d = await r.json();
+    box.textContent = "";
+    if (!r.ok || d.available === false) { box.appendChild(el("p", "muted", d.reason || d.error || "Google Analytics numbers are not available (" + r.status + ").")); return; }
+    var want = { purchase: "Purchases", cta_click: "Call-to-action clicks", sign_up: "Sign-ups" };
+    var shown = d.events.filter(function(e){ return want[e.eventName]; });
+    if (!shown.length) box.appendChild(el("p", "muted", "No purchase, sign-up or cta_click events in the last 28 days. Visitors who decline the cookie banner are not counted."));
+    bars(box, shown.map(function(e){ return { label: want[e.eventName] + " · " + e.totalUsers + " ppl", count: e.eventCount }; }), "label", "count");
+    if (d.ctaPositions && d.ctaPositions.length) { box.appendChild(el("p", "sub", "Where the clicks came from")); var cb = el("div"); box.appendChild(cb); bars(cb, d.ctaPositions.map(function(c){ return { label: c.position || "(not set)", count: c.eventCount }; }), "label", "count"); }
+    box.appendChild(el("p", "sub", "GA4 undercounts visitors who decline cookies; Search Console is the better guide for search traffic."));
+  } catch (e) { GA_LOADED = false; box.textContent = ""; box.appendChild(el("p", "muted", "Could not load Google Analytics numbers.")); }
+}
 
 function render(){
   var t = DATA.totals;
@@ -675,6 +767,7 @@ function render(){
   bars($("interests"), DATA.interests, "label", "count");
   bars($("genres"), DATA.genres, "label", "count");
 
+  renderGames();
   renderUsers();
 
   var fu = $("fUser"), keep = fu.value; fu.textContent = "";
@@ -703,6 +796,7 @@ async function load(){
   if (!r.ok) { showMsg("Could not load activity (" + r.status + ")."); return; }
   DATA = await r.json();
   render();
+  loadGaEvents();
   loadFeedback();
 }
 

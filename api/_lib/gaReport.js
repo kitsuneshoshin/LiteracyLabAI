@@ -90,4 +90,19 @@ async function fetchSummary({ rawCreds, propertyId, fetchImpl = fetch, nowSec })
   };
 }
 
-module.exports = { fetchSummary, getAccessToken, parseCreds, runReport, rowsOf };
+// How often each GA4 event fired in the last 28 days (so the owner can see purchase and cta_click without opening GA4),
+// plus where the call-to-action clicks came from when the cta_position dimension is set up in GA4.
+async function fetchEventCounts({ rawCreds, propertyId, fetchImpl = fetch, nowSec }) {
+  if (!rawCreds || !propertyId) throw gaError("GA_SERVICE_ACCOUNT_JSON and GA_PROPERTY_ID must both be set.");
+  const token = await getAccessToken(parseCreds(rawCreds), fetchImpl, nowSec);
+  const range = [{ startDate: "28daysAgo", endDate: "today" }];
+  const events = await runReport(token, propertyId, { dateRanges: range, dimensions: [{ name: "eventName" }], metrics: [{ name: "eventCount" }, { name: "totalUsers" }], orderBys: [{ metric: { metricName: "eventCount" }, desc: true }], limit: 25 }, fetchImpl);
+  let ctaPositions = null;
+  try {
+    const cta = await runReport(token, propertyId, { dateRanges: range, dimensions: [{ name: "customEvent:cta_position" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: "cta_click" } } }, orderBys: [{ metric: { metricName: "eventCount" }, desc: true }], limit: 12 }, fetchImpl);
+    ctaPositions = rowsOf(cta, ["position"], ["eventCount"]);
+  } catch (e) { /* the custom dimension is not registered in GA4: the totals still show */ }
+  return { checkedAt: new Date(((nowSec || Math.floor(Date.now() / 1000))) * 1000).toISOString(), events: rowsOf(events, ["eventName"], ["eventCount", "totalUsers"]), ctaPositions };
+}
+
+module.exports = { fetchEventCounts, fetchSummary, getAccessToken, parseCreds, runReport, rowsOf };

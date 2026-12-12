@@ -95,7 +95,118 @@ function shapeSubmission(s, emailByProfile) {
   };
 }
 
-function buildActivity({ events = [], submissions = [], profiles = [], children = [], cancellations = [], now = new Date(), days = 30 }) {
+// The games and what counts as playing one. A "start" is opening a round; a "round" is finishing one and carries the stars won.
+const GAMES = [
+  { key: "dash", label: "Word Dash", start: "vocab_dash_start", round: "vocab_dash_round" },
+  { key: "fixit", label: "Fix It", start: "fixit_start", round: "fixit_round" },
+  { key: "boss", label: "Boss Battle", start: "boss_start", round: "boss_round" },
+];
+const GAME_EVENT_NAMES = GAMES.flatMap((g) => [g.start, g.round]);
+
+// What the owner sees for the games in the window: who plays, how much, how well, and whether Free players (whose
+// progress is not saved to the account) show up at all. Built only from usage events, so it covers every plan.
+function summariseGames(evs, profiles, now, days) {
+  const planOf = {};
+  for (const p of profiles) planOf[p.id] = p.plan || "free";
+  const active = new Set(evs.filter((e) => e.profile_id).map((e) => e.profile_id));
+  const anyPlayers = new Set();
+  const flash = new Set();
+  const byGame = GAMES.map((g) => ({ key: g.key, label: g.label, starts: 0, rounds: 0, stars: 0, threeStars: 0, zeroStars: 0, players: new Set() }));
+  const dayRounds = {};
+  for (const e of evs) {
+    if (e.name === "vocab_cards" || e.name === "vocab_quiz") { if (e.profile_id) flash.add(e.profile_id); continue; }
+    const gi = GAMES.findIndex((g) => g.start === e.name || g.round === e.name);
+    if (gi < 0) continue;
+    const row = byGame[gi];
+    if (e.profile_id) { row.players.add(e.profile_id); anyPlayers.add(e.profile_id); }
+    if (GAMES[gi].start === e.name) row.starts += 1;
+    else {
+      row.rounds += 1;
+      const st = Math.max(0, Math.min(3, Number(e.props && e.props.status) || 0));
+      row.stars += st;
+      if (st === 3) row.threeStars += 1;
+      if (st === 0) row.zeroStars += 1;
+      const d = dayOf(e.created_at);
+      dayRounds[d] = (dayRounds[d] || 0) + 1;
+    }
+  }
+  const planCounts = { free: { accounts: 0, players: 0 }, core: { accounts: 0, players: 0 }, premium: { accounts: 0, players: 0 } };
+  for (const p of profiles) { const k = planCounts[p.plan] ? p.plan : "free"; planCounts[k].accounts += 1; }
+  for (const id of anyPlayers) { const k = planCounts[planOf[id]] ? planOf[id] : "free"; planCounts[k].players += 1; }
+  return {
+    windowDays: days,
+    activePeople: active.size,
+    players: anyPlayers.size,
+    flashcardPeople: flash.size,
+    playRate: active.size ? Math.round((anyPlayers.size / active.size) * 100) : null,
+    byGame: byGame.map((g) => ({
+      key: g.key, label: g.label, players: g.players.size, starts: g.starts, rounds: g.rounds,
+      finishRate: g.starts ? Math.min(100, Math.round((g.rounds / g.starts) * 100)) : null,
+      avgStars: g.rounds ? Math.round((g.stars / g.rounds) * 10) / 10 : null,
+      threeStarRate: g.rounds ? Math.round((g.threeStars / g.rounds) * 100) : null,
+    })),
+    byPlan: planCounts,
+    perDay: Object.entries(dayRounds).sort((a, b) => a[0].localeCompare(b[0])).map(([day, rounds]) => ({ day, rounds })),
+  };
+}
+
+// Weekly league health: for each country and school year, how many learners have earned coins this week and whether the
+// board is showing yet (it opens at MIN_LEAGUE learners). rows: [{ league, country, grade_idx }] from vocab_game.
+function summariseLeague(rows, nowMs) {
+  const { sanitizeLeague, weekOf, weekEndsAt, MIN_LEAGUE } = require("./league");
+  let GRADE_AGE = {};
+  try { GRADE_AGE = require("./gradeLevel").GRADE_AGE || {}; } catch (e) { /* labels fall back to the number */ }
+  const week = weekOf(nowMs);
+  const groups = {};
+  let optedOut = 0, saved = 0;
+  for (const r of rows || []) {
+    saved += 1;
+    const L = sanitizeLeague(r.league);
+    if (L.out) { optedOut += 1; continue; }
+    if (L.week !== week || L.coins <= 0) continue;
+    const key = `${r.country}|${r.grade_idx}`;
+    const g = groups[key] || (groups[key] = { country: r.country || "?", gradeIdx: r.grade_idx, size: 0, top: 0 });
+    g.size += 1;
+    g.top = Math.max(g.top, L.coins);
+  }
+  const list = Object.values(groups).map((g) => {
+    const names = Object.keys(GRADE_AGE[g.country] || {});
+    return { country: g.country, grade: names[g.gradeIdx] || `Year group ${g.gradeIdx}`, size: g.size, top: g.top, status: g.size >= MIN_LEAGUE ? "ranked" : "building" };
+  }).sort((a, b) => b.size - a.size);
+  return {
+    week, endsAt: weekEndsAt(nowMs), min: MIN_LEAGUE,
+    savedGames: saved, playersThisWeek: list.reduce((n, g) => n + g.size, 0), optedOut,
+    rankedGroups: list.filter((g) => g.status === "ranked").length,
+    buildingGroups: list.filter((g) => g.status === "building").length,
+    groups: list.slice(0, 20),
+  };
+}
+
+// Which home languages families have asked for: every translated piece keeps its translations under content.translations.
+// rows: [{ profile_id, translations }]. Returns per account the languages used, and the pieces per language.
+function summariseLanguages(rows) {
+  const { LANGUAGES } = require("./languages");
+  const nameOf = {};
+  for (const l of LANGUAGES) nameOf[l.code] = l.name;
+  const byUser = {}, pieces = {};
+  for (const r of rows || []) {
+    const t = r && r.translations && typeof r.translations === "object" ? r.translations : null;
+    if (!t) continue;
+    for (const code of Object.keys(t)) {
+      if (!nameOf[code] || code === "en") continue;
+      pieces[code] = (pieces[code] || 0) + 1;
+      (byUser[r.profile_id] = byUser[r.profile_id] || {})[code] = (byUser[r.profile_id][code] || 0) + 1;
+    }
+  }
+  const usersPer = {};
+  for (const id of Object.keys(byUser)) for (const code of Object.keys(byUser[id])) usersPer[code] = (usersPer[code] || 0) + 1;
+  return {
+    byUser: Object.fromEntries(Object.entries(byUser).map(([id, o]) => [id, Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c]) => nameOf[c])])),
+    totals: Object.keys(pieces).map((c) => ({ label: nameOf[c], count: pieces[c], people: usersPer[c] || 0 })).sort((a, b) => b.count - a.count),
+  };
+}
+
+function buildActivity({ events = [], submissions = [], profiles = [], children = [], cancellations = [], leagueRows = [], translationRows = [], truncated = false, now = new Date(), days = 30 }) {
   const emailByProfile = {};
   for (const p of profiles) emailByProfile[p.id] = p.email || "";
   const since = new Date(now.getTime() - days * 86400000).toISOString();
@@ -115,7 +226,7 @@ function buildActivity({ events = [], submissions = [], profiles = [], children 
   const failures = evs.filter((e) => /_failed$/.test(e.name));
 
   const perUser = {};
-  for (const p of profiles) perUser[p.id] = { userId: p.id, email: p.email || "", plan: p.plan, joined: p.created_at, writing: 0, reading: 0, stopped: 0, events: 0, lastSeen: null, cancelled: null };
+  for (const p of profiles) perUser[p.id] = { userId: p.id, email: p.email || "", plan: p.plan, joined: p.created_at, writing: 0, reading: 0, stopped: 0, events: 0, dash: 0, fixit: 0, boss: 0, lastSeen: null, cancelled: null, languages: [] };
   // Newest cancellation per account: when, and the reason they gave (the webhook's wording)
   for (const c of cancellations) {
     const u = perUser[c.profile_id]; if (!u) continue;
@@ -133,8 +244,13 @@ function buildActivity({ events = [], submissions = [], profiles = [], children 
   for (const e of events) {
     const u = perUser[e.profile_id]; if (!u) continue;
     u.events += 1;
+    if (e.name === "vocab_dash_round") u.dash += 1;
+    else if (e.name === "fixit_round") u.fixit += 1;
+    else if (e.name === "boss_round") u.boss += 1;
     if (!u.lastSeen || e.created_at > u.lastSeen) u.lastSeen = e.created_at;
   }
+  const langs = summariseLanguages(translationRows);
+  for (const id of Object.keys(langs.byUser)) if (perUser[id]) perUser[id].languages = langs.byUser[id];
 
   return {
     generatedAt: now.toISOString(),
@@ -149,6 +265,10 @@ function buildActivity({ events = [], submissions = [], profiles = [], children 
       failures: failures.length,
     },
     perDay,
+    eventsTruncated: truncated === true,
+    games: summariseGames(evs, profiles, now, days),
+    league: summariseLeague(leagueRows, now.getTime()),
+    languages: langs.totals,
     eventCounts: sortedPairs(countBy(evs, (e) => e.name)),
     views: sortedPairs(viewCounts),
     failures: sortedPairs(countBy(failures, (e) => `${e.name} (${(e.props && e.props.status) || "?"})`)),
@@ -161,4 +281,4 @@ function buildActivity({ events = [], submissions = [], profiles = [], children 
   };
 }
 
-module.exports = { isOwner, EVENT_NAMES, PROP_KEYS, MAX_EVENTS_PER_MINUTE, cleanEvent, buildActivity, shapeSubmission };
+module.exports = { GAMES, GAME_EVENT_NAMES, summariseGames, summariseLeague, summariseLanguages, isOwner, EVENT_NAMES, PROP_KEYS, MAX_EVENTS_PER_MINUTE, cleanEvent, buildActivity, shapeSubmission };

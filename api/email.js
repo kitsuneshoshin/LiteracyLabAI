@@ -213,7 +213,11 @@ async function handleGa(req, res) {
   if (!process.env.GA_SERVICE_ACCOUNT_JSON || !process.env.GA_PROPERTY_ID) {
     return res.status(200).json({ available: false, reason: "Add GA_SERVICE_ACCOUNT_JSON (the read-only service account key) and GA_PROPERTY_ID in Vercel to see Google Analytics numbers here." });
   }
-  const { fetchSummary } = require("./_lib/gaReport");
+  const { fetchSummary, fetchEventCounts } = require("./_lib/gaReport");
+  if (req.query && req.query.events === "1") {
+    const out = await fetchEventCounts({ rawCreds: process.env.GA_SERVICE_ACCOUNT_JSON, propertyId: process.env.GA_PROPERTY_ID });
+    return res.status(200).json({ available: true, ...out });
+  }
   const summary = await fetchSummary({ rawCreds: process.env.GA_SERVICE_ACCOUNT_JSON, propertyId: process.env.GA_PROPERTY_ID });
   return res.status(200).json({ available: true, ...summary });
 }
@@ -505,17 +509,36 @@ async function handleActivity(req, res) {
   const days = Math.min(90, Math.max(1, Number(req.query && req.query.days) || 30));
   const limit = Math.min(200, Math.max(1, Number(req.query && req.query.limit) || 60));
   const since = new Date(Date.now() - days * 86400000).toISOString();
-  const [events, submissions, profiles, children, cancellations] = await Promise.all([
-    supabase.from("usage_events").select("profile_id, name, props, created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(5000),
+  // The database hands back at most 1000 rows a request, so the events are read a page at a time (up to 20 pages). If the
+  // window holds more than that the report says so, instead of quietly undercounting.
+  const PAGE = 1000, MAX_PAGES = 20;
+  const readEvents = async () => {
+    const all = [];
+    for (let i = 0; i < MAX_PAGES; i++) {
+      const { data, error } = await supabase.from("usage_events").select("profile_id, name, props, created_at").gte("created_at", since).order("created_at", { ascending: false }).range(i * PAGE, i * PAGE + PAGE - 1);
+      if (error) return { data: all, error, truncated: false };
+      all.push(...(data || []));
+      if (!data || data.length < PAGE) return { data: all, error: null, truncated: false };
+    }
+    return { data: all, error: null, truncated: true };
+  };
+  const { weekOf } = require("./_lib/league");
+  const [events, submissions, profiles, children, cancellations, leagueQ, transQ] = await Promise.all([
+    readEvents(),
     supabase.from("submissions").select("id, profile_id, child_id, kind, tier, country, grade_label, interest, content, feedback, word_count, score, total_questions, model_used, created_at").order("created_at", { ascending: false }).limit(limit),
     supabase.from("profiles").select("id, email, plan, created_at").limit(2000),
     supabase.from("child_profiles").select("id, profile_id, display_name, country").limit(2000),
     // Why people cancelled (saved by the Stripe webhook as feedback rows keyed "cancel:<subscription>")
     supabase.from("feedback").select("profile_id, message, created_at").like("email_key", "cancel:%").order("created_at", { ascending: false }).limit(500),
+    // Games and languages are extras: if either read fails the rest of the report still loads.
+    supabase.from("vocab_game").select("league:state->league, child_profiles!inner(country, grade_idx)").filter("state->league->>week", "eq", String(weekOf(Date.now()))).limit(3000),
+    supabase.from("submissions").select("profile_id, translations:content->translations").not("content->translations", "is", null).limit(3000),
   ]);
   const failed = [events, submissions, profiles, children, cancellations].find((r) => r.error);
   if (failed) throw new Error(`Activity report query failed: ${failed.error.message}`);
-  return res.status(200).json(buildActivity({ events: events.data || [], submissions: submissions.data || [], profiles: profiles.data || [], children: children.data || [], cancellations: cancellations.data || [], days }));
+  const leagueRows = leagueQ.error ? [] : (leagueQ.data || []).map((r) => ({ league: r.league, country: r.child_profiles && r.child_profiles.country, grade_idx: r.child_profiles && r.child_profiles.grade_idx }));
+  const translationRows = transQ.error ? [] : (transQ.data || []);
+  return res.status(200).json(buildActivity({ events: events.data || [], submissions: submissions.data || [], profiles: profiles.data || [], children: children.data || [], cancellations: cancellations.data || [], leagueRows, translationRows, truncated: events.truncated, days }));
 }
 
 // One learner's Dashboard as their parent sees it: snapshot, target mastery, progress over time, peer comparison and
@@ -550,6 +573,7 @@ async function handleLearner(req, res) {
   const { buildLearnerDashboard } = require("./_lib/learnerDashboard");
   const dash = buildLearnerDashboard({ child, submissions, cohortRows, capabilities: usage.capabilities || {}, vocabProgress });
   dash.account = { plan: usage.plan, usedThisMonth: usage.used, monthlyCap: usage.cap };
+  try { dash.games = await require("./_lib/learnerGames").readLearnerGames(supabase, child, usage.plan); } catch (e) { dash.games = null; }
   return res.status(200).json(dash);
 }
 
