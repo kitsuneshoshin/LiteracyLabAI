@@ -104,6 +104,29 @@ function focusLines(st) {
   ];
 }
 
+// The week-on-week part of the weekly report (c.report, see _lib/weeklyReport.js). Every line is a real number or absent:
+// nothing is said about a comparison that has no data behind it.
+const signed = (n) => (n > 0 ? `up ${n} ${n === 1 ? "point" : "points"}` : n < 0 ? `down ${-n} ${-n === 1 ? "point" : "points"}` : "the same");
+function compareLine(r) {
+  if (!r || !(r.prevPieces > 0)) return null;
+  const d = r.pieces - r.prevPieces;
+  return `Last week there ${r.prevPieces === 1 ? "was" : "were"} ${r.prevPieces} ${s(r.prevPieces, "piece", "pieces")}, so this week is ${d > 0 ? `${d} more` : d < 0 ? `${-d} fewer` : "the same number"}.`;
+}
+function masteryLine(r) {
+  if (!r || r.masteryPct == null) return null;
+  return r.masteryDelta == null
+    ? `Average target mastery is ${r.masteryPct}%.`
+    : `Average target mastery is ${r.masteryPct}%, ${r.masteryDelta === 0 ? "the same as a week ago" : `${signed(r.masteryDelta)} on a week ago`}.`;
+}
+function goingLine(r) { return r && r.going ? `Going well: ${r.going.name} (${r.going.pct}%).` : null; }
+// One block for the skill to practise next, shown as a single highlighted step.
+function nextSteps(r) {
+  return r && r.next ? [{ title: `Practise next: ${r.next.skill.name}`, text: `${r.next.why} ${r.next.activity}` }] : undefined;
+}
+function reportMeters(r) {
+  return r && r.masteryPct != null ? [{ label: "Average target mastery", value: `${r.masteryPct}%`, pct: r.masteryPct }] : [];
+}
+
 const CONTENT = {
   "core-welcome": () => ({
     subject: "Welcome to LiteracyLab AI Core",
@@ -157,11 +180,15 @@ const CONTENT = {
     heading: "This week's progress",
     paragraphs: [
       `This week: ${c.pieces} ${s(c.pieces, "piece", "pieces")} completed${c.words ? `, ${c.words} words written` : ""}, on ${c.days} ${s(c.days, "day", "days")}.`,
+      ...(compareLine(c.report) ? [compareLine(c.report)] : []),
       ...(readingLine(c) ? [readingLine(c)] : []),
+      ...(masteryLine(c.report) ? [masteryLine(c.report)] : []),
       ...focusLines(c),
+      ...(goingLine(c.report) ? [goingLine(c.report)] : []),
       "Your 26-week progress chart and year-group ranking are on the dashboard.",
     ],
-    meters: weekMeters(c),
+    meters: [...weekMeters(c), ...reportMeters(c.report)],
+    steps: nextSteps(c.report),
     cta: { label: "See the progress chart", url: SITE + "/app.html" },
     reason: LIFECYCLE_REASON("Core"),
     bcc: ["support@literacylabai.com"],
@@ -175,6 +202,11 @@ const CONTENT = {
       `Across the household: ${c.pieces} ${s(c.pieces, "piece", "pieces")} completed${c.words ? `, ${c.words} words written` : ""}.`,
       ...c.learners.map((l) => `${l.name}: ${l.pieces} ${s(l.pieces, "piece", "pieces")}, ${l.words} words.`),
       ...focusLines(c),
+      ...c.learners.filter((l) => l.report).flatMap((l) => [
+        ...(l.report.prevPieces > 0 ? [`${l.name}: ${l.report.pieces === l.report.prevPieces ? "the same number of pieces as" : `${Math.abs(l.report.pieces - l.report.prevPieces)} ${l.report.pieces > l.report.prevPieces ? "more" : "fewer"} ${s(Math.abs(l.report.pieces - l.report.prevPieces), "piece", "pieces")} than`} last week.`] : []),
+        ...(masteryLine(l.report) ? [`${l.name}: ${masteryLine(l.report)}`] : []),
+        ...(l.report.next ? [`${l.name}, practise next: ${l.report.next.skill.name}. ${l.report.next.why}`] : []),
+      ]),
     ],
     meters: weekMeters(c),
     cta: { label: "Open the dashboard", url: SITE + "/app.html" },

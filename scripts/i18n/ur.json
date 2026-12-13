@@ -244,7 +244,14 @@
   "Here's what a general chatbot can't do.": "یہ وہ کام ہیں جو ایک عمومی چیٹ بوٹ نہیں کر سکتا۔",
   "A general chatbot doesn't know your child's year group, their curriculum, or what they wrote last month.": "ایک عمومی چیٹ بوٹ آپ کے بچے کی جماعت، اس کا نصاب، یا اس نے پچھلے مہینے کیا لکھا تھا، نہیں جانتا۔",
   "Only in a deliberately limited, anonymous way. The dashboard shows how your child's overall mastery compares with other students in the exact same country and year group — an average, a percentile, and a ranked ladder. Every other entry on that ladder shows only a rank and a score, labelled \"Student 4\" and so on; no names or identifying details ever pass between families. And if fewer than five students share your child's exact country and year, the comparison is hidden entirely rather than shown against a group small enough to identify someone. Until then, you see your child's own score on a simple Emerging-to-Strong guide, clearly labelled as a guide and not a comparison with other students.": "صرف جان بوجھ کر محدود اور گمنام انداز میں۔ ڈیش بورڈ دکھاتا ہے کہ آپ کے بچے کا مجموعی عبور بالکل اسی ملک اور جماعت کے دوسرے طلبہ سے کیسے موازنہ کرتا ہے — ایک اوسط، ایک فیصدی درجہ اور ایک درجہ بند سیڑھی۔ اس سیڑھی کی ہر دوسری اندراج صرف ایک درجہ اور اسکور دکھاتی ہے، جس پر \"طالب علم 4\" جیسا لیبل ہوتا ہے؛ خاندانوں کے درمیان کوئی نام یا شناختی تفصیل نہیں جاتی۔ اور اگر آپ کے بچے کے عین اسی ملک اور جماعت میں پانچ سے کم طلبہ ہوں تو موازنہ مکمل طور پر چھپا دیا جاتا ہے، بجائے اس کے کہ اتنے چھوٹے گروہ کے سامنے دکھایا جائے جس سے کسی کی شناخت ہو سکے۔ تب تک آپ اپنے بچے کا اپنا اسکور «ابتدائی» سے «مضبوط» تک ایک سادہ رہنما پر دیکھتے ہیں، جس پر واضح لکھا ہوتا ہے کہ یہ رہنما ہے، دوسرے طلبہ سے موازنہ نہیں۔",
-  "Weekly year-group league: see where you rank among learners in your year, scores only, no names": "جماعت کی ہفتہ وار لیگ: اپنی جماعت کے طلبہ میں اپنا درجہ دیکھیں، صرف سکور، کوئی نام نہیں"
+  "Weekly year-group league: see where you rank among learners in your year, scores only, no names": "جماعت کی ہفتہ وار لیگ: اپنی جماعت کے طلبہ میں اپنا درجہ دیکھیں، صرف سکور، کوئی نام نہیں",
+  "Practise next: the one skill to work on, picked from their results": "آگے مشق: بچے کے نتائج کی بنیاد پر چنی گئی ایک مہارت",
+  "A weekly progress email for parents: this week against last, in plain numbers": "والدین کے لیے ہفتہ وار پیش رفت کی ای میل: اس ہفتے کا پچھلے ہفتے سے موازنہ، سادہ اعداد میں",
+  "Practise next: the one skill to work on, picked from their results, with a one-tap way to practise it": "آگے مشق: بچے کے نتائج کی بنیاد پر چنی گئی ایک مہارت، جس کی مشق ایک ٹیپ سے شروع ہو جاتی ہے",
+  "Weekly progress email for parents": "والدین کے لیے ہفتہ وار پیش رفت کی ای میل",
+  "A short summary": "ایک مختصر خلاصہ",
+  "Full report: this week against last, mastery change and the skill to practise next": "مکمل رپورٹ: اس ہفتے کا پچھلے ہفتے سے موازنہ، مہارت میں تبدیلی اور آگے مشق کے لیے مہارت",
+  "Full report for every learner, with the same week-on-week change": "ہر سیکھنے والے کے لیے مکمل رپورٹ، اسی ہفتہ وار موازنے کے ساتھ"
  },
  "script": {
   "'READ IT'": "'پڑھنا'",

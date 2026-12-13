@@ -23,6 +23,7 @@ const { pickPaidEmail, pickSharedEmail } = require("./paidEmails");
 const { buildAnyEmail } = require("./emailAny");
 const { SITE } = require("./emailTemplate");
 const { applyVariant } = require("./emailAb");
+const { buildWeeklyReport } = require("./weeklyReport");
 
 const DAY = 86400000;
 const PLANS = ["free", "core", "premium", "pro"];
@@ -128,10 +129,25 @@ async function runFreeEmailJob({ supabase, now = new Date(), send, address, dryR
       const readings = week.filter((d) => d.kind === "reading" && d.total > 0 && d.score != null);
       const perLearner = new Map();
       week.forEach((d) => {
-        const l = perLearner.get(d.child) || { name: kidName.get(d.child) || "Your learner", pieces: 0, words: 0 };
+        const l = perLearner.get(d.child) || { name: kidName.get(d.child) || "Your learner", pieces: 0, words: 0, child: d.child };
         l.pieces += 1; l.words += d.words;
         perLearner.set(d.child, l);
       });
+      // The Core and Premium weekly reports add week-on-week change, what is going well and the skill to practise next. This is
+      // an extra: if it cannot be worked out, the email still goes with the plain numbers.
+      const weekly = pick.key === "core-weekly" || pick.key === "prem-digest";
+      if (weekly) {
+        for (const l of [...perLearner.values()].slice(0, 6)) {
+          try {
+            const { data: rows, error: rErr } = await supabase.from("submissions")
+              .select("created_at, kind, tier, country, grade_label, word_count, score, total_questions, feedback")
+              .eq("profile_id", p.id).eq("child_id", l.child).order("created_at", { ascending: false }).limit(200);
+            if (rErr) throw rErr;
+            l.report = buildWeeklyReport(rows || [], now);
+          } catch (e) { console.error("Weekly report extras failed:", e.message); }
+        }
+      }
+      const learnerList = [...perLearner.values()];
       const ctx = {
         token, address,
         // fields used by the different emails
@@ -142,7 +158,8 @@ async function runFreeEmailJob({ supabase, now = new Date(), send, address, dryR
         readingAvg: readings.length ? Math.round((readings.reduce((n, d) => n + d.score / d.total, 0) / readings.length) * 100) : null,
         glow: mostCommon(week.map((d) => d.glow)),
         grow: mostCommon(week.map((d) => d.grow)),
-        learners: [...perLearner.values()],
+        learners: learnerList,
+        report: pick.key === "core-weekly" && learnerList.length === 1 ? learnerList[0].report || null : null,
         total: done.length,
         planLabel: PLAN_LABEL[tier],
       };

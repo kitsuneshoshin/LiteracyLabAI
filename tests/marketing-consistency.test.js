@@ -51,6 +51,7 @@ const BOOLEAN_ROWS = [
   ["Game progress", "vocabBank"],
   ["26-week progress trend chart", "progressTrend"],
   ["Anonymous ranking", "peerComparison"],
+  ["Practise next", "practiseNext"],
 ];
 
 for (const [label, flag] of BOOLEAN_ROWS) {

@@ -653,9 +653,9 @@ function localPrice(tier){
   return tier === "core" ? "$9.99" : "$15.99"; // pricing.js failed to load: still the right number
 }
 const PLAN_META = {
-  free:    { label: "Free",    badge: "FREE",    price: "$0",                  maxLearners: 1, peerComparison: false, progressTrend: false, deepFeedback: false, examTechnique: false, spellingGrammar: false, overallScore: false, vocabBank: false },
-  core:    { label: "Core",    badge: "CORE",    price: localPrice("core"),    maxLearners: 1, peerComparison: true,  progressTrend: true,  deepFeedback: false, examTechnique: false, spellingGrammar: false, overallScore: false, vocabBank: true },
-  premium: { label: "Premium", badge: "PREMIUM", price: localPrice("premium"), maxLearners: 6, peerComparison: true,  progressTrend: true,  deepFeedback: true,  examTechnique: true, spellingGrammar: true, overallScore: true, vocabBank: true },
+  free:    { label: "Free",    badge: "FREE",    price: "$0",                  maxLearners: 1, peerComparison: false, progressTrend: false, deepFeedback: false, examTechnique: false, spellingGrammar: false, overallScore: false, vocabBank: false, practiseNext: false },
+  core:    { label: "Core",    badge: "CORE",    price: localPrice("core"),    maxLearners: 1, peerComparison: true,  progressTrend: true,  deepFeedback: false, examTechnique: false, spellingGrammar: false, overallScore: false, vocabBank: true, practiseNext: true },
+  premium: { label: "Premium", badge: "PREMIUM", price: localPrice("premium"), maxLearners: 6, peerComparison: true,  progressTrend: true,  deepFeedback: true,  examTechnique: true, spellingGrammar: true, overallScore: true, vocabBank: true, practiseNext: true },
 };
 function planMeta(plan){
   if (plan === "admin")  return { ...PLAN_META.premium, label: "Admin",         badge: "ADMIN" };
@@ -1528,6 +1528,61 @@ function LockedFeature({ title, blurb, onSeePlans }){
           <IconCrown size={12} strokeWidth={2.4} /> See plans
         </button>
       )}
+    </div>
+  );
+}
+
+// "Practise next": the one skill to work on now, picked on the server from the same mastery the table below shows (api/_lib/practiseNext.js).
+// The button sets the learner's focus (the same remembered choice as the Choose-your-focus cards) and opens the workspace on the right
+// tab. It never generates anything: the learner still taps "Get my prompt" or "Get my passage", so no credit is spent by a click here.
+function PractiseNextCard({ data, displayName, tier, childId, setView, onSeePlans }){
+  const who = displayName || "your learner";
+  if (data.locked) {
+    return (
+      <div className="card p-6">
+        <h2 className="font-display text-3xl mb-3" style={{ color: "var(--ink)" }}>Practise next</h2>
+        <LockedFeature title="A suggested skill to practise is on Core and Premium"
+          blurb={`Core looks at ${who}'s results and names the one skill worth working on next, with the reason and a way to practise it in one tap.`}
+          onSeePlans={onSeePlans} />
+      </div>
+    );
+  }
+  const sug = data.suggestion;
+  if (!sug) {
+    return (
+      <div className="card p-6">
+        <h2 className="font-display text-3xl mb-1" style={{ color: "var(--ink)" }}>Practise next</h2>
+        <p className="text-sm" style={{ color: "var(--ink-faint)" }}>Finish a story or a reading exercise and {who}'s next skill to practise will appear here.</p>
+      </div>
+    );
+  }
+  function start(){
+    const kind = sug.mode === "reading" ? "reading" : "writing";
+    if (sug.focus) saveFocus(kind, childId, tier, { ...cleanFocus(kind, tier, readFocus(kind, childId, tier)), ...sug.focus });
+    window.dispatchEvent(new CustomEvent("ll-practise", { detail: { kind, focus: sug.focus || null } }));
+    setView("workspace");
+    window.scrollTo({ top: 0 });
+  }
+  return (
+    <div className="card p-6" style={{ borderInlineStart: "4px solid var(--cyan)" }}>
+      <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
+        <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Practise next</h2>
+        <span className="label-mono inline-flex items-center gap-1.5 rounded-full px-2.5 py-1" style={{ fontSize: 10.5, border: "1px solid var(--cyan)", color: "var(--cyan-ink)" }}>
+          <IconTarget size={12} strokeWidth={2.4} /> {sug.keepSharp ? "Keep it sharp" : sug.thin ? "Early signal" : "Biggest opportunity"}
+        </span>
+      </div>
+      <div className="font-display text-xl mt-2" style={{ color: "var(--ink)" }}>{sug.skill.name}</div>
+      {sug.skill.standard && <div className="text-[11px] mt-0.5" style={{ color: "var(--ink-faint)" }}>{sug.skill.standard}</div>}
+      <p className="text-sm mt-3" style={{ color: "var(--ink-soft)" }}>{sug.why}</p>
+      <p className="text-sm mt-2" style={{ color: "var(--ink-soft)" }}>{sug.activity}</p>
+      <div className="flex items-center gap-3 flex-wrap mt-4">
+        <button type="button" onClick={start} className="focus-ring inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-bold" style={{ background: "var(--cyan)", color: "var(--on-solid)" }}>
+          {sug.mode === "reading" ? "Practise with a reading piece" : "Practise with a writing piece"} <IconArrowRight size={14} className="ll-unflip" />
+        </button>
+        {sug.also && sug.also.length > 0 && (
+          <span className="text-[12px]" style={{ color: "var(--ink-faint)" }}>Then: {sug.also.map((a) => `${a.name} (${a.pct}%)`).join(", ")}</span>
+        )}
+      </div>
     </div>
   );
 }
@@ -4517,7 +4572,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
   // (it used to get only a sentence about Premium and no way to act on it),
   // Premium/Pro/Admin have nothing left to upgrade to.
   const PLAN_CARDS = [
-                    { tier: "core", name: "Core", price: PLAN_META.core.price, sub: "One learner", features: ["Unlimited writing & reading submissions", "26-week progress trend chart", "Anonymous ranking in their year group", "Full history: reopen any past piece", "Vocabulary bank with flashcards, a quiz and Word Dash, with game progress saved across devices"] },
+                    { tier: "core", name: "Core", price: PLAN_META.core.price, sub: "One learner", features: ["Unlimited writing & reading submissions", "Practise next: the one skill to work on", "Weekly progress email for parents", "26-week progress trend chart", "Anonymous ranking in their year group", "Full history: reopen any past piece", "Vocabulary bank with flashcards, a quiz and Word Dash, with game progress saved across devices"] },
                     { tier: "premium", name: "Premium", price: PLAN_META.premium.price, sub: "Up to 6 learners", features: ["Everything in Core, for the whole household", "Extended feedback: a second, harder next step", "Your response rewritten and a model response, with the framework shown in both", "A short written answer in reading, marked out of 2 or 3", "Exam-style prompts: NAPLAN, KS2 SATs, KS3, GCSE, EQAO, PSLE, IGCSE, NCEA, Leaving Cert, CBSE, NSC, HKDSE, US state tests and CEFR writing tasks", "Spelling & grammar check and a score out of 10 on every piece", "Exam-technique scoring against real assessment objectives (ages 11+)"] },
   ];
   const upsellCards = plan === "free" ? PLAN_CARDS : plan === "core" ? PLAN_CARDS.filter(c => c.tier === "premium") : [];
@@ -4647,6 +4702,10 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
           log, and the vocabulary bank. */}
       <div className="flex flex-col gap-6">
         <div className="label-mono" style={{ color: "var(--ink-soft)" }}>Learning activity</div>
+
+        {backendLive && progress && progress.practiseNext && (
+          <PractiseNextCard data={progress.practiseNext} displayName={displayName} tier={tier} childId={activeChildId} setView={setView} onSeePlans={()=>setView("plan")} />
+        )}
 
         <div className="card p-6">
           <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
@@ -6593,6 +6652,19 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
   const premium = plan === "premium" || plan === "pro" || plan === "admin";
   const changeWritingFocus = (v) => { const c = cleanFocus("writing", tier, v); setWritingFocus(c); saveFocus("writing", childId, tier, c); };
   const changeReadingFocus = (v) => { const c = cleanFocus("reading", tier, v); setReadingFocus(c); saveFocus("reading", childId, tier, c); };
+  // The dashboard's "Practise next" button: open the right tab with the suggested focus. It only sets the choice; nothing is generated.
+  useEffect(() => {
+    function onPractise(e){
+      const d = (e && e.detail) || {};
+      if (d.kind !== "writing" && d.kind !== "reading") return;
+      setExerciseType(d.kind);
+      if (d.focus) {
+        if (d.kind === "reading") changeReadingFocus({ ...readingFocus, ...d.focus }); else changeWritingFocus({ ...writingFocus, ...d.focus });
+      }
+    }
+    window.addEventListener("ll-practise", onPractise);
+    return () => window.removeEventListener("ll-practise", onPractise);
+  });
   const locked = used >= total;
   const [bannerDismissed, setBannerDismissed] = useState(false);
 

@@ -5,6 +5,8 @@ const { targetsForGrade, isMappedCountry } = require("./_lib/masteryTargets");
 const { curriculumLabel } = require("./_lib/curriculum");
 const { MASTERY_WINDOW } = require("./_lib/mastery");
 const { scoreTargets } = require("./_lib/targetScoring");
+const { pickPracticeNext } = require("./_lib/practiseNext");
+const { getPlanCapabilities } = require("./_lib/usage");
 
 module.exports = async function handler(req, res) {
   try {
@@ -31,13 +33,18 @@ module.exports = async function handler(req, res) {
     if (error) throw error;
 
     const { targets: targetDefs, grain, approximatedFrom } = targetsForGrade(country, gradeLabel, tier);
+    const scored = scoreTargets(targetDefs, submissions);
+    // "Practise next" is a Core and Premium feature, so the payload itself changes: a Free account only learns that it is locked.
+    const { capabilities } = await getPlanCapabilities(supabase, user.id);
+    const practiseNext = capabilities.practiseNext ? { locked: false, suggestion: pickPracticeNext(scored, tier) } : { locked: true, suggestion: null };
     return res.status(200).json({
       isMapped: isMappedCountry(country),
       curriculumLabel: curriculumLabel(country),
       grain,
       approximatedFrom,
       masteryWindow: MASTERY_WINDOW,
-      targets: scoreTargets(targetDefs, submissions),
+      targets: scored,
+      practiseNext,
     });
   } catch (err) {
     await sendError(res, err);

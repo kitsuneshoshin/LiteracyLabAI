@@ -21,6 +21,7 @@ const PLANS = {
     spellingGrammar: false,
     overallScore: false,
     vocabBank: false,
+    practiseNext: false,
     strictStandard: true,
   },
   core: {
@@ -35,6 +36,7 @@ const PLANS = {
     spellingGrammar: false,
     overallScore: false,
     vocabBank: true,
+    practiseNext: true,
     strictStandard: false,
   },
   premium: {
@@ -49,6 +51,7 @@ const PLANS = {
     spellingGrammar: true,
     overallScore: true,
     vocabBank: true,
+    practiseNext: true,
     strictStandard: false,
   },
 };
