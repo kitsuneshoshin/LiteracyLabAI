@@ -20,7 +20,7 @@ function buildAnyEmail(key, ctx) {
 // copies show each email the way a real customer would see it.
 function sampleContext(key) {
   const c = {
-    stats: { pieces: 3, words: 420, glow: "Fronted Adverbials", grow: "Modal Verbs" },
+    stats: { pieces: 3, words: 420, glow: "Fronted Adverbials", grow: "Modal Verbs", kind: "writing" },
     pieces: 3, words: 420, days: 3, readingAvg: 80, glow: "Fronted Adverbials", grow: "Modal Verbs",
     learners: [{ name: "Maya", pieces: 2, words: 300 }, { name: "Sam", pieces: 1, words: 120 }],
     total: 10, planLabel: "Core", endDate: "30 October 2026", maxLearners: 1, paused: 2,

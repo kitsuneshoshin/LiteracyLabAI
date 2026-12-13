@@ -10,7 +10,7 @@ const NEXT_STEP_CAP_DAYS = 2; // no two non-essential emails within 2 days
 const MIN_GAP_MS = 20 * 3600000; // and never two emails of any kind within 20 hours
 
 const RATED_EMAILS = ["free-welcome", "free-weekly-lite"];
-const FREE_EMAIL_KEYS =["free-welcome", "free-limit", "free-2-of-3", "free-reset", "free-first-followup", "free-nudge", "free-weekly-lite"];
+const FREE_EMAIL_KEYS =["free-welcome", "free-limit", "free-2-of-3", "free-reset", "free-first-followup", "free-nudge", "free-unfinished", "free-weekly-lite"];
 
 const pad = (n) => String(n).padStart(2, "0");
 function monthKey(d) { return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; }
@@ -26,6 +26,8 @@ function weekKey(d) {
  * facts: {
  *   createdAt: Date, usedThisMonth: number, completedTotal: number,
  *   firstCompletedAt: Date|null, completedLast7d: number,
+ *   unfinished: { kind, startedAt: Date }|null  // the latest prompt or passage they were given and never submitted
+ *   lastActivityAt: Date|null                   // when they last COMPLETED a piece
  *   sent: { [dedupeKey]: Date }   // everything already sent to this parent
  * }
  * Returns { key, dedupeKey } for the ONE email to send today, or null.
@@ -59,6 +61,14 @@ function pickEmail(facts, now) {
   if (facts.completedTotal >= 1 && facts.firstCompletedAt && !has("free-first-followup")) {
     const since = (now - facts.firstCompletedAt) / DAY;
     if (since >= 1 && since <= 6) return { key: "free-first-followup", dedupeKey: "free-first-followup" };
+  }
+  // They were given a prompt or passage a day to a week ago and never handed it in. Sent once ever, and never to someone who
+  // is out of free pieces (the limit email is theirs) or who has finished a piece since. Ahead of the nudge, which is for
+  // people who have not started anything.
+  if (facts.unfinished && facts.usedThisMonth < 3 && !has("free-unfinished")) {
+    const since = (now - facts.unfinished.startedAt) / DAY;
+    const finishedSince = facts.lastActivityAt && facts.lastActivityAt > facts.unfinished.startedAt;
+    if (since >= 1 && since <= 7 && !finishedSince) return { key: "free-unfinished", dedupeKey: "free-unfinished" };
   }
   if (facts.completedTotal === 0 && !has("free-nudge") && ageDays >= 2 && ageDays <= 14) {
     return { key: "free-nudge", dedupeKey: "free-nudge" };
@@ -102,6 +112,27 @@ const CONTENT = {
     note: "Your free plan includes 3 pieces a month. No card needed.",
     reason: "You're receiving this because you created a LiteracyLab AI account and haven't started a piece yet.",
   }),
+  // For someone who was given a prompt or passage and did not hand it in. It says plainly that a started piece counts towards
+  // the 3 a month (it does: only a prompt that never arrived is not counted) and does not promise the old one is waiting
+  // (it is not: an unsubmitted prompt is only kept in the browser tab).
+  "free-unfinished": (stats) => {
+    const reading = stats.kind === "reading";
+    return {
+      subject: "You were partway through a piece",
+      preheader: "Feedback is a few minutes away.",
+      heading: "Feedback is a few minutes away",
+      paragraphs: [
+        `You started ${reading ? "a reading passage" : "a writing piece"} on LiteracyLab AI but didn't get as far as the feedback.`,
+        reading
+          ? "Read the passage, answer the questions, and you'll see what went well, one clear next step and new words to try."
+          : "A few sentences is enough. Write them, and you'll see what went well, one clear next step and new words to try.",
+        "A piece you start counts towards your 3 free pieces for the month, so it's worth finishing.",
+      ],
+      cta: { label: "Finish a piece", url: SITE + "/app.html" },
+      note: "Most pieces take about 10 minutes. You can choose the kind of piece to practise before you start.",
+      reason: "You're receiving this because you started a piece on LiteracyLab AI and haven't finished it.",
+    };
+  },
   "free-first-followup": () => ({
     subject: "One step to try in the next piece",
     preheader: "Every piece of feedback ends with one Grow. Here's how to use it.",

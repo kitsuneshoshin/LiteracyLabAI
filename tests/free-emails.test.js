@@ -686,3 +686,39 @@ test("vercel.json sends the basic browser-protection headers on every page", () 
   assert.equal(map["X-Frame-Options"], "SAMEORIGIN");
   assert.match(map["Permissions-Policy"], /camera=\(\)/);
 });
+
+// ------------------------------------------------------------------ the "you were partway through a piece" email
+
+const startedAgo = (days, kind = "writing") => ({ kind, startedAt: ago(days) });
+test("unfinished: a prompt handed out 1 to 7 days ago and never submitted gets one email, ahead of the nudge", () => {
+  assert.deepEqual(pickEmail(facts({ createdAt: ago(10), unfinished: startedAgo(2) }), MON), { key: "free-unfinished", dedupeKey: "free-unfinished" });
+  assert.equal(pickEmail(facts({ createdAt: ago(10), unfinished: startedAgo(0.3) }), MON)?.key, "free-nudge", "too soon: not yet");
+  assert.notEqual(pickEmail(facts({ createdAt: ago(20), unfinished: startedAgo(9) }), MON)?.key, "free-unfinished", "too old: no back-fill");
+  assert.equal(pickEmail(facts({ createdAt: ago(10), unfinished: startedAgo(2), sent: { "free-unfinished": ago(5) } }), MON)?.key, "free-nudge", "only once ever");
+});
+test("unfinished: not for someone out of free pieces, or who has finished a piece since", () => {
+  assert.notEqual(pickEmail(facts({ createdAt: ago(10), usedThisMonth: 3, unfinished: startedAgo(2) }), MON)?.key, "free-unfinished");
+  assert.notEqual(pickEmail(facts({ createdAt: ago(10), completedTotal: 1, firstCompletedAt: ago(1), lastActivityAt: ago(1), unfinished: startedAgo(2) }), MON)?.key, "free-unfinished");
+});
+test("unfinished: the wording matches the kind of piece and tells the truth about the monthly count", () => {
+  const w = buildFreeEmail("free-unfinished", { token: "t", address: "x", stats: { kind: "writing" } });
+  const r = buildFreeEmail("free-unfinished", { token: "t", address: "x", stats: { kind: "reading" } });
+  assert.match(w.text, /writing piece/);
+  assert.match(r.text, /reading passage/);
+  assert.match(w.text, /counts towards your 3 free pieces/);
+  assert.doesNotMatch(w.text + r.text, /waiting for you|still waiting/);
+});
+test("unfinished: the daily job sends it to a parent who was given a prompt and never submitted", async () => {
+  const MONDAY = new Date("2026-10-12T22:00:00Z");
+  const tables = {
+    profiles: [{ id: "p1", email: "a@example.com", plan: "free", created_at: ago(10).toISOString() }],
+    email_preferences: [], email_log: [], child_profiles: [{ id: "c1", profile_id: "p1", display_name: "Maya" }],
+    submissions: [{ profile_id: "p1", child_id: "c1", created_at: ago(2).toISOString(), kind: "writing", word_count: null, score: null, feedback: null, prompt: "Write about a storm", passage: null }],
+  };
+  const sent = [];
+  const s = await runFreeEmailJob({ supabase: fakeDbOpen(tables), now: MONDAY, send: async (m) => { sent.push(m); return { id: "r" }; }, address: "x", dryRun: false });
+  assert.equal(s.sent, 1);
+  assert.match(sent[0].subject, /partway through a piece/);
+});
+// The in-memory database returns the columns as stored, so the aliased JSON columns the real query selects are added here.
+function fakeDbOpen(tables) { return require("./fakedb").fakeDb(tables); }

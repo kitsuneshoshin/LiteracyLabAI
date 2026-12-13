@@ -175,9 +175,8 @@ test("job: if the report cannot be worked out the weekly email still goes, with 
     child_profiles: [{ id: "c1", profile_id: "p-core", display_name: "Maya" }],
   };
   const db = fakeDb(tables);
-  // A second read of submissions (the report's own query) fails; the first (the job's) works.
-  let reads = 0;
-  const flaky = { ...db, from(t) { const q = db.from(t); if (t !== "submissions") return q; const orig = q.limit; q.limit = (...a) => { reads++; if (reads > 1) { const e = q; e.then = (ok) => ok({ data: null, error: { message: "boom" } }); return e; } return orig.apply(q, a); }; return q; } };
+  // The report's own read (the one filtered by child) fails; the job's own reads work.
+  const flaky = { ...db, from(t) { const q = db.from(t); if (t !== "submissions") return q; let byChild = false; const eq = q.eq; q.eq = (c, v) => { if (c === "child_id") byChild = true; return eq.call(q, c, v); }; const orig = q.limit; q.limit = (...a) => { if (byChild) { q.then = (ok) => ok({ data: null, error: { message: "boom" } }); return q; } return orig.apply(q, a); }; return q; } };
   const sent = [];
   const s = await runFreeEmailJob({ supabase: flaky, now: MON, send: async (m) => { sent.push(m); return { id: "r1" }; }, address: "x", dryRun: false });
   assert.equal(s.sent, 1);

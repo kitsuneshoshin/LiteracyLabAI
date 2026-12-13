@@ -56,7 +56,8 @@ async function runFreeEmailJob({ supabase, now = new Date(), send, address, dryR
   const ids = people.map((p) => p.id);
 
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  const [prefsRes, logRes, doneRes, usedRes, kidsRes] = await Promise.all([
+  const recentStart = new Date(now.getTime() - 8 * DAY).toISOString();
+  const [prefsRes, logRes, doneRes, usedRes, kidsRes, openRes] = await Promise.all([
     supabase.from("email_preferences").select("profile_id, marketing_opt_out, unsubscribe_token").in("profile_id", ids),
     supabase.from("email_log").select("profile_id, dedupe_key, sent_at").in("profile_id", ids),
     // Completed pieces only: a row is created (and a free credit spent) when a
@@ -66,8 +67,18 @@ async function runFreeEmailJob({ supabase, now = new Date(), send, address, dryR
       .in("profile_id", ids).not("feedback", "is", null).order("created_at", { ascending: true }).limit(5000),
     supabase.from("submissions").select("profile_id, created_at").in("profile_id", ids).gte("created_at", monthStart),
     supabase.from("child_profiles").select("id, profile_id, display_name").in("profile_id", ids),
+    // Prompts and passages handed out in the last week and not yet answered (a writing piece has no word count until it is
+    // submitted, a reading one no score). Only ones that really arrived: a placeholder whose generation failed does not count.
+    supabase.from("submissions")
+      .select("profile_id, kind, created_at, word_count, score, prompt:content->>generatedPrompt, passage:content->>generatedPassage")
+      .in("profile_id", ids).gte("created_at", recentStart).order("created_at", { ascending: true }).limit(5000),
   ]);
-  for (const r of [prefsRes, logRes, doneRes, usedRes, kidsRes]) if (r.error) throw r.error;
+  for (const r of [prefsRes, logRes, doneRes, usedRes, kidsRes, openRes]) if (r.error) throw r.error;
+  const openBy = new Map();
+  for (const r of openRes.data || []) {
+    const unanswered = r.kind === "reading" ? r.score == null : r.word_count == null;
+    if (unanswered && (r.prompt || r.passage)) openBy.set(r.profile_id, { kind: r.kind, startedAt: new Date(r.created_at) }); // ascending, so the last one wins
+  }
 
   const prefs = new Map((prefsRes.data || []).map((r) => [r.profile_id, r]));
   const sentBy = new Map();
@@ -98,9 +109,10 @@ async function runFreeEmailJob({ supabase, now = new Date(), send, address, dryR
     const createdAt = new Date(p.created_at);
     const lastActivityAt = done.length ? done[done.length - 1].at : null;
     const base = { createdAt, completedTotal: done.length, completedLast7d: week.length, sent, lastActivityAt };
+    const unfinished = openBy.get(p.id) || null;
 
     const pick = tier === "free"
-      ? (pickEmail({ ...base, usedThisMonth: usedBy.get(p.id) || 0, firstCompletedAt: done.length ? done[0].at : null }, now)
+      ? (pickEmail({ ...base, usedThisMonth: usedBy.get(p.id) || 0, unfinished, firstCompletedAt: done.length ? done[0].at : null }, now)
         || pickSharedEmail({ ...base, plan: "free" }, now))
       : (pickPaidEmail({ ...base, tier, examAgeLast14d: done.some((d) => now - d.at <= 14 * DAY && (d.tier === "middle" || d.tier === "high")) }, now)
         || pickSharedEmail({ ...base, plan: tier }, now));
@@ -164,7 +176,7 @@ async function runFreeEmailJob({ supabase, now = new Date(), send, address, dryR
         planLabel: PLAN_LABEL[tier],
       };
       // The Free summary reads stats.pieces / stats.words / stats.glow / stats.grow
-      const built = applyVariant(pick.key, p.id, buildAnyEmail(pick.key, { ...ctx, stats: { pieces: ctx.pieces, words: ctx.words, glow: ctx.glow, grow: ctx.grow, days: ctx.days } }));
+      const built = applyVariant(pick.key, p.id, buildAnyEmail(pick.key, { ...ctx, stats: { pieces: ctx.pieces, words: ctx.words, glow: ctx.glow, grow: ctx.grow, days: ctx.days, kind: (openBy.get(p.id) || {}).kind } }));
       const r = await send({
         to: p.email, subject: built.subject, html: built.html, text: built.text, bcc: built.bcc,
         oneClickUrl: built.transactional ? undefined : `${SITE}/api/email?action=unsubscribe&t=${token}`,
