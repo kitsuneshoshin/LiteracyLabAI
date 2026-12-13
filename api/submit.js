@@ -51,7 +51,7 @@ function examNotes(country, gradeLabel, tier, kind) {
   return out;
 }
 
-async function generateAndValidate(prompt, tier, country, gradeLabel, submittedText, readingScore, capabilities, genre, readingContext, split) {
+async function generateAndValidate(prompt, tier, country, gradeLabel, submittedText, readingScore, capabilities, genre, readingContext, split, quick) {
   const standardsList = standardsFor(country, tier, gradeLabel);
   const targetNames = targetsForGrade(country, gradeLabel, tier).targets.map((t) => t.name);
   // Exam bands are given only on the objectives this kind of task can show: writing
@@ -60,7 +60,7 @@ async function generateAndValidate(prompt, tier, country, gradeLabel, submittedT
   let nextPrompt = prompt;
   let lastIssues = [];
   const startedAt = Date.now();
-  const lengthInfo = submittedText ? assessLength({ text: submittedText, tier, country, gradeLabel }) : undefined;
+  const lengthInfo = submittedText ? assessLength({ text: submittedText, tier, country, gradeLabel, quick }) : undefined;
 
   // Premium writing: the marking and the long rewrites are asked as two calls at once (splitGenerate.js).
   const splitNext = split ? makeSplitGenerator(split, generateFeedbackJSON, correctiveAddendum) : null;
@@ -229,23 +229,25 @@ module.exports = async function handler(req, res) {
       // Falls back to the tier default inside resolveGenre() for a prompt
       // generated before this field existed.
       const genre = generated.genre;
+      // A quick piece (chosen when the prompt was made) is marked against a shorter expected length.
+      const quick = !!(existing.content && existing.content.quick);
       let result;
       try {
         const llmPrompt = buildWritingPrompt({
           tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, interest: existing.interest,
           confidenceWriting: body.confidenceWriting, motivation: body.motivation,
           prompt: generated.prompt, text, capabilities: caps, targets,
-          targetNames: targets.map((t) => t.name), genre,
+          targetNames: targets.map((t) => t.name), genre, quick,
         });
         // Premium: the marking and the long rewrites are asked for separately, at the same time.
         const writingArgs = {
           tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, interest: existing.interest,
           confidenceWriting: body.confidenceWriting, motivation: body.motivation,
           prompt: generated.prompt, text, capabilities: caps, targets,
-          targetNames: targets.map((t) => t.name), genre,
+          targetNames: targets.map((t) => t.name), genre, quick,
         };
         const split = caps.deepFeedback && splitEnabled() ? splitPrompts(writingArgs) : undefined;
-        result = await generateAndValidate(llmPrompt, existing.tier, existing.country, existing.grade_label, text, undefined, caps, genre, undefined, split);
+        result = await generateAndValidate(llmPrompt, existing.tier, existing.country, existing.grade_label, text, undefined, caps, genre, undefined, split, quick);
       } catch (genErr) {
         await releaseClaim(supabase, submissionId);
         throw genErr;
@@ -253,7 +255,7 @@ module.exports = async function handler(req, res) {
 
       stripUngrantedSections(result.parsed, { capabilities: caps, kind: "writing" });
       // Score and band caps from the real length against this grade's expected length.
-      calibrateWriting(result.parsed, { text, tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, capabilities: caps });
+      calibrateWriting(result.parsed, { text, tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, capabilities: caps, quick });
       if (Array.isArray(result.parsed.examTechnique)) Object.assign(result.parsed, examNotes(existing.country, existing.grade_label, existing.tier, "writing"));
       if (result.parsed.modelResponse || result.parsed.revisedFramework) {
         const fw = frameworkFor(genre, existing.tier);

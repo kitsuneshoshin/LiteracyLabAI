@@ -101,10 +101,12 @@ module.exports = async function handler(req, res) {
     // behind - it would silently sit there as a permanent, uncorrectable
     // usage charge for a prompt the student never actually received.
     let parsed;
+    let quickPiece = false;
     try {
       // What the learner chose to practise (checked against fixed lists; the exam style is Premium only).
       const focus = writingFocusFor({ tier, country, gradeLabel, capabilities: usage.capabilities }, body.focus);
-      const llmPrompt = buildWritingPromptGenerator({ tier, country, gradeLabel, genre: focus.genre || undefined, exam: focus.exam || undefined, topic: writingTopic(tier, focus.genre || undefined) });
+      quickPiece = focus.quick;
+      const llmPrompt = buildWritingPromptGenerator({ tier, country, gradeLabel, genre: focus.genre || undefined, exam: focus.exam || undefined, topic: writingTopic(tier, focus.genre || undefined), quick: focus.quick });
       ({ parsed } = await generateAndValidate(llmPrompt, tier, country, gradeLabel));
       // The kind of piece decides which technique is taught, so a chosen kind is kept whatever the model tagged.
       if (focus.genre) parsed.genre = focus.genre;
@@ -116,7 +118,7 @@ module.exports = async function handler(req, res) {
 
     const { error: updateErr } = await supabase
       .from("submissions")
-      .update({ content: { generatedPrompt: parsed } })
+      .update({ content: quickPiece ? { generatedPrompt: parsed, quick: true } : { generatedPrompt: parsed } })
       .eq("id", reserved.id);
     if (updateErr) throw updateErr;
 
@@ -127,6 +129,7 @@ module.exports = async function handler(req, res) {
       prompt: parsed.prompt,
       genre: parsed.genre,
       examStyle: parsed.examStyle || null,
+      quick: quickPiece,
       usage: updatedUsage,
     });
   } catch (err) {

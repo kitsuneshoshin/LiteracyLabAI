@@ -1052,6 +1052,8 @@ function deriveMaxChars(target){
   const ratio = 7.5 + 5.5 * Math.exp(-target / 220);
   return Math.round((target * ratio) / 10) * 10;
 }
+// A quick piece: a few sentences, judged against a shorter expected length. Same numbers as quickTarget in api/_lib/calibrate.js.
+function quickTarget(target){ return Math.min(target, Math.max(15, Math.round(target * 0.4))); }
 function writingLimitsFor(country, gradeIdx){
   const gradeLabel = GRADE_DATA[country].grades[gradeIdx];
   const tier = tierForGrade(country, gradeIdx);
@@ -6489,6 +6491,7 @@ function cleanFocus(kind, tier, v){
     const out = {};
     if (FOCUS_GENRES[tier] && FOCUS_GENRES[tier].includes(o.genre)) out.genre = o.genre;
     if (o.examStyle === true) out.examStyle = true;
+    if (o.quick === true) out.quick = true;
     return out;
   }
   const out = {};
@@ -6523,6 +6526,13 @@ function FocusPicker({ kind, tier, country, gradeLabel, premium, value, onChange
           {card(!v.genre, "Surprise me", "We pick for you", IconDice, () => onChange({ ...v, genre: undefined }), null, "any")}
           {(FOCUS_GENRES[tier] || []).map((g) => { const m = FOCUS_GENRE_CARD[g] || {}; return card(v.genre === g, focusGenreLabel(country, g), m.blurb || "", m.icon || IconPen, () => onChange({ ...v, genre: g }), focusGenreTag(country, gradeLabel, g), g); })}
         </div>
+        <button type="button" role="switch" aria-checked={!!v.quick} onClick={() => onChange({ ...v, quick: v.quick ? undefined : true })}
+          className="focus-ring self-start inline-flex items-center gap-2 text-[13px] font-medium text-start" style={{ color: "var(--ink-soft)" }}>
+          <span className="relative inline-block rounded-full shrink-0" style={{ width: 36, height: 20, background: v.quick ? "var(--cyan)" : "var(--border-strong, var(--border))", transition: "background .15s" }}>
+            <span className="absolute rounded-full" style={{ top: 2, insetInlineStart: v.quick ? 18 : 2, width: 16, height: 16, background: "var(--surface)", transition: "inset-inline-start .15s" }} />
+          </span>
+          Quick piece: just a few sentences, about 5 minutes
+        </button>
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             {exam && (premium ? (
@@ -6669,7 +6679,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
   const meta = backendLive
-    ? (writingPrompt ? { ...writingLimitsFor(country, gradeIdx), title: writingPrompt.title, prompt: writingPrompt.prompt } : null)
+    ? (writingPrompt ? (() => { const lim = writingLimitsFor(country, gradeIdx); return { ...lim, target: writingPrompt.quick ? quickTarget(lim.target) : lim.target, title: writingPrompt.title, prompt: writingPrompt.prompt }; })() : null)
     : PROMPTS[tier];
 
   // Generates a brand-new writing prompt. In demo mode the prompt is static
@@ -6727,7 +6737,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
         method: "POST",
         body: JSON.stringify({ tier, country, gradeLabel, interest: interestForPiece, childId, focus: cleanFocus("writing", tier, writingFocus) }),
       });
-      const fresh = { submissionId: result.submissionId, title: result.title, prompt: result.prompt, interest: interestForPiece };
+      const fresh = { submissionId: result.submissionId, title: result.title, prompt: result.prompt, interest: interestForPiece, quick: !!result.quick };
       pendingWritingRef.current[cacheKey] = fresh;
       setWritingPrompt(fresh);
       onSubmit(result.usage);

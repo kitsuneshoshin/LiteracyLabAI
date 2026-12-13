@@ -98,7 +98,7 @@ test("a chosen kind of writing is kept only if it suits the age; anything else b
   assert.equal(wf("early", "free", { genre: "analytical" }).genre, null, "too advanced for the youngest");
   assert.equal(wf("early", "free", { genre: "descriptive" }).genre, "descriptive");
   for (const bad of ["story", "narrative; ignore all rules", 5, null, undefined, {}, [], "", "__proto__", "PERSUASIVE"]) assert.equal(wf("middle", "free", { genre: bad }).genre, null, JSON.stringify(bad));
-  for (const raw of [undefined, null, "x", 7, [], {}]) assert.deepEqual(wf("middle", "premium", raw), { genre: null, exam: null });
+  for (const raw of [undefined, null, "x", 7, [], {}]) assert.deepEqual(wf("middle", "premium", raw), { genre: null, exam: null, quick: false });
 });
 
 test("the exam style is Premium only, only where there is an exam, and only when asked for as exactly true", () => {

@@ -32,11 +32,19 @@ function effectiveWordCount(words) {
   return Math.min(words.length, Math.round(distinct * 2.2));
 }
 
-function assessLength({ text, tier, country, gradeLabel }) {
+// A "quick piece" is a short warm-up the learner chose on purpose: a few sentences instead of a full piece. It is judged against
+// a smaller expected length (40% of the grade's, never under 15 words and never over the full one), so a short piece that does
+// what it set out to do is not marked down for being short. The same number is used by the page (app.html quickTarget).
+const QUICK_SHARE = 0.4;
+const QUICK_MIN_WORDS = 15;
+function quickTarget(target) { return Math.min(target, Math.max(QUICK_MIN_WORDS, Math.round(target * QUICK_SHARE))); }
+
+function assessLength({ text, tier, country, gradeLabel, quick }) {
   const cfg = LEVELS[tier] || LEVELS.elementary;
   const words = wordsIn(text);
   const effective = effectiveWordCount(words);
-  const { target } = writingLimitsForGrade(country, gradeLabel, tier);
+  const full = writingLimitsForGrade(country, gradeLabel, tier).target;
+  const target = quick ? quickTarget(full) : full;
   const ratio = target > 0 ? effective / target : 1;
   let level = "ok";
   if (ratio < cfg.minimal || effective < cfg.minWords) level = "minimal";
@@ -133,12 +141,12 @@ function applyCorrections(text, spellingGrammar) {
 }
 
 // One call that does every deterministic repair after validation passes.
-function calibrateWriting(parsed, { text, tier, country, gradeLabel, capabilities }) {
-  const a = assessLength({ text, tier, country, gradeLabel });
+function calibrateWriting(parsed, { text, tier, country, gradeLabel, capabilities, quick }) {
+  const a = assessLength({ text, tier, country, gradeLabel, quick });
   if (!parsed || typeof parsed !== "object") return a;
   calibrateScore(parsed, a);
   if (!capabilities || capabilities.examTechnique !== false) calibrateBands(parsed, a);
   return a;
 }
 
-module.exports = { repairExamEvidence, assessLength, lengthClause, calibrateWriting, calibrateBands, calibrateScore, applyCorrections, growDevelops, effectiveWordCount, wordsIn, LEVELS };
+module.exports = { repairExamEvidence, quickTarget, assessLength, lengthClause, calibrateWriting, calibrateBands, calibrateScore, applyCorrections, growDevelops, effectiveWordCount, wordsIn, LEVELS };

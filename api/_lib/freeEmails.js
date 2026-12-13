@@ -161,7 +161,7 @@ const CONTENT = {
     preheader: "Your free pieces come back on the 1st. Or keep going now with Core.",
     heading: "You've used your 3 free pieces this month",
     paragraphs: [
-      "Nice work: three pieces done. Your free pieces reset on the 1st of next month.",
+      "You've used all three of this month's free pieces. They reset on the 1st of next month.",
       "If you'd like to keep going now, Core gives unlimited pieces, a 26-week progress trend, anonymous ranking within their year group, the vocabulary bank with self-test quizzes, and your full activity history.",
     ],
     cta: { label: "See the Core plan", url: SITE + "/app.html" },

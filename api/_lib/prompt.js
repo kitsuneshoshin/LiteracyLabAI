@@ -180,6 +180,13 @@ function strictStandardClause(caps, kind) {
   return `\n\nSTRICT STANDARD: Hold this piece to the full expectation for this year group and country and do not round up. The Glow names only what is genuinely strong FOR THIS GRADE, with a short quote as proof, never general praise. If the piece falls short of the expected length, structure, sentence variety or accuracy, the Grow says so plainly and concretely, as a next step the learner can take ("next time, try adding...") rather than as a verdict, in warm, encouraging words but without softening the fact. Never use words like weak, poor, failed or disappointing, and keep the tone of a kind teacher. Never call a piece excellent, perfect or flawless unless it truly is.`;
 }
 
+// A quick piece is a short warm-up the learner chose. It is judged for what it sets out to do, not against a full-length piece
+// (the LENGTH CHECK below already uses the shorter expected length, see calibrate.js quickTarget).
+function quickPieceClause(quick, assessment) {
+  if (!quick) return "";
+  return `\n\nQUICK PIECE: the learner chose a short warm-up of about ${assessment.target} words, not a full piece. Judge it as that: do not say it is too short or lacks development unless it is under ${assessment.target} words, and do not expect the length, structure or range of a full piece. Still name one real strength and one next step, and keep the standard for the quality of what IS written.`;
+}
+
 function deepFeedbackClause(deep) {
   if (!deep) return "";
   return `\n\nThis student's plan includes extended feedback. In addition to the single main "grow" above, return a "growNext" field: ONE further step, harder than the main grow, that they'd take AFTER mastering it.
@@ -302,14 +309,14 @@ function successCriteria(tier, { includeFramework, includeScore, includeSpelling
 // splitGenerate.js): "core" = the coaching (glow, grow, next step, highlights, vocabulary, framework spotlight),
 // "assess" = the assessment (score, spelling and grammar, exam bands), "responses" = only the rewrite of the
 // student's piece and the model response with framework labels.
-function buildWritingPrompt({ tier, country, gradeLabel, interest, confidenceWriting, motivation, prompt, text, targetNames, targets, capabilities, genre, part }) {
+function buildWritingPrompt({ tier, country, gradeLabel, interest, confidenceWriting, motivation, prompt, text, targetNames, targets, capabilities, genre, part, quick }) {
   const caps = capabilities || {};
-  if (part === "responses") return buildResponsesPrompt({ tier, country, gradeLabel, prompt, text, capabilities: caps, genre });
-  if (part === "assess") return buildAssessPrompt({ tier, country, gradeLabel, prompt, text, targets, capabilities: caps });
+  if (part === "responses") return buildResponsesPrompt({ tier, country, gradeLabel, prompt, text, capabilities: caps, genre, quick });
+  if (part === "assess") return buildAssessPrompt({ tier, country, gradeLabel, prompt, text, targets, capabilities: caps, quick });
   const coreOnly = part === "core"; // the coaching on its own: no assessment, no rewrites
   const allTargets = targets;
   targets = examTargetsFor(allTargets, "writing");
-  const assessment = assessLength({ text, tier, country, gradeLabel });
+  const assessment = assessLength({ text, tier, country, gradeLabel, quick });
   const origWords = RESP.wordCount(text);
   const fw = frameworkFor(genre, tier);
   const wantsModel = !!caps.deepFeedback && !!fw;
@@ -357,7 +364,7 @@ ${analogyRule(tier, interest)}
 ${standardsClause(country, tier, gradeLabel)}
 ${targetsClause(targetNames)}
 ${highlightsClause(tier)}
-${deepFeedbackClause(caps.deepFeedback)}${strictStandardClause(caps, "writing")}
+${deepFeedbackClause(caps.deepFeedback)}${strictStandardClause(caps, "writing")}${quickPieceClause(quick, assessment)}
 ${wantsExam ? examTechniqueClause({ tier, targets, kind: "writing" }) : ""}${wantsLevels ? SL.skillLevelsClause(targets, "writing") : ""}
 ${frameworkClause({ tier, genre })}${TECH.deviceClause(genre, tier)}
 ${wantsScore ? overallScoreClause() : ""}${lengthClause(assessment)}
@@ -610,7 +617,7 @@ const WRITING_EXERCISE_TYPE = {
 // Same reasoning as buildReadingPassagePrompt above: interest stays out of
 // the exercise itself, and only shapes the feedback afterward.
 // genre: the kind of piece the learner chose (see focus.js), or undefined for a surprise. exam: an exam style (Premium) or undefined.
-function buildWritingPromptGenerator({ tier, country, gradeLabel, genre, exam, topic }) {
+function buildWritingPromptGenerator({ tier, country, gradeLabel, genre, exam, topic, quick }) {
   const { WRITING_TASK } = require("./focus");
   const level = levelFor(country, gradeLabel, tier);
   const wband = level.writing;
@@ -634,7 +641,8 @@ Requirements:
 - Do not reuse character names, settings, or specific plots from well-known published works.
 - Pitch it for ${level.cefr ? `English learners at CEFR level ${level.cefr}` : `${ageWords(level.age)} in ${gradeLabel}`}: it should ask for ${wband.ask}. A small stretch is good, but a prompt the student cannot read or picture straight away is too hard.
 - Write the prompt itself in words this reader can read easily, with no specialist vocabulary.
-- Keep the prompt itself short: no more than ${wband.maxWords} words — the student does the writing, not you.${regionLine}${topicLine}
+- Keep the prompt itself short: no more than ${wband.maxWords} words — the student does the writing, not you.${quick ? `
+- QUICK PIECE: the learner chose a short warm-up. Set a task that can be answered well in 3 to 5 sentences (one moment, one reason or one description), not a full piece.` : ""}${regionLine}${topicLine}
 ${classify}
 
 Respond with ONLY a JSON object (no markdown fences, no commentary) with exactly this shape:
@@ -649,10 +657,10 @@ Respond with ONLY a JSON object (no markdown fences, no commentary) with exactly
 // the model exactly what it got wrong rather than just asking it to try again.
 // The assessment third of a split Premium writing answer: the whole-piece score, the spelling and grammar check and
 // the exam bands. None of it needs the coaching or the rewrites, so it can be asked at the same time as them.
-function buildAssessPrompt({ tier, country, gradeLabel, prompt, text, targets, capabilities }) {
+function buildAssessPrompt({ tier, country, gradeLabel, prompt, text, targets, capabilities, quick }) {
   const caps = capabilities || {};
   const exTargets = examTargetsFor(targets, "writing");
-  const assessment = assessLength({ text, tier, country, gradeLabel });
+  const assessment = assessLength({ text, tier, country, gradeLabel, quick });
   const wantsExam = caps.examTechnique && examTechniqueSupported(tier) && Array.isArray(exTargets) && exTargets.length > 0;
   const wantsScore = caps.overallScore !== false;
   const wantsSpelling = caps.spellingGrammar !== false;
@@ -679,9 +687,9 @@ ${entries.join(",\n")}
 
 // The second half of a split Premium writing answer: only the long pieces of writing. It sees the same task and
 // the student's text, and needs nothing from the marking, so the two can be asked at the same time.
-function buildResponsesPrompt({ tier, country, gradeLabel, prompt, text, capabilities, genre }) {
+function buildResponsesPrompt({ tier, country, gradeLabel, prompt, text, capabilities, genre, quick }) {
   const caps = capabilities || {};
-  const assessment = assessLength({ text, tier, country, gradeLabel });
+  const assessment = assessLength({ text, tier, country, gradeLabel, quick });
   const origWords = RESP.wordCount(text);
   const fw = frameworkFor(genre, tier);
   const wantsModel = !!caps.deepFeedback && !!fw;

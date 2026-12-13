@@ -141,7 +141,8 @@ function writingFocusFor({ tier, country, gradeLabel, capabilities }, raw) {
   const allowed = WRITING_GENRES[tier] || [];
   const genre = typeof r.genre === "string" && allowed.includes(r.genre) && VALID_GENRES.includes(r.genre) ? r.genre : null;
   const exam = r.examStyle === true && capabilities && capabilities.deepFeedback ? examStyleFor(country, gradeLabel) : null;
-  return { genre, exam };
+  // A quick piece (a few sentences, about 5 minutes) is open to every plan.
+  return { genre, exam, quick: r.quick === true };
 }
 
 // ---------------------------------------------------------------- reading
