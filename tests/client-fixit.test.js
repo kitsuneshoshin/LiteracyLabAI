@@ -59,7 +59,9 @@ test("a country's spelling never changes the word being tested, so the mistake a
 });
 
 test("the bank is big enough for every age band, uses only known skills and levels, and has no repeats", () => {
-  const minimum = { early: 70, elementary: 105, middle: 90, high: 80 };
+  const minimum = { early: 110, elementary: 190, middle: 180, high: 160 };
+  // Every skill needs enough questions at its opening level that a new learner is not repeating within a few rounds.
+  const opening = { early: 8, elementary: 8, middle: 8, high: 8 };
   for (const tier of TIERS) {
     const rows = G.FIXIT_BANK[tier];
     assert.ok(rows.length >= minimum[tier], `${tier}: only ${rows.length} questions`);
@@ -71,6 +73,10 @@ test("the bank is big enough for every age band, uses only known skills and leve
       assert.equal((src.match(/\[\[/g) || []).length, 1, `${src}: exactly one mistake per sentence`);
     }
     assert.ok(G.fixitSkillsFor(tier).length >= 5, tier + ": too few skills");
+    const base = {}, count = {};
+    for (const [skill, level] of rows) base[skill] = Math.min(base[skill] || 9, level);
+    for (const [skill, level] of rows) if (level === base[skill]) count[skill] = (count[skill] || 0) + 1;
+    for (const [skill, n] of Object.entries(count)) assert.ok(n >= opening[tier], `${tier}: ${skill} has only ${n} questions at its opening level`);
   }
   for (const [k, s] of Object.entries(G.FIXIT_SKILLS)) assert.ok(s.label && s.hint, k + ": label and hint");
 });
@@ -185,6 +191,39 @@ test("questions seen lately are held back while there are enough others", () => 
   for (let s = 1; s <= 30; s++) for (const q of G.fixitPlan("elementary", "uk", { stats: {}, recent }, seeded(s))) assert.ok(!seen.has(q.id), "a recent question came back");
   const all = G.fixitPlan("early", "uk", { stats: {}, recent: G.FIXIT_BANK.early.map((r) => G.fixitId(r[2])) }, seeded(), 10);
   assert.equal(all.length, 10, "when everything was seen lately, a round still has ten");
+});
+
+test("when fresh questions run short, the ones seen longest ago come back first, never the ones just played", () => {
+  const rows = G.FIXIT_BANK.early.map(asItem);
+  const seenOrder = rows.map((r) => r.id);
+  // Everything was seen, in this order (first = longest ago), except four brand-new questions.
+  const fresh = new Set(rows.slice(0, 4).map((r) => r.id));
+  const base = {};
+  for (const r of rows) base[r.skill] = Math.min(base[r.skill] || 9, r.level);
+  const open = rows.filter((r) => r.level <= base[r.skill]).map((r) => r.id);
+  // (Only the last 80 are remembered, so the story is told with the open questions, which fit.)
+  const recent = seenOrder.filter((id) => !fresh.has(id) && open.includes(id));
+  assert.ok(recent.length <= 80);
+  const openSeen = recent.filter((id) => open.includes(id));
+  for (let s = 1; s <= 40; s++) {
+    const plan = G.fixitPlan("early", "uk", { stats: {}, recent }, seeded(s), 10);
+    const ids = new Set(plan.map((q) => q.id));
+    for (const id of open) if (fresh.has(id)) assert.ok(ids.has(id), "a question never seen was left out");
+    const need = 10 - open.filter((id) => fresh.has(id)).length;
+    const allowed = new Set(openSeen.slice(0, need * 2));
+    for (const q of plan) assert.ok(fresh.has(q.id) || allowed.has(q.id), "came back too soon: " + q.id);
+    assert.equal(ids.size, 10);
+  }
+  // Played again and again: over many rounds every open question is used, none is starved.
+  let state = { stats: {}, recent: [] };
+  const used = {};
+  for (let r = 0; r < 60; r++) {
+    const plan = G.fixitPlan("early", "uk", state, seeded(100 + r), 10);
+    for (const q of plan) used[q.id] = (used[q.id] || 0) + 1;
+    state = G.fixitRecord(state, plan.map((q) => ({ id: q.id, skill: q.skill, ok: true })));
+  }
+  const counts = open.map((id) => used[id] || 0);
+  assert.ok(counts.every((n) => n > 0), "an open question was never used");
 });
 
 test("what is remembered is cleaned on the way in, and a round's answers add up", () => {
