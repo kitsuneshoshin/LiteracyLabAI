@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-13
+
+- `a6e4378` Fix It question bank grown from 372 to 695 (early 120, elementary 204, middle 198, high 173) so a child plays 7 to 10 rounds before any repeat instead of 4 to 5. The picker now brings back the questions seen LONGEST ago when fresh ones run short (before, recently played ones could return straight away). Every new sentence was proofread by two independent reviewers: a reversed council/counsel question and several loose notes were fixed, and run-on distractors that a teacher could accept ("tired but") were replaced with real run-ons ("tired, however"), including in nine older middle questions.
+
 ## 2026-12-12
 
 - Admin page now shows the games. People table gains Word Dash, Fix It, Boss (rounds finished in the window) and Language columns, plus "Plays the games" and "Active but never played a game" filters. Overview gains a Games block (players, share of active people, rounds, per-game starts, finish rate, average stars, three-star rate, players by plan, rounds per day), a Weekly league block (learners with coins this week, year groups with a board showing or still building, learners who left, a table per country and year group) and a Home languages block (pieces translated per language). The learner view gains a Games panel: rounds per game from usage events (every plan), and for Core and Premium coins, Word Pals, streak, Fix It skill accuracy and league standing, read without writing anything (api/_lib/learnerGames.js). Overview also lists GA4 purchase, sign-up and cta_click counts with cta_position (`/api/email?action=ga&events=1`, gaReport.fetchEventCounts). The activity report now reads usage events a page at a time (up to 20,000, was one request) and warns when a window is cut off. Tests: tests/admin-games.test.js
