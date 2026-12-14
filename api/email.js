@@ -204,6 +204,29 @@ async function handleGsc(req, res) {
   }
 }
 
+// The admin Traffic tab: where visitors come from, from Google Analytics (visits, by channel, source, landing page, country,
+// device, purchases) and Search Console (searches, pages, countries). Each half reports on its own if it is not set up.
+async function handleTraffic(req, res) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed." });
+  }
+  if (!(await isCronOrAdmin(req))) return res.status(401).json({ error: "Unauthorized." });
+  const days = [7, 28, 90].includes(Number(req.query && req.query.days)) ? Number(req.query.days) : 28;
+  const raw = process.env.GA_SERVICE_ACCOUNT_JSON;
+  const half = async (needs, reason, fn) => {
+    if (!needs) return { available: false, reason };
+    try { return { available: true, ...(await fn()) }; } catch (err) { return { available: false, reason: String((err && err.message) || err) }; }
+  };
+  const { fetchTraffic } = require("./_lib/gaReport");
+  const { fetchSearchTraffic, DEFAULT_SITE } = require("./_lib/gscReport");
+  const [ga, gsc] = await Promise.all([
+    half(raw && process.env.GA_PROPERTY_ID, "Add GA_SERVICE_ACCOUNT_JSON and GA_PROPERTY_ID in Vercel to see Google Analytics numbers here.", () => fetchTraffic({ rawCreds: raw, propertyId: process.env.GA_PROPERTY_ID, days })),
+    half(raw, "Add GA_SERVICE_ACCOUNT_JSON in Vercel to see Search Console numbers here.", () => fetchSearchTraffic({ rawCreds: raw, siteUrl: process.env.GSC_SITE_URL || DEFAULT_SITE, days })),
+  ]);
+  return res.status(200).json({ days, ga, gsc });
+}
+
 async function handleGa(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -629,6 +652,7 @@ module.exports = async function handler(req, res) {
     if (action === "stats") return await handleStats(req, res);
     if (action === "ga") return await handleGa(req, res);
     if (action === "gsc") return await handleGsc(req, res);
+    if (action === "traffic") return await handleTraffic(req, res);
     if (action === "test") return await handleTest(req, res);
     if (action === "unsubscribe") return await handleUnsubscribe(req, res);
     if (action === "feedback") return await handleFeedback(req, res);

@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-15
+
+- Admin page: new **Traffic** tab showing where visitors and customers come from. Google Analytics tables (channel, source and medium, landing page by channel, country, device, sign-ups and purchases by source) with visits, share, visitors, new visitors, engaged rate and key events; Search Console tables (searches, pages, which page wins which search, country, device) with clicks, times shown, click rate and average position. Period switch (7, 28 or 90 days), click a heading to sort, and every table has a Download CSV button (opens in Excel, Google Sheets or Tableau). Served by `/api/email?action=traffic&days=` (gaReport.fetchTraffic, gscReport.fetchSearchTraffic); each half explains its own setup gap. Tests: tests/traffic-report.test.js.
+
 ## 2026-12-13
 
 - Free: the limit email no longer says "three pieces done". It now reads "You've used all three of this month's free pieces", which is true for accounts whose pieces were counted but never finished. The free cap itself is unchanged.

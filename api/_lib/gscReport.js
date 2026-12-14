@@ -75,4 +75,32 @@ async function fetchSearchSummary({ rawCreds, siteUrl = DEFAULT_SITE, fetchImpl 
   };
 }
 
-module.exports = { fetchSearchSummary, rowsOf, query, SCOPE, DEFAULT_SITE };
+// A longer, flatter read for the admin Traffic tab: the window the owner chose (7, 28 or 90 days, ending two days ago),
+// with every search, page, country and device as a table, plus the search-and-page pairs (which page wins which search).
+async function fetchSearchTraffic({ rawCreds, siteUrl = DEFAULT_SITE, days = 28, fetchImpl = fetch, nowSec }) {
+  if (!rawCreds) throw gscError("GA_SERVICE_ACCOUNT_JSON must be set.");
+  const n = [7, 28, 90].includes(Number(days)) ? Number(days) : 28;
+  const token = await getAccessToken(parseCreds(rawCreds), fetchImpl, nowSec, SCOPE);
+  const now = new Date(((nowSec || Math.floor(Date.now() / 1000))) * 1000);
+  const end = new Date(now); end.setUTCDate(end.getUTCDate() - 2);
+  const start = new Date(end); start.setUTCDate(start.getUTCDate() - (n - 1));
+  const range = { startDate: iso(start), endDate: iso(end) };
+  const run = (extra) => query(token, siteUrl, { ...range, ...extra }, fetchImpl);
+  const [totals, queries, pages, pairs, countries, devices] = await Promise.all([
+    run({}),
+    run({ dimensions: ["query"], rowLimit: 100 }),
+    run({ dimensions: ["page"], rowLimit: 50 }),
+    run({ dimensions: ["query", "page"], rowLimit: 100 }),
+    run({ dimensions: ["country"], rowLimit: 20 }),
+    run({ dimensions: ["device"], rowLimit: 3 }),
+  ]);
+  const t = rowsOf(totals, [])[0] || { clicks: 0, impressions: 0, ctr: 0, position: 0 };
+  return {
+    checkedAt: now.toISOString(), site: siteUrl, days: n, range,
+    totals: { clicks: t.clicks, impressions: t.impressions, ctr: t.ctr, position: t.position },
+    queries: rowsOf(queries, ["query"]), pages: rowsOf(pages, ["page"]), pairs: rowsOf(pairs, ["query", "page"]),
+    countries: rowsOf(countries, ["country"]), devices: rowsOf(devices, ["device"]),
+  };
+}
+
+module.exports = { fetchSearchSummary, fetchSearchTraffic, rowsOf, query, SCOPE, DEFAULT_SITE };

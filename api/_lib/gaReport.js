@@ -105,4 +105,36 @@ async function fetchEventCounts({ rawCreds, propertyId, fetchImpl = fetch, nowSe
   return { checkedAt: new Date(((nowSec || Math.floor(Date.now() / 1000))) * 1000).toISOString(), events: rowsOf(events, ["eventName"], ["eventCount", "totalUsers"]), ctaPositions };
 }
 
-module.exports = { fetchEventCounts, fetchSummary, getAccessToken, parseCreds, runReport, rowsOf };
+// Where visitors come from, as flat tables for the admin Traffic tab (and a CSV a spreadsheet or Tableau can open).
+// Every table is one row per combination, with the same session numbers, so they line up when exported.
+const TRAFFIC_METRICS = ["sessions", "activeUsers", "newUsers", "engagedSessions", "keyEvents"];
+async function fetchTraffic({ rawCreds, propertyId, days = 28, fetchImpl = fetch, nowSec }) {
+  if (!rawCreds || !propertyId) throw gaError("GA_SERVICE_ACCOUNT_JSON and GA_PROPERTY_ID must both be set.");
+  const n = [7, 28, 90].includes(Number(days)) ? Number(days) : 28;
+  const token = await getAccessToken(parseCreds(rawCreds), fetchImpl, nowSec);
+  const range = [{ startDate: `${n}daysAgo`, endDate: "today" }];
+  const metrics = TRAFFIC_METRICS.map((name) => ({ name }));
+  const bySessions = [{ metric: { metricName: "sessions" }, desc: true }];
+  const table = async (dims, limit) => {
+    const report = await runReport(token, propertyId, { dateRanges: range, dimensions: dims.map((name) => ({ name })), metrics, orderBys: bySessions, limit }, fetchImpl);
+    return rowsOf(report, dims, TRAFFIC_METRICS);
+  };
+  const [channels, sourceMedium, landing, countries, devices] = await Promise.all([
+    table(["sessionDefaultChannelGroup"], 15),
+    table(["sessionSource", "sessionMedium"], 40),
+    table(["landingPage", "sessionDefaultChannelGroup"], 60),
+    table(["country"], 20),
+    table(["deviceCategory"], 5),
+  ]);
+  // Purchases and sign-ups by where the visit started. Quiet if the property has none of these events yet.
+  const conversions = {};
+  for (const ev of ["purchase", "sign_up"]) {
+    try {
+      const rep = await runReport(token, propertyId, { dateRanges: range, dimensions: [{ name: "sessionSource" }, { name: "sessionMedium" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: ev } } }, orderBys: [{ metric: { metricName: "eventCount" }, desc: true }], limit: 20 }, fetchImpl);
+      conversions[ev] = rowsOf(rep, ["sessionSource", "sessionMedium"], ["eventCount"]);
+    } catch (e) { conversions[ev] = []; }
+  }
+  return { checkedAt: new Date(((nowSec || Math.floor(Date.now() / 1000))) * 1000).toISOString(), days: n, channels, sourceMedium, landing, countries, devices, conversions };
+}
+
+module.exports = { fetchEventCounts, fetchSummary, fetchTraffic, getAccessToken, parseCreds, runReport, rowsOf };
