@@ -208,6 +208,16 @@
     }).observe(doc.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
+  function switcher() {
+    var sel = doc.createElement("select");
+    sel.setAttribute("data-no-i18n", "");
+    sel.setAttribute("aria-label", "Language");
+    sel.style.cssText = "position:fixed;inset-inline-end:12px;bottom:12px;z-index:60;font:600 12px/1 system-ui,sans-serif;padding:8px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.25);background:var(--surface,#fff);color:var(--ink,#222);cursor:pointer;opacity:.92";
+    LANGUAGES.forEach(function (l) { var o = doc.createElement("option"); o.value = l.code; o.textContent = l.native; if (l.code === lang) o.selected = true; sel.appendChild(o); });
+    sel.addEventListener("change", function () { api.set(sel.value); });
+    doc.body.appendChild(sel);
+  }
+
   var api = {
     language: function () { return lang; },
     // Changes the language for this browser and redraws the app in it.
