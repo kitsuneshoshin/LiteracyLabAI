@@ -383,3 +383,18 @@ p, li, dd, summary{ overflow-wrap: break-word; }
   html:lang(en) .hero h1{ font-size: clamp(36px, 9.6cqw, 96px); line-height: 1.1; }
   html:lang(en) .hero-sub{ max-width: 660px; }
 }
+
+/* two-column hero: the try box is as tall as the copy beside it, and on wide screens the copy fills its column */
+@media (min-width: 921px){
+  .hero-grid{ align-items: stretch; }
+  .try-plate{ display: flex; flex-direction: column; }
+  .try-paper{ flex: 1; display: flex; flex-direction: column; }
+  #tryAsk{ flex: 1; display: flex; flex-direction: column; }
+  #tryAsk[hidden]{ display: none; }
+  #tryAsk textarea{ flex: 1 1 auto; min-height: calc(var(--ln) * 5); }
+}
+@media (min-width: 1536px){
+  html:lang(en) .hero-sub{ max-width: 720px; }
+  .hero .hero-ctas{ grid-template-columns: 1fr 1fr; max-width: 720px; }
+  .hero .hero-ctas .btn{ white-space: normal; }
+}
