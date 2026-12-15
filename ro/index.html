@@ -593,38 +593,41 @@
   .foot-inner{ font-family:"Lexend",sans-serif; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; font-size:12.5px; color: var(--ink-faint); }
   .foot-links{ display:flex; flex-wrap:wrap; gap:6px 20px; }
 
-  /* ---------------- Try it box ---------------- */
-  .try{ padding-block: 8px 56px; scroll-margin-top: 72px; }
-  .try-card{ position:relative; max-width: 760px; margin-inline:auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 1px 2px hsl(var(--shadow) / .04), 0 24px 48px -28px hsl(var(--shadow) / .25); }
-  .try-head{ text-align:center; }
-  .try-head h2{ font-size: clamp(24px, 3.4vw, 34px); line-height:1.15; margin-top:10px; }
-  .try-head p{ margin: 10px auto 0; max-width: 520px; color: var(--ink-soft); font-size: 16px; line-height:1.55; }
-  .try-tools{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:20px; }
-  .try-tools label{ display:inline-flex; align-items:center; gap:8px; font-family:"Lexend",sans-serif; font-size:13px; font-weight:600; color: var(--ink-soft); }
-  .try select{ font-family:"Lexend",sans-serif; font-size:14px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background: var(--bg); color: var(--ink); }
-  .try-link{ background:none; border:0; padding:6px 0; cursor:pointer; font-family:"Lexend",sans-serif; font-size:13.5px; font-weight:600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  .try textarea{ display:block; width:100%; margin-top:10px; min-height:132px; resize:vertical; border:1px solid var(--border); border-radius:8px; padding:14px; background: var(--bg); color: var(--ink); font-family:"Source Serif 4",Georgia,serif; font-size:17px; line-height:1.6; }
-  .try textarea:focus-visible, .try select:focus-visible, .try-link:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-  .try-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:12px; }
+  /* ---------------- Try it box (the hero's right side) ---------------- */
+  .try-plate{ scroll-margin-top: 84px; }
+  .try-paper{ --ln: 40px; position:relative; background: var(--surface-2); padding: 22px; border-radius: 2px; }
+  .try-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .try-top label{ display:inline-flex; align-items:center; gap:8px; font-family:"Lexend",sans-serif; font-size:13px; font-weight:600; color: var(--ink-soft); }
+  .try-paper select{ font-family:"Lexend",sans-serif; font-size:14px; padding:6px 8px; border:1px solid var(--border); border-radius:8px; background: var(--surface); color: var(--ink); }
+  .try-paper h2{ font-size: clamp(22px, 2.3vw, 30px); line-height:1.2; margin-top:12px; }
+  .try-sub{ margin-top:8px; font-family:"Lexend",sans-serif; font-size:14.5px; line-height:1.5; color: var(--ink-soft); }
+  .try-paper textarea, .try-sheet{ font-family:"Patrick Hand","Comic Sans MS",cursive; font-size:24px; line-height: var(--ln); color: var(--ink); background-color: transparent; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--ln) - 1px), var(--border) calc(var(--ln) - 1px), var(--border) var(--ln)); background-attachment: local; }
+  .try-paper textarea{ display:block; width:100%; min-height: calc(var(--ln) * 5); margin-top:12px; padding:0 2px; border:0; border-radius:0; resize:vertical; }
+  .try-paper textarea::placeholder{ color: var(--ink-faint); }
+  .try-paper textarea:focus-visible, .try-paper select:focus-visible, .try-link:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .try-sheet{ margin:10px 0 0; padding:0 2px; white-space:pre-wrap; }
+  .try-sheet mark{ color: inherit; background: color-mix(in srgb, var(--accent) 28%, transparent); padding:0 2px; border-radius:2px; }
+  .try-hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  .try-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap; margin-top:14px; }
+  .try-foot-l{ display:flex; align-items:center; gap:6px 16px; flex-wrap:wrap; }
   .try-count{ font-family:"Lexend",sans-serif; font-size:12.5px; color: var(--ink-faint); }
   .try-count.over{ color: var(--accent); font-weight:700; }
-  .try-note{ margin-top:12px; text-align:center; font-family:"Lexend",sans-serif; font-size:12.5px; color: var(--ink-faint); }
-  .try-error{ margin-top:12px; padding:10px 14px; border-radius:8px; background: var(--accent-tint); color: var(--accent-ink); font-size:14.5px; line-height:1.5; }
-  .try-result{ margin-top:22px; padding-top:20px; border-top:1px solid var(--border-soft); }
-  .try-k{ font-family:"Lexend",sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color: var(--gold-ink); }
-  .try-quote{ margin:8px 0 0; padding:10px 14px; border-radius:6px; background: var(--gold-tint); font-family:"Source Serif 4",Georgia,serif; font-style:italic; font-size:18px; line-height:1.5; color: var(--ink); }
-  .try-why{ margin-top:10px; font-size:16px; line-height:1.6; }
+  .try-link{ background:none; border:0; padding:8px 0; min-height:44px; cursor:pointer; font-family:"Lexend",sans-serif; font-size:14px; font-weight:500; color: var(--accent); text-decoration: underline; text-underline-offset:3px; }
+  .try-note{ margin-top:6px; font-family:"Lexend",sans-serif; font-size:12.5px; color: var(--ink-faint); }
+  .try-error{ margin-top:14px; padding:10px 14px; border-radius:8px; background: var(--accent-tint); color: var(--accent-ink); font-family:"Lexend",sans-serif; font-size:14.5px; line-height:1.5; }
+  .try-k{ font-family: var(--mono-label, "Lexend", sans-serif); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color: var(--ink); }
+  .try-why{ margin-top:12px; font-family:"Lexend",sans-serif; font-size:15.5px; line-height:1.6; color: var(--ink); }
   .try-next{ margin-top:20px; }
-  .try-next strong{ display:block; margin-top:6px; font-family:"Lexend",sans-serif; font-size:19px; font-weight:600; color: var(--accent-ink); }
-  .try-lock{ margin-top:12px; padding:14px 16px; border:1px dashed var(--border); border-radius:8px; }
+  .try-next strong{ display:inline-block; margin-top:8px; padding-bottom:2px; border-bottom:2.2px dashed var(--accent); font-family:"Lexend",sans-serif; font-size:18px; font-weight:600; color: var(--ink); }
+  .try-lock{ margin-top:14px; padding:14px 16px; border:1px dashed var(--border); border-radius:8px; background: var(--surface); }
   .try-ghost{ display:grid; gap:7px; filter: blur(3.5px); opacity:.55; user-select:none; pointer-events:none; }
   .try-ghost i{ display:block; height:9px; border-radius:5px; background: var(--ink-faint); }
   .try-ghost i:nth-child(1){ width:92%; } .try-ghost i:nth-child(2){ width:78%; } .try-ghost i:nth-child(3){ width:64%; }
-  .try-lock p{ margin-top:12px; font-size:14.5px; line-height:1.5; color: var(--ink-soft); }
+  .try-lock p{ margin-top:12px; font-family:"Lexend",sans-serif; font-size:14px; line-height:1.5; color: var(--ink-soft); }
   .try-cta{ margin-top:20px; text-align:center; }
   .try-cta .hero-meta{ margin-top:10px; }
-  .try-again{ margin-top:6px; }
-  .try-hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  .try-again{ margin-top:4px; }
+  @media (max-width: 640px){ .try-paper{ --ln: 36px; padding:18px 16px; } .try-paper textarea, .try-sheet{ font-size:21px; } .try-foot .btn{ width:100%; } }
 
   @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
 </style>
@@ -700,89 +703,47 @@
         <div class="hero-meta">Fără card bancar · Plan gratuit, fără limită de timp</div>
       </div>
 
-      <div class="hero-plate">
-        <div class="plate-tabs" role="group" aria-label="Vezi cum se construiește un feedback">
-          <button type="button" data-step="1" aria-pressed="true">1 Citire</button>
-          <button type="button" data-step="2" aria-pressed="false">2 Glow</button>
-          <button type="button" data-step="3" aria-pressed="false">3 Grow</button>
-        </div>
-        <figure class="plate">
-          <svg viewBox="0 0 560 284" role="img" aria-label="O propoziție inventată a unui copil, arătată pas cu pas: un punct forte evidențiat și următorul pas subliniat">
-            <line class="rule" x1="10" y1="76" x2="550" y2="76"/><line class="rule" x1="10" y1="130" x2="550" y2="130"/><line class="rule" x1="10" y1="184" x2="550" y2="184"/>
-            <rect id="markGlow" class="mark mark-fill" x="4" y="22" width="300" height="44" rx="22" hidden/>
-            <text class="child" x="16" y="56"><tspan id="phGlow">Bătrânul stejar a scârțâit</tspan><tspan> în vânt</tspan></text>
-            <text class="child" x="16" y="110"><tspan>și </tspan><tspan id="phGrow">mi-a fost frică</tspan><tspan> pentru că era întuneric.</tspan></text>
-            <text class="child" x="16" y="164">Am fugit acasă.</text>
-            <path id="markGrow" class="mark mark-dash" d="M0 0" hidden/>
-            <rect id="tagBg" class="tag-bg" x="16" y="206" width="90" height="24" rx="12"/>
-            <text id="noteLabel" class="note-label" x="28" y="223">CITIRE</text>
-            <text id="noteL1" class="note" x="16" y="252">Antrenorul citește întâi și se întreabă:</text>
-            <text id="noteL2" class="note" x="16" y="274">ce funcționează deja aici?</text>
-          </svg>
-        </figure>
-        <div class="plate-foot">
-          <span class="plate-cap">FIG.1 &nbsp;O propoziție, pas cu pas</span>
-          <button type="button" class="plate-next" id="plateNext">Arată Glow</button>
-        </div>
-
-        <div class="aud-card" id="cardParent">
-          <span class="k">Ce vezi luni</span>
-          <p class="row"><strong>Zile de exersare</strong> <span>4 din 7</span></p>
-          <div class="meter"><i style="width:57%"></i></div>
-          <p class="row"><strong>Media la citit</strong> <span>75%</span></p>
-          <div class="meter"><i style="width:75%"></i></div>
-          <p class="small">Următoarea abilitate de exersat: virgula după o expresie introductivă.</p>
-        </div>
-        <div class="aud-card" id="cardLearner" hidden>
-          <span class="k">Cuvântul zilei</span>
-          <p class="word">ominous</p>
-          <p class="small">Care sugerează că se poate întâmpla ceva rău.</p>
-          <p class="ex">An ominous silence filled the hall. (O liniște amenințătoare a umplut sala.)</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="try" class="try" aria-labelledby="tryTitle">
-  <div class="wrap">
-    <div class="try-card">
-      <div class="try-head">
-        <span class="eyebrow">Încearcă acum</span>
-        <h2 id="tryTitle" data-parent="Vezi cum funcționează pe ceva scris de copilul tău." data-learner="Vezi cum funcționează pe ceva scris de tine.">Vezi cum funcționează pe ceva scris de copilul tău.</h2>
-        <p data-parent="Lipește câteva propoziții. În câteva secunde vezi ce funcționează deja. Fără cont." data-learner="Lipește câteva propoziții. În câteva secunde vezi ce funcționează deja. Fără cont.">Lipește câteva propoziții. În câteva secunde vezi ce funcționează deja. Fără cont.</p>
-      </div>
-      <div class="try-tools">
-        <label for="tryAge">Vârsta <select id="tryAge"><option value="5-7">5–7</option><option value="8-10" selected>8–10</option><option value="11-13">11–13</option><option value="14-18">14–18</option></select></label>
-        <button type="button" class="try-link" id="tryExample">Folosește un exemplu</button>
-      </div>
-      <textarea id="tryText" rows="5" maxlength="900" placeholder="Lipește câteva propoziții scrise de copilul tău…" data-parent="Lipește câteva propoziții scrise de copilul tău…" data-learner="Lipește câteva propoziții scrise de tine…"></textarea>
-      <input type="text" id="tryHp" class="try-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="try-foot">
-        <span class="try-count" id="tryCount"><span id="tryN">0</span> / 90 cuvinte</span>
-        <button type="button" class="btn btn-primary" id="tryGo">Arată-mi ce funcționează</button>
-      </div>
-      <p class="try-error" id="tryError" role="alert" hidden></p>
-      <p class="try-note">Nu salvăm ce lipești. Te rugăm să nu incluzi nume.</p>
-
-      <div class="try-result" id="tryResult" aria-live="polite" hidden>
-        <div id="tryGlow">
-          <div class="try-k">Ce funcționează</div>
-          <blockquote class="try-quote" id="tryQuote"></blockquote>
-          <p class="try-why" id="tryWhy"></p>
-          <div class="try-next">
-            <div class="try-k">Următorul pas</div>
-            <strong id="tryNext"></strong>
-            <div class="try-lock">
-              <div class="try-ghost" aria-hidden="true"><i></i><i></i><i></i></div>
-              <p>Cum lucrezi la asta, arătat chiar pe text, este în contul tău gratuit.</p>
+      <div class="hero-plate try-plate" id="try">
+        <div class="try-paper">
+          <div id="tryAsk">
+            <div class="try-top">
+              <span class="eyebrow">Încearcă acum</span>
+              <label for="tryAge">Vârsta <select id="tryAge"><option value="5-7">5–7</option><option value="8-10" selected>8–10</option><option value="11-13">11–13</option><option value="14-18">14–18</option></select></label>
+            </div>
+            <h2 id="tryTitle" data-parent="Vezi cum funcționează pe ceva scris de copilul tău." data-learner="Vezi cum funcționează pe ceva scris de tine.">Vezi cum funcționează pe ceva scris de copilul tău.</h2>
+            <p class="try-sub">Lipește câteva propoziții. În câteva secunde vezi ce funcționează deja. Fără cont.</p>
+            <textarea id="tryText" rows="5" maxlength="900" dir="ltr" lang="en" placeholder="Lipește câteva propoziții scrise de copilul tău…" data-parent="Lipește câteva propoziții scrise de copilul tău…" data-learner="Lipește câteva propoziții scrise de tine…"></textarea>
+            <input type="text" id="tryHp" class="try-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="try-foot">
+              <div class="try-foot-l">
+                <span class="try-count" id="tryCount"><span id="tryN">0</span> / 90 cuvinte</span>
+                <button type="button" class="try-link" id="tryExample">Folosește un exemplu</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="tryGo">Arată-mi ce funcționează</button>
+            </div>
+            <p class="try-note">Nu salvăm ce lipești. Te rugăm să nu incluzi nume.</p>
+          </div>
+          <p class="try-error" id="tryError" role="alert" hidden></p>
+          <div class="try-result" id="tryResult" aria-live="polite" hidden>
+            <div id="tryGlow">
+              <div class="try-k">Ce funcționează</div>
+              <p class="try-sheet" id="trySheet" dir="ltr" lang="en"></p>
+              <p class="try-why" id="tryWhy"></p>
+              <div class="try-next">
+                <div class="try-k">Următorul pas</div>
+                <strong id="tryNext"></strong>
+                <div class="try-lock">
+                  <div class="try-ghost" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <p>Cum lucrezi la asta, arătat chiar pe text, este în contul tău gratuit.</p>
+                </div>
+              </div>
+            </div>
+            <div class="try-cta" id="tryCta">
+              <a class="btn btn-primary btn-lg" id="trySignup" href="/app.html?lang=ro">Creează un cont gratuit ca să vezi</a>
+              <div class="hero-meta">Fără card bancar · Plan gratuit, fără limită de timp</div>
+              <button type="button" class="try-link try-again" id="tryAgain" hidden>Încearcă alt text</button>
             </div>
           </div>
-        </div>
-        <div class="try-cta" id="tryCta">
-          <a class="btn btn-primary btn-lg" id="trySignup" href="/app.html?lang=ro">Creează un cont gratuit ca să vezi</a>
-          <div class="hero-meta">Fără card bancar · Plan gratuit, fără limită de timp</div>
-          <button type="button" class="try-link try-again" id="tryAgain" hidden>Încearcă alt text</button>
         </div>
       </div>
     </div>
@@ -1375,59 +1336,16 @@
     links.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', close); });
   })();
 
-  // Hero: who it is for, and the sentence shown step by step
+  // Hero: who it is for (parent or learner) changes the headline and the line under it.
   (function(){
     var title = document.getElementById('heroTitle'), sub = document.getElementById('heroSub');
     var audBtns = document.querySelectorAll('.aud button');
-    var cardP = document.getElementById('cardParent'), cardL = document.getElementById('cardLearner');
     function aud(which){
       title.innerHTML = title.getAttribute('data-' + which);
       sub.innerHTML = sub.getAttribute('data-' + which);
       audBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-aud') === which ? 'true' : 'false'); });
-      cardP.hidden = which !== 'parent'; cardL.hidden = which !== 'learner';
     }
     audBtns.forEach(function(b){ b.addEventListener('click', function(){ aud(b.getAttribute('data-aud')); }); });
-
-    var tabs = document.querySelectorAll('.plate-tabs button');
-    var next = document.getElementById('plateNext');
-    var glow = document.getElementById('markGlow'), grow = document.getElementById('markGrow');
-    var lab = document.getElementById('noteLabel'), l1 = document.getElementById('noteL1'), l2 = document.getElementById('noteL2');
-    var NOTES = {
-      1: ['CITIRE', 'Antrenorul citește întâi și se întreabă:', 'ce funcționează deja aici?', 'Arată Glow'],
-      2: ['GLOW', 'Ai dat sunetul copacului,', 'și l-am putut auzi.', 'Arată Grow'],
-      3: ['GROW', 'Arată frica: ce făceau mâinile tale', 'când s-a făcut întuneric? Încearcă o frază.', 'Ia-o de la capăt']
-    };
-    var step = 1;
-    var show = function(n){
-      step = n;
-      var d = NOTES[n];
-      lab.textContent = d[0]; l1.textContent = d[1]; l2.textContent = d[2]; next.textContent = d[3];
-      glow.toggleAttribute('hidden', n < 2); grow.toggleAttribute('hidden', n < 3); // SVG shapes have no .hidden property, so the attribute is toggled
-      tabs.forEach(function(t){ t.setAttribute('aria-pressed', Number(t.getAttribute('data-step')) === n ? 'true' : 'false'); });
-    }
-    tabs.forEach(function(t){ t.addEventListener('click', function(){ show(Number(t.getAttribute('data-step'))); }); });
-    next.addEventListener('click', function(){ show(step >= 3 ? 1 : step + 1); });
-    // Draw the marks from the real size of the words, so they always fit the sentence however the font loads.
-    var tagBg = document.getElementById('tagBg');
-    function place(){
-      try {
-        var g = document.getElementById('phGlow').getBBox();
-        // a highlighter-pen band behind the words, no outline, so nothing crosses a letter
-        glow.setAttribute('x', g.x - 3); glow.setAttribute('y', g.y + g.height * 0.36);
-        glow.setAttribute('width', g.width + 6); glow.setAttribute('height', g.height * 0.52);
-        glow.setAttribute('rx', 3);
-        var r = document.getElementById('phGrow').getBBox();
-        var y = r.y + r.height + 3;
-        grow.setAttribute("d", "M" + r.x + " " + y + " h " + r.width);
-        tagBg.setAttribute('width', lab.getBBox().width + 24);
-      } catch (e) { /* a browser without SVG text measuring simply shows no marks */ }
-    }
-    var showOrig = show;
-    show = function(n){ showOrig(n); place(); };
-    place();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-    window.addEventListener('resize', place);
-    show(1);
   })();
 
   // Try it box: a few sentences in, one real strength and the name of the next step out. The how-to stays in the free account.
@@ -1436,7 +1354,7 @@
     if (!root) return;
     var $ = function(id){ return document.getElementById(id); };
     var text = $('tryText'), num = $('tryN'), count = $('tryCount'), go = $('tryGo'), err = $('tryError'), res = $('tryResult');
-    var glow = $('tryGlow'), cta = $('tryCta'), again = $('tryAgain'), age = $('tryAge');
+    var glow = $('tryGlow'), cta = $('tryCta'), again = $('tryAgain'), age = $('tryAge'), ask = $('tryAsk'), sent = '';
     var MIN = 12, MAX = 90, busy = false, goLabel = go.textContent;
     var EXAMPLE = "Last Saturday my dad took me to the beach. The waves were huge and they crashed on the rocks like thunder. I built a sandcastle with a tall tower, but the tide came in and washed it away. I was sad at first, but then I found a shiny shell and put it in my pocket.";
     var MSG = {
@@ -1465,11 +1383,22 @@
     function hideError(){ err.hidden = true; }
     var mark = function(){ try { localStorage.setItem('ll_try', '1'); } catch (e) {} };
     var track = function(n, p){ if (window.llTrack) window.llTrack(n, p); };
+    // The child's own words on the ruled paper, with the strength highlighted like a teacher's marker pen.
+    function sheet(full, quote){
+      var el = $('trySheet'); el.textContent = '';
+      var flat = full.replace(/\s+/g, ' ').trim();
+      var low = function(t){ return t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').toLowerCase(); };
+      var i = low(flat).indexOf(low(quote));
+      if (i < 0) { el.textContent = flat; return; }
+      el.appendChild(document.createTextNode(flat.slice(0, i)));
+      var m = document.createElement('mark'); m.textContent = flat.slice(i, i + quote.length); el.appendChild(m);
+      el.appendChild(document.createTextNode(flat.slice(i + quote.length)));
+    }
     function fill(j){
-      $('tryQuote').textContent = '\u201c' + j.glow.quote + '\u201d';
+      sheet(sent, j.glow.quote);
       $('tryWhy').textContent = j.glow.why;
       $('tryNext').textContent = j.nextStep;
-      glow.hidden = false; again.hidden = !(j.remaining > 0);
+      ask.hidden = true; glow.hidden = false; again.hidden = !(j.remaining > 0);
       res.hidden = false; mark();
       track('try_result');
     }
@@ -1477,7 +1406,7 @@
       if (r.ok && r.j && r.j.glow) { fill(r.j); }
       else {
         var reason = r.j && r.j.reason;
-        if (reason === 'visitor' || reason === 'cap') { glow.hidden = true; again.hidden = true; res.hidden = false; showError(MSG[reason]); track('try_limit', { reason: reason }); }
+        if (reason === 'visitor' || reason === 'cap') { ask.hidden = true; glow.hidden = true; again.hidden = true; res.hidden = false; showError(MSG[reason]); track('try_limit', { reason: reason }); }
         else showError(MSG[reason === 'not-writing' ? 'notwriting' : 'failed']);
       }
       if (!res.hidden) { try { res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
@@ -1488,7 +1417,7 @@
       var w = words();
       if (w < MIN) return showError(MSG.short);
       if (w > MAX) return showError(MSG.long);
-      busy = true; go.disabled = true; go.textContent = "Citesc…";
+      busy = true; sent = text.value; go.disabled = true; go.textContent = "Citesc…";
       track('try_submit', { age: age.value });
       fetch('/api/email?action=try', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1497,7 +1426,9 @@
         .then(done, function(){ showError(MSG.network); })
         .then(function(){ busy = false; go.disabled = false; go.textContent = goLabel; });
     });
-    again.addEventListener('click', function(){ res.hidden = true; text.value = ''; recount(); text.focus(); try { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} });
+    again.addEventListener('click', function(){ res.hidden = true; hideError(); ask.hidden = false; text.value = ''; recount(); text.focus(); try { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} });
+    var jump = document.querySelector('.hero-ctas a[href="#try"]');
+    if (jump) jump.addEventListener('click', function(){ setTimeout(function(){ if (!ask.hidden) text.focus({ preventScroll: true }); }, 450); });
     $('trySignup').addEventListener('click', function(){ mark(); track('try_cta'); });
     recount();
   })();

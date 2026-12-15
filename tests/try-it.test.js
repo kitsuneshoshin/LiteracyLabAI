@@ -136,7 +136,8 @@ test("the box is wired in: the endpoint, the table, the signup count and the pag
   assert.ok(require("../api/_lib/activity").cleanEvent({ name: "from_try" }), "from_try is an allowed event");
   assert.match(read("app.html"), /localStorage\.getItem\("ll_try"\)[\s\S]{0,120}logEvent\("from_try"\)/);
   const home = read("index.html");
-  assert.match(home, /<section id="try"/);
+  assert.match(home, /class="hero-plate try-plate" id="try"/, "the box is the hero's right side");
+  assert.doesNotMatch(home, /<section id="try"/, "and no longer a separate section below it");
   assert.match(home, /href="#try">Try it free on a few sentences</);
   assert.match(home, /\/api\/email\?action=try/);
   assert.match(home, /We do not save what you paste/);

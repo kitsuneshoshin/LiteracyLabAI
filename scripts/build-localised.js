@@ -94,7 +94,7 @@ function buildLanguage(lang, source) {
     .replace('<meta property="og:url" content="https://www.literacylabai.com/">', `<meta property="og:url" content="${url}">\n<meta property="og:locale" content="${lang.locale}">`);
 
   // The "most popular" badge on the plans is text inside the page's CSS, so it is set here. A right-to-left language also
-  // gets its fonts, its mirroring stylesheet and a flipped sentence demo.
+  // gets its fonts and its mirroring stylesheet.
   const extra = [`<style>.price-card.pro::before,.plan-table thead .col-best::before{content:${JSON.stringify(dict.popular)}}</style>`];
   // A left-to-right language in another script (Hindi, Chinese) gets its web font and home-fonts.css.
   if (lang.fonts && lang.dir !== "rtl") {
@@ -103,16 +103,6 @@ function buildLanguage(lang, source) {
   if (lang.dir === "rtl") {
     html = html.replace(`<html lang="${lang.code}">`, `<html lang="${lang.code}" dir="rtl">`);
     extra.unshift(`<link href="https://fonts.googleapis.com/css2?family=${lang.fonts}&display=swap" rel="stylesheet">`, '<link rel="stylesheet" href="home-rtl.css?v=3">');
-    html = html.replace(/<figure class="plate">[\s\S]*?<\/figure>/, (fig) => fig
-      .replace('<text class="child" x="16"', '<text class="child" x="544" direction="rtl"')
-      .replace('<text class="child" x="16"', '<text class="child" x="544" direction="rtl"')
-      .replace('<text class="child" x="16"', '<text class="child" x="544" direction="rtl"')
-      .replace('<rect id="tagBg" class="tag-bg" x="16"', '<rect id="tagBg" class="tag-bg" x="454"')
-      .replace('<text id="noteLabel" class="note-label" x="28"', '<text id="noteLabel" class="note-label" x="532" direction="rtl"')
-      .replace('<text id="noteL1" class="note" x="16"', '<text id="noteL1" class="note" x="544" direction="rtl"')
-      .replace('<text id="noteL2" class="note" x="16"', '<text id="noteL2" class="note" x="544" direction="rtl"'));
-    // In right-to-left SVG text the start of a line is its right end, so each line is simply given the right edge as x. The label tag grows with its text from there.
-    html = html.replace("tagBg.setAttribute('width', lab.getBBox().width + 24);", "tagBg.setAttribute('width', lab.getBBox().width + 24); tagBg.setAttribute('x', 544 - (lab.getBBox().width + 24));");
   }
   html = html.replace("</head>", extra.join("\n") + "\n</head>");
 
