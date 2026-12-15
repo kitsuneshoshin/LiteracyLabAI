@@ -242,7 +242,8 @@
   "The next step": "الخطوة التالية",
   "How to work on it, shown on the writing itself, is inside your free account.": "طريقة العمل على ذلك، موضّحة على الكتابة نفسها، داخل حسابك المجاني.",
   "Create a free account to see it": "أنشئ حسابًا مجانيًا لتراها",
-  "Try another piece": "جرّب نصًا آخر"
+  "Try another piece": "جرّب نصًا آخر",
+  "How It Works": "كيف يعمل"
  },
  "script": {
   "t === 'Yes'": "t === 'نعم'",

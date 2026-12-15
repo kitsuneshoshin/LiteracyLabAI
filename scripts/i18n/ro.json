@@ -242,7 +242,8 @@
   "The next step": "Următorul pas",
   "How to work on it, shown on the writing itself, is inside your free account.": "Cum lucrezi la asta, arătat chiar pe text, este în contul tău gratuit.",
   "Create a free account to see it": "Creează un cont gratuit ca să vezi",
-  "Try another piece": "Încearcă alt text"
+  "Try another piece": "Încearcă alt text",
+  "How It Works": "Cum funcționează"
  },
  "script": {
   "t === 'Yes'": "t === 'Da'",

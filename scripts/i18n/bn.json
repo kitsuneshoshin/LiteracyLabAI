@@ -242,7 +242,8 @@
   "The next step": "পরের ধাপ",
   "How to work on it, shown on the writing itself, is inside your free account.": "এটি নিয়ে কীভাবে কাজ করবেন, লেখার ওপরেই দেখানো, আপনার বিনামূল্যের অ্যাকাউন্টের ভেতরে আছে।",
   "Create a free account to see it": "দেখতে বিনামূল্যে অ্যাকাউন্ট খুলুন",
-  "Try another piece": "আরেকটি লেখা চেষ্টা করুন"
+  "Try another piece": "আরেকটি লেখা চেষ্টা করুন",
+  "How It Works": "এটি কীভাবে কাজ করে"
  },
  "script": {
   "t === 'Yes'": "t === 'হ্যাঁ'",

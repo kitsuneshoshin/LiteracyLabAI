@@ -21,7 +21,7 @@ h3, h4, .price-amount, .tier-panel .t-title, .step h4{ font-family: var(--serif-
 .hero{ padding-top: 56px; padding-bottom: 56px; }
 .hero-inner{ text-align: left; }
 .hero-grid{ display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-@media (max-width: 920px){ .hero-grid{ grid-template-columns: minmax(0, 1fr); gap: 40px; } }}
+@media (max-width: 920px){ .hero-grid{ grid-template-columns: minmax(0, 1fr); gap: 40px; } }
 .hero h1{ font-size: clamp(40px, 5.8vw, 76px); line-height: 1.2; font-weight: 400 !important; margin-top: 20px; }
 .hero-sub{ margin: 22px 0 0; max-width: 560px; font-family: "Lexend", sans-serif; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
 .hero-ctas{ justify-content: flex-start; }
@@ -375,3 +375,11 @@ p, li, dd, summary{ overflow-wrap: break-word; }
   .hero-sub{ max-width: none; font-size: 19px; }
   .hero .hero-ctas{ grid-template-columns: 1fr 1fr; }
   .hero .hero-ctas .btn{ white-space: normal; }
+}
+
+/* English headline: sized to its column so the longest line fills it, instead of leaving an empty strip before the box */
+@media (min-width: 641px){
+  .hero-copy{ container-type: inline-size; }
+  html:lang(en) .hero h1{ font-size: clamp(36px, 9.6cqw, 96px); line-height: 1.1; }
+  html:lang(en) .hero-sub{ max-width: 660px; }
+}

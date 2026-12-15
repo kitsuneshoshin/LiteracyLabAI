@@ -242,7 +242,8 @@
   "The next step": "Następny krok",
   "How to work on it, shown on the writing itself, is inside your free account.": "Jak nad tym pracować, pokazane na samym tekście, znajdziesz w darmowym koncie.",
   "Create a free account to see it": "Załóż darmowe konto, aby to zobaczyć",
-  "Try another piece": "Spróbuj z innym tekstem"
+  "Try another piece": "Spróbuj z innym tekstem",
+  "How It Works": "Jak to działa"
  },
  "script": {
   "t === 'Yes'": "t === 'Tak'",

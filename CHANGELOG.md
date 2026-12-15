@@ -4,6 +4,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-15
 
+- Homepage headline on desktop screens: the English headline is now sized to its column, so its longest line fills the space instead of stopping short and leaving an empty strip before the "Try it" box (it also settles on two lines at most laptop and desktop widths). Also fixed two stray brackets in the page styles, and gave the translated pages the capitalised "How It Works" nav link that the English page already had (all 10 dictionaries).
+
 - Nav link "How it works" is now "How It Works" on the homepage and every guide, worksheet and legal page (also in `scripts/build-learn.js`).
 
 - Homepage on tablets held upright (641 to 920px wide): the headline now fills the width instead of leaving an empty strip on the right, the line under it runs the full width, and the two buttons sit side by side at equal width.

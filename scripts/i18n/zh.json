@@ -242,7 +242,8 @@
   "The next step": "下一步",
   "How to work on it, shown on the writing itself, is inside your free account.": "如何改进，会直接在文字上演示，就在您的免费账户里。",
   "Create a free account to see it": "创建免费账户查看",
-  "Try another piece": "再试一篇"
+  "Try another piece": "再试一篇",
+  "How It Works": "使用方式"
  },
  "script": {
   "t === 'Yes'": "t === '有'",
