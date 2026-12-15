@@ -4,8 +4,6 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-15
 
-- App: removed the floating language picker in the bottom corner of every app screen. The language is still chosen on the sign-up form and in "Language at home" on the learner profile. Tests updated.
-
 - Nav link "How it works" is now "How It Works" on the homepage and every guide, worksheet and legal page (also in `scripts/build-learn.js`).
 
 - Homepage on tablets held upright (641 to 920px wide): the headline now fills the width instead of leaving an empty strip on the right, the line under it runs the full width, and the two buttons sit side by side at equal width.
