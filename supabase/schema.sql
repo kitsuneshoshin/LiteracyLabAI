@@ -438,3 +438,17 @@ create table if not exists public.usage_events (
 alter table public.usage_events enable row level security;
 create index if not exists usage_events_created_idx on public.usage_events (created_at desc);
 create index if not exists usage_events_profile_idx on public.usage_events (profile_id, created_at desc);
+
+-- ---------------------------------------------------------------------------
+-- The homepage "try it" box (api/_lib/tryIt.js). One row per try, only to count
+-- against the daily limits: the day, a one-way scramble of the visitor's network
+-- address (it changes every day) and a time. Nothing the visitor pastes is kept.
+-- ---------------------------------------------------------------------------
+create table if not exists public.try_uses (
+  id uuid primary key default gen_random_uuid(),
+  day date not null,
+  ip_hash text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.try_uses enable row level security;
+create index if not exists try_uses_day_ip_idx on public.try_uses (day, ip_hash);

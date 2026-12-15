@@ -20,6 +20,7 @@ const EVENT_NAMES = [
   "boss_start",       // opened Boss Battle (fixing the parts of their own piece the feedback flagged): props.tier
   "boss_round",       // finished a Boss Battle: props.status = stars won (0 to 3)
   "feedback_rated",   // thumbs up/down on feedback: props.rating
+  "from_try",         // this account was made by someone who used the homepage try box first
 ];
 // The only values an event may carry, each cut to a short string.
 const PROP_KEYS = ["view", "kind", "tier", "interest", "status", "rating"];

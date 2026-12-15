@@ -643,6 +643,7 @@ module.exports = async function handler(req, res) {
     const action = String((req.query && req.query.action) || "");
     if (action === "feedbackInbox") return await handleFeedbackInbox(req, res);
     if (action === "feedbackUpdate") return await handleFeedbackUpdate(req, res);
+    if (action === "try") return await require("./_lib/tryIt").handleTry(req, res);
     if (action === "event") return await handleEvent(req, res);
     if (action === "activity") return await handleActivity(req, res);
     if (action === "learner") return await handleLearner(req, res);

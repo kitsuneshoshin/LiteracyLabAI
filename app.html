@@ -7762,6 +7762,13 @@ function App({ session }){
   useEffect(()=>{ if (view === "plan" && window.llTrack) window.llTrack("view_plans"); }, [view]);
   // Our own usage log: one "app_open" per visit, then one "view" each time they move to a page.
   useEffect(()=>{ if (backendLive) logEvent("app_open"); }, [backendLive]);
+  // Someone who tried the homepage box and then made an account: counted once, so we can see whether the box brings people in.
+  useEffect(()=>{
+    if (!backendLive) return;
+    try {
+      if (localStorage.getItem("ll_try")) { localStorage.removeItem("ll_try"); logEvent("from_try"); }
+    } catch (e) { /* storage can be blocked; this is only a count */ }
+  }, [backendLive]);
   useEffect(()=>{ if (backendLive) logEvent("view", { view }); }, [view, backendLive]);
 
   // A standalone route straight to Stripe's own billing portal (payment
