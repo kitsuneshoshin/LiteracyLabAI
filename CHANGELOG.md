@@ -4,6 +4,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-15
 
+- First-time setup made easier: the learner name box now starts empty (it used to hold "My Learner", so typing gave "My LearnerMaya") and selects its text when clicked; the welcome banner at the top of setup has a Start Writing button, so nobody has to scroll past 50 avatars to find it; the free-allowance pop-up in the workspace now disappears by itself after 8 seconds instead of sitting on top of the Get my prompt button.
+
 - Homepage headline on desktop screens: the English headline is now sized to its column, so its longest line fills the space instead of stopping short and leaving an empty strip before the "Try it" box (it also settles on two lines at most laptop and desktop widths). Also fixed two stray brackets in the page styles, and gave the translated pages the capitalised "How It Works" nav link that the English page already had (all 10 dictionaries).
 
 - Nav link "How it works" is now "How It Works" on the homepage and every guide, worksheet and legal page (also in `scripts/build-learn.js`).

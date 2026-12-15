@@ -4659,6 +4659,9 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
             <div className="font-display text-2xl" style={{ color: "var(--ink)" }}>Welcome! Let's set up your learner first.</div>
             <div className="text-[13px]" style={{ color: "var(--ink-soft)" }}>This takes under a minute and personalises every piece of feedback from here on.</div>
           </div>
+          <button onClick={onCompleteOnboarding} className="focus-ring shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-bold" style={{ background: "var(--cyan)", color: "var(--on-solid)" }}>
+            Start Writing <IconArrowRight size={14} />
+          </button>
         </div>
       </div>
     )}
@@ -4987,7 +4990,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
               <span className="label-mono" style={{ color: "var(--ink-soft)" }}>Learner's name</span>
               <div className="flex items-center gap-3">
                 <Avatar avatarId={avatarId} size={40} />
-                <input type="text" value={displayName} onChange={(e)=>setDisplayName(e.target.value)} placeholder="e.g. Maya"
+                <input type="text" value={needsOnboarding && displayName === "My Learner" ? "" : displayName} onChange={(e)=>setDisplayName(e.target.value)} onFocus={(e)=>e.target.select()} placeholder="e.g. Maya"
                   className="focus-ring w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium"
                   style={{ borderColor: "var(--border)", background: "var(--surface)", color: "var(--ink)" }} />
               </div>
@@ -6677,6 +6680,8 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
   });
   const locked = used >= total;
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  // The allowance pop-up sits over the bottom of the screen, on top of the main button on small screens, so it leaves by itself.
+  useEffect(() => { const t = setTimeout(() => setBannerDismissed(true), 8000); return () => clearTimeout(t); }, []);
 
   const meta = backendLive
     ? (writingPrompt ? (() => { const lim = writingLimitsFor(country, gradeIdx); return { ...lim, target: writingPrompt.quick ? quickTarget(lim.target) : lim.target, title: writingPrompt.title, prompt: writingPrompt.prompt }; })() : null)
