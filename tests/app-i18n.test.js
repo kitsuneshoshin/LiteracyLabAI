@@ -90,8 +90,7 @@ test("the translation layer keeps the app's data and logic alone: it only touche
   const src = fs.readFileSync(path.join(ROOT, "app-i18n.js"), "utf8");
   assert.match(src, /var ATTRS = \["title", "placeholder", "aria-label", "alt"\]/);
   assert.match(src, /tag === "TEXTAREA"/, "what a learner types is never touched");
-  // The only value it ever sets is the option list of its own language switcher.
-  assert.deepEqual((src.match(/\w+\.value\s*=/g) || []), ["o.value ="], "no form value of the app is ever written");
+  assert.deepEqual((src.match(/\w+\.value\s*=/g) || []), [], "no form value of the app is ever written");
 });
 
 test("scripts the app's own fonts do not cover load a web font, with letter-spacing and capitals switched off", () => {
