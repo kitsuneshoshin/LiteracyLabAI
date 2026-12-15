@@ -21,7 +21,7 @@ h3, h4, .price-amount, .tier-panel .t-title, .step h4{ font-family: var(--serif-
 .hero{ padding-top: 56px; padding-bottom: 56px; }
 .hero-inner{ text-align: left; }
 .hero-grid{ display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-@media (max-width: 920px){ .hero-grid{ grid-template-columns: minmax(0, 1fr); gap: 40px; } }
+@media (max-width: 920px){ .hero-grid{ grid-template-columns: minmax(0, 1fr); gap: 40px; } }}
 .hero h1{ font-size: clamp(40px, 5.8vw, 76px); line-height: 1.2; font-weight: 400 !important; margin-top: 20px; }
 .hero-sub{ margin: 22px 0 0; max-width: 560px; font-family: "Lexend", sans-serif; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
 .hero-ctas{ justify-content: flex-start; }
@@ -368,3 +368,10 @@ p, li, dd, summary{ overflow-wrap: break-word; }
   .faq-item summary{ padding: 16px 16px; font-size: 15.5px; min-height: 56px; }
   .faq-item .faq-a{ padding: 0 16px 20px; font-size: 15px; }
 }
+
+/* tablets in portrait: the box sits under the copy, so the copy uses the full width instead of leaving a strip on the right */
+@media (min-width: 641px) and (max-width: 920px){
+  .hero h1{ font-size: clamp(52px, 8.6vw, 72px); line-height: 1.08; }
+  .hero-sub{ max-width: none; font-size: 19px; }
+  .hero .hero-ctas{ grid-template-columns: 1fr 1fr; }
+  .hero .hero-ctas .btn{ white-space: normal; }

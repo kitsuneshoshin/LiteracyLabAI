@@ -4,6 +4,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-15
 
+- Homepage on tablets held upright (641 to 920px wide): the headline now fills the width instead of leaving an empty strip on the right, the line under it runs the full width, and the two buttons sit side by side at equal width.
+
 - Homepage polish: the two buttons under the headline now sit one above the other at the same width, lined up with the rows around them (full width on phones). The writing shown in the try box now uses the same font as the rest of the page, both while typing and in the result, instead of a handwriting font next to a different font for the explanation.
 
 - Homepage "Try it" box moved into the top of the page. It is now the hero's right-hand side, on lined paper like the old sentence demo (which is removed): the visitor pastes their writing, their own words appear on the paper with the strength highlighted like a marker pen, the next step is named with a dashed underline and the how-to is blurred behind the free-account button. Responsive from phones to 1920px screens (checked at 375, 820, 1440 and 1920). The "Try it free" button under the headline scrolls to it and focuses the box. The old stand-alone section is gone. Translations for all 10 languages updated (old demo strings removed, 25 per language), right-to-left demo flipping removed from the page builder, 1,497 tests pass. Fixed a sideways-scrolling bug on the Arabic and Urdu pages, where the hidden spam-catcher field sat 9,999px off to the left and widened the page.
