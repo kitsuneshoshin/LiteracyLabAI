@@ -238,7 +238,7 @@
   lang = chooseLanguage();
   doc.documentElement.setAttribute("data-ui-lang", lang);
   function boot() {
-    switcher();
+    // No floating language picker: the sign-up form and the profile page each have a "Language at home" choice.
     if (lang === "en") return;
     doc.documentElement.setAttribute("lang", lang);
     var info = LANGUAGES.filter(function (l) { return l.code === lang; })[0];

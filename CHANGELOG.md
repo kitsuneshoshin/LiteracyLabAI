@@ -4,6 +4,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-15
 
+- Nav link "How it works" is now "How It Works" on the homepage and every guide, worksheet and legal page (also in `scripts/build-learn.js`).
+
 - Homepage on tablets held upright (641 to 920px wide): the headline now fills the width instead of leaving an empty strip on the right, the line under it runs the full width, and the two buttons sit side by side at equal width.
 
 - Homepage polish: the two buttons under the headline now sit one above the other at the same width, lined up with the rows around them (full width on phones). The writing shown in the try box now uses the same font as the rest of the page, both while typing and in the result, instead of a handwriting font next to a different font for the explanation.
