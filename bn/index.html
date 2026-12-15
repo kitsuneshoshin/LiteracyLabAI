@@ -595,13 +595,13 @@
 
   /* ---------------- Try it box (the hero's right side) ---------------- */
   .try-plate{ scroll-margin-top: 84px; }
-  .try-paper{ --ln: 40px; position:relative; background: var(--surface-2); padding: 22px; border-radius: 2px; }
+  .try-paper{ --ln: 36px; position:relative; background: var(--surface-2); padding: 22px; border-radius: 2px; }
   .try-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .try-top label{ display:inline-flex; align-items:center; gap:8px; font-family:"Lexend",sans-serif; font-size:13px; font-weight:600; color: var(--ink-soft); }
   .try-paper select{ font-family:"Lexend",sans-serif; font-size:14px; padding:6px 8px; border:1px solid var(--border); border-radius:8px; background: var(--surface); color: var(--ink); }
   .try-paper h2{ font-size: clamp(22px, 2.3vw, 30px); line-height:1.2; margin-top:12px; }
   .try-sub{ margin-top:8px; font-family:"Lexend",sans-serif; font-size:14.5px; line-height:1.5; color: var(--ink-soft); }
-  .try-paper textarea, .try-sheet{ font-family:"Patrick Hand","Comic Sans MS",cursive; font-size:24px; line-height: var(--ln); color: var(--ink); background-color: transparent; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--ln) - 1px), var(--border) calc(var(--ln) - 1px), var(--border) var(--ln)); background-attachment: local; }
+  .try-paper textarea, .try-sheet{ font-family:"Lexend",sans-serif; font-size:17px; line-height: var(--ln); color: var(--ink); background-color: transparent; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--ln) - 1px), var(--border) calc(var(--ln) - 1px), var(--border) var(--ln)); background-attachment: local; }
   .try-paper textarea{ display:block; width:100%; min-height: calc(var(--ln) * 5); margin-top:12px; padding:0 2px; border:0; border-radius:0; resize:vertical; }
   .try-paper textarea::placeholder{ color: var(--ink-faint); }
   .try-paper textarea:focus-visible, .try-paper select:focus-visible, .try-link:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
@@ -627,7 +627,7 @@
   .try-cta{ margin-top:20px; text-align:center; }
   .try-cta .hero-meta{ margin-top:10px; }
   .try-again{ margin-top:4px; }
-  @media (max-width: 640px){ .try-paper{ --ln: 36px; padding:18px 16px; } .try-paper textarea, .try-sheet{ font-size:21px; } .try-foot .btn{ width:100%; } }
+  @media (max-width: 640px){ .try-paper{ --ln: 34px; padding:18px 16px; } .try-paper textarea, .try-sheet{ font-size:16px; } .try-foot .btn{ width:100%; } }
 
   @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
 </style>
@@ -637,7 +637,7 @@
 (function(){ try { var m = /[?&]ref=([A-Za-z0-9]{6,12})(&|$)/.exec(location.search); if (m) localStorage.setItem("ll_ref", m[1].toUpperCase()); } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="/theme.css?v=13">
-<link rel="stylesheet" href="/home.css?v=21">
+<link rel="stylesheet" href="/home.css?v=22">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/home-fonts.css?v=3">
 <style>.price-card.pro::before,.plan-table thead .col-best::before{content:"সবচেয়ে জনপ্রিয়"}</style>
