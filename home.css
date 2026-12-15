@@ -398,3 +398,9 @@ p, li, dd, summary{ overflow-wrap: break-word; }
   .hero .hero-ctas{ grid-template-columns: 1fr 1fr; max-width: 720px; }
   .hero .hero-ctas .btn{ white-space: normal; }
 }
+
+/* the "I'm a parent" and "I'm a learner" buttons are the same width as each other, and on wide screens line up with the two buttons below */
+.hero .aud{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: max-content; max-width: 100%; }
+.hero .aud button{ flex: none; }
+@media (min-width: 1536px){ .hero .aud{ width: 100%; max-width: 720px; } }
+@media (max-width: 640px){ .hero .aud{ width: 100%; } }

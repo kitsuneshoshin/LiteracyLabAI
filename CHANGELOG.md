@@ -4,6 +4,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-15
 
+- Homepage: the "I'm a parent" and "I'm a learner" buttons are now the same width as each other, and on screens 1536px and wider they line up exactly over the two buttons below (all four are the same width). Full width on phones.
+
 - Homepage top, desktop layout: the Try it box is now as tall as the copy beside it (its writing area stretches), so there is no empty space under it. On screens 1536px and wider the line under the headline runs to the column edge and the two buttons sit side by side. Checked at 1280 and 1734px.
 
 - First-time setup made easier: the learner name box now starts empty (it used to hold "My Learner", so typing gave "My LearnerMaya") and selects its text when clicked; the welcome banner at the top of setup has a Start Writing button, so nobody has to scroll past 50 avatars to find it; the free-allowance pop-up in the workspace now disappears by itself after 8 seconds instead of sitting on top of the Get my prompt button.
