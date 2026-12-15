@@ -119,12 +119,21 @@ async function fetchTraffic({ rawCreds, propertyId, days = 28, fetchImpl = fetch
     const report = await runReport(token, propertyId, { dateRanges: range, dimensions: dims.map((name) => ({ name })), metrics, orderBys: bySessions, limit }, fetchImpl);
     return rowsOf(report, dims, TRAFFIC_METRICS);
   };
-  const [channels, sourceMedium, landing, countries, devices] = await Promise.all([
+  // The same length of time just before, so the page can say "up 12% on the previous period".
+  const prevRange = [{ startDate: `${2 * n + 1}daysAgo`, endDate: `${n + 1}daysAgo` }];
+  const totalsOf = async (dateRanges) => {
+    const rep = await runReport(token, propertyId, { dateRanges, metrics }, fetchImpl);
+    const o = {}; TRAFFIC_METRICS.forEach((m, i) => { o[m] = Number(((rep.rows || [])[0] || { metricValues: [] }).metricValues[i] && rep.rows[0].metricValues[i].value) || 0; });
+    return o;
+  };
+  const [channels, sourceMedium, landing, countries, devices, dailyRep, previous] = await Promise.all([
     table(["sessionDefaultChannelGroup"], 15),
-    table(["sessionSource", "sessionMedium"], 40),
+    table(["sessionSource", "sessionMedium", "sessionDefaultChannelGroup"], 60),
     table(["landingPage", "sessionDefaultChannelGroup"], 60),
     table(["country"], 20),
     table(["deviceCategory"], 5),
+    runReport(token, propertyId, { dateRanges: range, dimensions: [{ name: "date" }], metrics: [{ name: "sessions" }], orderBys: [{ dimension: { dimensionName: "date" } }], limit: 100 }, fetchImpl),
+    totalsOf(prevRange).catch(() => null),
   ]);
   // Purchases and sign-ups by where the visit started. Quiet if the property has none of these events yet.
   const conversions = {};
@@ -134,7 +143,7 @@ async function fetchTraffic({ rawCreds, propertyId, days = 28, fetchImpl = fetch
       conversions[ev] = rowsOf(rep, ["sessionSource", "sessionMedium"], ["eventCount"]);
     } catch (e) { conversions[ev] = []; }
   }
-  return { checkedAt: new Date(((nowSec || Math.floor(Date.now() / 1000))) * 1000).toISOString(), days: n, channels, sourceMedium, landing, countries, devices, conversions };
+  return { checkedAt: new Date(((nowSec || Math.floor(Date.now() / 1000))) * 1000).toISOString(), days: n, channels, sourceMedium, landing, countries, devices, daily: rowsOf(dailyRep, ["date"], ["sessions"]), previous, conversions };
 }
 
 module.exports = { fetchEventCounts, fetchSummary, fetchTraffic, getAccessToken, parseCreds, runReport, rowsOf };

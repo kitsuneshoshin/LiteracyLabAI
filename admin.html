@@ -157,6 +157,29 @@
     .split{ grid-template-columns:1fr; }
     .list{ position:static; max-height:260px; }
   }
+
+  /* ---- Traffic charts: one blue for the data, grey for context ---- */
+  :root{ --tv1:#257de0; --tv-ctx:#c2c2c2; --tv-grid:#e7e7e7; --tv-axis:#c2c2c2; --tv-up:#006c10; }
+  @media (prefers-color-scheme: dark){ :root{ --tv1:#338ced; --tv-ctx:#474747; --tv-grid:#303030; --tv-axis:#474747; --tv-up:#53c556; } }
+  .tvks{ display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); margin-bottom:6px; }
+  .tvk{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:2px; }
+  .tvkl{ font-size:12.5px; color:var(--ink-soft); }
+  .tvkv{ font-size:28px; line-height:1.15; font-weight:600; }
+  .tvkd{ font-size:12px; color:var(--ink-soft); } .tvkd.up{ color:var(--tv-up); } .tvkd.down{ color:var(--bad); }
+  .tvspark{ width:100%; max-width:120px; height:30px; margin-top:4px; }
+  .tvr{ display:grid; grid-template-columns:minmax(90px,38%) 1fr 56px; gap:10px; align-items:center; width:100%; padding:4px 6px; margin:0; border:0; border-radius:8px; background:transparent; color:var(--ink); font-size:13px; font-weight:400; text-align:left; }
+  button.tvr{ cursor:pointer; } button.tvr:hover, button.tvr[aria-pressed="true"]{ background:var(--surface2); }
+  .tvl{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tvt{ height:14px; display:block; } .tvf{ display:block; height:100%; background:var(--tv1); border-radius:0 4px 4px 0; } .tvf.ctx{ background:var(--tv-ctx); }
+  .tvv{ text-align:right; font-variant-numeric:tabular-nums; }
+  .tvsvg{ width:100%; height:auto; display:block; }
+  .tvgrid{ stroke:var(--tv-grid); stroke-width:1; } .tvaxis{ stroke:var(--tv-axis); stroke-width:1; }
+  .tvtick{ fill:var(--ink-soft); font-size:10.5px; }
+  .tvline{ fill:none; stroke:var(--tv1); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .tvarea{ fill:var(--tv1); opacity:.1; } .tvdot{ fill:var(--tv1); } .tvring{ fill:var(--surface); } .tvcross{ stroke:var(--ink-soft); stroke-width:1; }
+  .tvTip{ position:fixed; z-index:50; display:none; pointer-events:none; background:var(--surface); color:var(--ink); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:12.5px; box-shadow:0 4px 14px rgba(0,0,0,.15); max-width:280px; }
+  .tvTip b{ display:block; margin-bottom:2px; } .tvTip span{ display:block; color:var(--ink-soft); }
+  .tvdet{ margin-top:10px; } .tvdet summary{ cursor:pointer; font-size:12.5px; color:var(--ink-soft); } .tvdet .card{ margin:8px 0 0; }
 </style>
 <link rel="stylesheet" href="/theme.css?v=13">
 <link rel="stylesheet" href="/site-chrome.css?v=1">
@@ -237,7 +260,7 @@
 
     <!-- Traffic: where visitors and customers come from (Google Analytics + Search Console), as tables you can download -->
     <section role="tabpanel" id="panel-traffic" aria-labelledby="tab-traffic" class="hidden">
-      <p class="lead">Where visitors and customers come from. Google Analytics shows every kind of visit (search, social, email, direct); Search Console shows the Google searches behind the search visits. Click a column heading to sort, or download any table as a CSV that Excel, Google Sheets or Tableau can open.</p>
+      <p class="lead">Where visitors and customers come from. Google Analytics shows every kind of visit (search, social, email, direct); Search Console shows the Google searches behind the search visits. Hover any bar or line for detail, click a channel to focus on it, and open “Table view and CSV” under any chart for the full table to sort or download (Excel, Google Sheets and Tableau can open it).</p>
       <div class="filters">
         <label class="muted" for="trDays">Period</label>
         <select id="trDays"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="90">Last 90 days</option></select>
@@ -748,8 +771,8 @@ function renderGames(){
 
   bars($("langs"), DATA.languages.map(function(x){ return { label: x.label + " · " + x.people + " ppl", count: x.count }; }), "label", "count");
 }
-/* ---------------------------------------------------------------- Traffic tab: where visitors come from */
-var TR_DAYS = null, TR_BUSY = false;
+/* ---------------------------------------------------------------- Traffic tab: where visitors come from (charts first, tables behind them) */
+var TR_DAYS = null, TR_BUSY = false, TR_DATA = null, TR_CH = null;
 function csvCell(v){ var s = v == null ? "" : String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 function downloadCsv(name, cols, rows){
   var lines = [cols.map(function(c){ return csvCell(c.h); }).join(",")];
@@ -758,11 +781,11 @@ function downloadCsv(name, cols, rows){
   var a = el("a"); a.href = URL.createObjectURL(blob); a.download = name + ".csv"; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-// A card with a sortable table and a CSV button. cols: [{k: key in the row, h: heading, num: right-aligned number, suf: suffix}]
+// The table view behind a chart: a sortable table and a CSV button. cols: [{k, h, num, suf}]
 function dtable(title, sub, cols, rows, file){
   var card = el("div", "card");
   var head = el("div"); head.style.cssText = "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px";
-  head.appendChild(el("h3", "ch", title)); head.firstChild.style.margin = "0";
+  var h3 = el("h3", "ch", title); h3.style.margin = "0"; head.appendChild(h3);
   var dl = el("button", "ghost", "Download CSV"); dl.type = "button"; dl.style.padding = "5px 12px";
   dl.addEventListener("click", function(){ downloadCsv(file + "-" + TR_DAYS + "d", cols, rows); });
   head.appendChild(dl); card.appendChild(head);
@@ -789,75 +812,230 @@ function dtable(title, sub, cols, rows, file){
   return card;
 }
 function withShare(rows, key){ var tot = rows.reduce(function(n, r){ return n + r[key]; }, 0); rows.forEach(function(r){ r.share = tot ? Math.round(r[key] / tot * 1000) / 10 : 0; r.engRate = r.sessions ? Math.round(r.engagedSessions / r.sessions * 1000) / 10 : 0; }); return rows; }
-function trTile(grid, label, value){ var s = el("div", "stat"); s.appendChild(el("b", null, String(value))); s.appendChild(el("span", null, label)); grid.appendChild(s); }
+
+/* ---- small chart kit: one blue for the data, grey for context, tooltip on every mark ---- */
+var SVGNS = "http://www.w3.org/2000/svg";
+function sv(name, attrs, parent){ var n = document.createElementNS(SVGNS, name); for (var k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+var TIP = null;
+function showTip(e, lines){
+  if (!TIP) { TIP = el("div", "tvTip"); document.body.appendChild(TIP); }
+  TIP.textContent = "";
+  lines.forEach(function(l, i){ TIP.appendChild(el(i === 0 ? "b" : "span", null, l)); });
+  TIP.style.display = "block";
+  var w = TIP.offsetWidth, x = e.clientX + 14; if (x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+  TIP.style.left = Math.max(8, x) + "px"; TIP.style.top = (e.clientY + 14) + "px";
+}
+function hideTip(){ if (TIP) TIP.style.display = "none"; }
+function fmtN(n){ n = Number(n) || 0; return n >= 10000 ? (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : (n / 1000).toFixed(1).replace(/\.0$/, "") + "K") : n.toLocaleString(); }
+function niceMax(v){ if (v <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+function dayLabel(s){ s = String(s).replace(/-/g, ""); var d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))); return d.getUTCDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]; }
+
+// Ranked horizontal bars: sorted, value at the tip, click to filter (the unselected bars turn grey).
+function barList(host, rows, o){
+  o = o || {}; host.textContent = "";
+  if (!rows.length) { host.appendChild(el("p", "muted", o.empty || "Nothing recorded for this period.")); return; }
+  var max = Math.max.apply(null, rows.map(function(r){ return r.value; })) || 1;
+  rows.forEach(function(r){
+    var row = el(o.onClick ? "button" : "div", "tvr"); if (o.onClick) { row.type = "button"; row.setAttribute("aria-pressed", o.sel === r.key ? "true" : "false"); }
+    var lbl = el("span", "tvl", r.label); lbl.title = r.label; row.appendChild(lbl);
+    var tr = el("span", "tvt"), f = el("span", "tvf"); f.style.width = Math.max(r.value ? 1.5 : 0, r.value / max * 100) + "%";
+    if (o.sel && o.sel !== r.key) f.classList.add("ctx");
+    tr.appendChild(f); row.appendChild(tr);
+    row.appendChild(el("span", "tvv", (o.fmt || fmtN)(r.value)));
+    var lines = [r.label].concat(r.tip || []);
+    row.addEventListener("pointermove", function(e){ showTip(e, lines); }); row.addEventListener("pointerleave", hideTip);
+    row.addEventListener("focus", function(){ var b = row.getBoundingClientRect(); showTip({ clientX: b.left + 40, clientY: b.top }, lines); }); row.addEventListener("blur", hideTip);
+    if (o.onClick) row.addEventListener("click", function(){ hideTip(); o.onClick(r.key); });
+    host.appendChild(row);
+  });
+}
+
+// A daily line with a soft area, a hairline grid, an end dot and a crosshair that snaps to the day.
+function lineChart(host, pts, name){
+  host.textContent = "";
+  if (!pts.length) { host.appendChild(el("p", "muted", "No daily numbers yet.")); return; }
+  var W = 560, H = 150, pl = 34, pr = 12, pt = 10, pb = 22, n = pts.length;
+  var top = niceMax(Math.max.apply(null, pts.map(function(p){ return p.y; })));
+  var X = function(i){ return pl + (n < 2 ? (W - pl - pr) / 2 : i / (n - 1) * (W - pl - pr)); }, Y = function(v){ return pt + (1 - v / top) * (H - pt - pb); };
+  var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, class: "tvsvg", role: "img", "aria-label": name + " per day" }, host);
+  [0, top / 2, top].forEach(function(v){ sv("line", { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), class: v ? "tvgrid" : "tvaxis" }, svg); var t = sv("text", { x: pl - 6, y: Y(v) + 4, "text-anchor": "end", class: "tvtick" }, svg); t.textContent = fmtN(v); });
+  [0, Math.floor((n - 1) / 2), n - 1].forEach(function(i, k){ if (n < 2 && k) return; var t = sv("text", { x: X(i), y: H - 6, "text-anchor": k === 0 ? "start" : k === 2 ? "end" : "middle", class: "tvtick" }, svg); t.textContent = dayLabel(pts[i].x); });
+  var d = pts.map(function(p, i){ return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.y).toFixed(1); }).join(" ");
+  sv("path", { d: d + " L" + X(n - 1).toFixed(1) + " " + Y(0) + " L" + X(0).toFixed(1) + " " + Y(0) + " Z", class: "tvarea" }, svg);
+  sv("path", { d: d, class: "tvline" }, svg);
+  sv("circle", { cx: X(n - 1), cy: Y(pts[n - 1].y), r: 6, class: "tvring" }, svg); sv("circle", { cx: X(n - 1), cy: Y(pts[n - 1].y), r: 4, class: "tvdot" }, svg);
+  var cross = sv("line", { y1: pt, y2: H - pb, class: "tvcross", style: "display:none" }, svg), dot = sv("circle", { r: 4, class: "tvdot", style: "display:none" }, svg);
+  var hit = sv("rect", { x: pl, y: 0, width: W - pl - pr, height: H, fill: "transparent" }, svg);
+  hit.addEventListener("pointermove", function(e){
+    var b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, i = Math.max(0, Math.min(n - 1, Math.round((x - pl) / (W - pl - pr) * (n - 1))));
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.style.display = ""; dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(pts[i].y)); dot.style.display = "";
+    showTip(e, [dayLabel(pts[i].x), pts[i].y.toLocaleString() + " " + name.toLowerCase()]);
+  });
+  hit.addEventListener("pointerleave", function(){ cross.style.display = "none"; dot.style.display = "none"; hideTip(); });
+}
+function spark(pts){
+  var W = 120, H = 30, n = pts.length, svg = sv("svg", { viewBox: "0 0 " + W + " " + H, class: "tvspark", "aria-hidden": "true" });
+  if (n < 2) return svg;
+  var max = Math.max.apply(null, pts) || 1, X = function(i){ return 4 + i / (n - 1) * (W - 8); }, Y = function(v){ return 4 + (1 - v / max) * (H - 8); };
+  sv("path", { d: pts.map(function(v, i){ return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join(" "), class: "tvline", style: "stroke-width:2" }, svg);
+  sv("circle", { cx: X(n - 1), cy: Y(pts[n - 1]), r: 3.5, class: "tvdot" }, svg);
+  return svg;
+}
+// A headline number with its change against the period before and a little trend line.
+function kpi(grid, label, value, o){
+  o = o || {};
+  var t = el("div", "tvk"); t.appendChild(el("span", "tvkl", label)); t.appendChild(el("b", "tvkv", String(value)));
+  if (o.prev != null && o.cur != null) {
+    var diff = o.cur - o.prev, same = Math.abs(diff) < 1e-9, up = diff > 0, good = o.lowerBetter ? !up : up;
+    var txt = same ? "no change" : (up ? "▲ " : "▼ ") + (o.abs ? Math.abs(Math.round(diff * 10) / 10) + (o.suf || "") : (o.prev ? Math.abs(Math.round(diff / o.prev * 100)) + "%" : "new")) + " vs previous period";
+    var dl = el("span", "tvkd " + (same ? "" : good ? "up" : "down"), txt); t.appendChild(dl);
+  }
+  if (o.series && o.series.length > 1) t.appendChild(spark(o.series));
+  grid.appendChild(t);
+}
+function section(parent, title, sub){ parent.appendChild(el("h2", "sec", title)); if (sub) parent.appendChild(el("p", "lead", sub)); }
+function panelCard(parent, title, sub){ var c = el("div", "card"); c.appendChild(el("h3", "ch", title)); if (sub) c.appendChild(el("p", "sub", sub)); var inner = el("div"); c.appendChild(inner); parent.appendChild(c); return inner; }
+function tableBehind(card, tableCard){ var d = el("details", "tvdet"); d.appendChild(el("summary", null, "Table view and CSV")); d.appendChild(tableCard); card.appendChild(d); }
+
+function renderTraffic(){
+  var d = TR_DATA, body = $("trBody"); body.textContent = "";
+  var ga = d.ga, gsc = d.gsc, prevTxt = "previous " + d.days + " days";
+  $("trNote").textContent = "Analytics to today · Search Console to " + (gsc.available ? gsc.range.endDate : "two days ago");
+
+  // The one filter that scopes the charts below: click a channel bar to focus on it.
+  if (TR_CH) {
+    var chip = el("div", "filters"); chip.appendChild(el("span", "tag blue", "Focused on: " + TR_CH));
+    var clr = el("button", "ghost", "Show every channel"); clr.type = "button"; clr.style.padding = "4px 12px";
+    clr.addEventListener("click", function(){ TR_CH = null; renderTraffic(); }); chip.appendChild(clr); body.appendChild(chip);
+  }
+
+  // 1. Headline numbers
+  var tiles = el("div", "tvks"); body.appendChild(tiles);
+  var gsum = null;
+  if (ga.available) {
+    var tot = function(k){ return ga.channels.reduce(function(n, c){ return n + c[k]; }, 0); };
+    var pv = ga.previous;
+    gsum = { sessions: tot("sessions"), signups: (ga.conversions.sign_up || []).reduce(function(n, x){ return n + x.eventCount; }, 0), purchases: (ga.conversions.purchase || []).reduce(function(n, x){ return n + x.eventCount; }, 0) };
+    kpi(tiles, "Visits", gsum.sessions.toLocaleString(), { cur: gsum.sessions, prev: pv && pv.sessions, series: ga.daily.map(function(x){ return x.sessions; }) });
+    kpi(tiles, "New visitors", tot("newUsers").toLocaleString(), { cur: tot("newUsers"), prev: pv && pv.newUsers });
+    kpi(tiles, "Key events", tot("keyEvents").toLocaleString(), { cur: tot("keyEvents"), prev: pv && pv.keyEvents });
+  }
+  if (gsc.available) {
+    var gp = gsc.previous;
+    kpi(tiles, "Clicks from Google", gsc.totals.clicks.toLocaleString(), { cur: gsc.totals.clicks, prev: gp && gp.clicks, series: gsc.daily.map(function(x){ return x.clicks; }) });
+    kpi(tiles, "Times shown in Google", fmtN(gsc.totals.impressions), { cur: gsc.totals.impressions, prev: gp && gp.impressions, series: gsc.daily.map(function(x){ return x.impressions; }) });
+    kpi(tiles, "Click rate", gsc.totals.ctr + "%", { cur: gsc.totals.ctr, prev: gp && gp.ctr, abs: 1, suf: " pts" });
+    kpi(tiles, "Average position", gsc.totals.position, { cur: gsc.totals.position, prev: gp && gp.position, abs: 1, lowerBetter: 1, suf: " places" });
+  }
+  body.appendChild(el("p", "sub", "Changes compare with the " + prevTxt + ". Position 1 is the top of Google, so a lower number is better."));
+
+  // 2. From a search to a customer
+  if (ga.available && gsc.available) {
+    section(body, "From a Google search to a customer", "Each step is a different tool counting, so read it as a rough shape, not exact conversion. Analytics misses visitors who decline cookies.");
+    var fc = panelCard(body, "The path, this period");
+    var steps = [["Shown in Google", gsc.totals.impressions], ["Clicked through", gsc.totals.clicks], ["Visits (all channels)", gsum.sessions], ["Signed up", gsum.signups], ["Purchased", gsum.purchases]];
+    barList(fc, steps.map(function(s, i){ return { key: s[0], label: s[0], value: s[1], tip: i ? [(steps[i - 1][1] ? Math.round(s[1] / steps[i - 1][1] * 1000) / 10 : 0) + "% of the step above"] : [] }; }));
+  }
+
+  // 3. Trends
+  section(body, "Trend", "Hover a chart to read any day.");
+  var tr = el("div", "cols"); tr.style.gridTemplateColumns = "repeat(auto-fit,minmax(380px,1fr))"; body.appendChild(tr);
+  if (ga.available) { var c1 = panelCard(tr, "Visits per day"); lineChart(c1, ga.daily.map(function(x){ return { x: x.date, y: x.sessions }; }), "Visits"); }
+  if (gsc.available) {
+    var c2 = panelCard(tr, "Google clicks per day"); lineChart(c2, gsc.daily.map(function(x){ return { x: x.date, y: x.clicks }; }), "Clicks");
+    var c3 = panelCard(tr, "Times shown in Google per day"); lineChart(c3, gsc.daily.map(function(x){ return { x: x.date, y: x.impressions }; }), "Times shown");
+  }
+
+  // 4. Where visits come from
+  section(body, "Where visits come from", ga.available ? "Click a channel to focus the source and landing-page charts on it." : "");
+  if (!ga.available) body.appendChild(el("div", "msg", ga.reason));
+  else {
+    var chan = withShare(ga.channels.slice(), "sessions");
+    var two = el("div", "cols"); body.appendChild(two);
+    var cc = panelCard(two, "Channel", "Search = Organic Search, social = Organic Social, plus email, direct and other websites.");
+    barList(cc, chan.map(function(c){ return { key: c.sessionDefaultChannelGroup, label: c.sessionDefaultChannelGroup, value: c.sessions, tip: [c.share + "% of visits", c.activeUsers.toLocaleString() + " visitors", c.newUsers.toLocaleString() + " new", c.engRate + "% engaged", c.keyEvents.toLocaleString() + " key events"] }; }), { sel: TR_CH, onClick: function(k){ TR_CH = TR_CH === k ? null : k; renderTraffic(); } });
+    var metricCols = [{ k: "sessions", h: "Visits", num: 1 }, { k: "share", h: "Share", num: 1, suf: "%" }, { k: "activeUsers", h: "Visitors", num: 1 }, { k: "newUsers", h: "New visitors", num: 1 }, { k: "engRate", h: "Engaged", num: 1, suf: "%" }, { k: "keyEvents", h: "Key events", num: 1 }];
+    tableBehind(cc, dtable("Channel", null, [{ k: "sessionDefaultChannelGroup", h: "Channel" }].concat(metricCols), chan, "channels"));
+
+    var smAll = withShare(ga.sourceMedium.slice(), "sessions"), sm = smAll.filter(function(r){ return !TR_CH || r.sessionDefaultChannelGroup === TR_CH; });
+    var sc = panelCard(two, "Source and medium", "The exact place, such as google / organic or pinterest / social." + (TR_CH ? " Showing " + TR_CH + " only." : ""));
+    barList(sc, sm.slice(0, 12).map(function(r){ return { key: r.sessionSource + "/" + r.sessionMedium, label: r.sessionSource + " / " + r.sessionMedium, value: r.sessions, tip: [r.share + "% of visits", r.newUsers.toLocaleString() + " new visitors", r.engRate + "% engaged", r.keyEvents.toLocaleString() + " key events"] }; }));
+    tableBehind(sc, dtable("Source and medium", null, [{ k: "sessionSource", h: "Source" }, { k: "sessionMedium", h: "Medium" }, { k: "sessionDefaultChannelGroup", h: "Channel" }].concat(metricCols), sm.slice(), "source-medium"));
+
+    // 5. Customers
+    section(body, "Customers: who signed up and who bought", "Counts only visitors who accepted analytics cookies, so real numbers are higher. The People tab has the exact account list.");
+    var conv = {};
+    ["purchase", "sign_up"].forEach(function(ev){ (ga.conversions[ev] || []).forEach(function(x){ var k = x.sessionSource + " / " + x.sessionMedium; conv[k] = conv[k] || { src: x.sessionSource, med: x.sessionMedium, label: k, purchases: 0, signups: 0 }; if (ev === "purchase") conv[k].purchases = x.eventCount; else conv[k].signups = x.eventCount; }); });
+    var convRows = Object.keys(conv).map(function(k){ return conv[k]; });
+    var cu = el("div", "cols"); body.appendChild(cu);
+    var su = panelCard(cu, "Sign-ups by source");
+    barList(su, convRows.filter(function(r){ return r.signups; }).sort(function(a, b){ return b.signups - a.signups; }).map(function(r){ return { key: r.label, label: r.label, value: r.signups, tip: [r.purchases + " purchases"] }; }), { empty: "No sign-up events recorded for this period." });
+    var pu = panelCard(cu, "Purchases by source");
+    barList(pu, convRows.filter(function(r){ return r.purchases; }).sort(function(a, b){ return b.purchases - a.purchases; }).map(function(r){ return { key: r.label, label: r.label, value: r.purchases, tip: [r.signups + " sign-ups"] }; }), { empty: "No purchase events recorded for this period." });
+    tableBehind(su, dtable("Sign-ups and purchases by source", null, [{ k: "src", h: "Source" }, { k: "med", h: "Medium" }, { k: "signups", h: "Sign-ups", num: 1 }, { k: "purchases", h: "Purchases", num: 1 }], convRows.slice().sort(function(a, b){ return (b.purchases - a.purchases) || (b.signups - a.signups); }), "customers-by-source"));
+
+    // 6. Landing pages
+    section(body, "Where visits start", "The first page of each visit." + (TR_CH ? " Showing " + TR_CH + " only." : ""));
+    var landAll = withShare(ga.landing.slice(), "sessions"), land = landAll.filter(function(r){ return !TR_CH || r.sessionDefaultChannelGroup === TR_CH; });
+    var lc = panelCard(body, "Landing pages");
+    barList(lc, land.slice(0, 15).map(function(r){ return { key: r.landingPage + r.sessionDefaultChannelGroup, label: r.landingPage, value: r.sessions, tip: [r.sessionDefaultChannelGroup, r.engRate + "% engaged", r.keyEvents.toLocaleString() + " key events"] }; }));
+    tableBehind(lc, dtable("Landing pages", null, [{ k: "landingPage", h: "Landing page" }, { k: "sessionDefaultChannelGroup", h: "Channel" }].concat(metricCols), land.slice(), "landing-pages"));
+
+    var cd = el("div", "cols"); body.appendChild(cd);
+    var ctry = withShare(ga.countries.slice(), "sessions"), dev = withShare(ga.devices.slice(), "sessions");
+    var cy = panelCard(cd, "Country"); barList(cy, ctry.slice(0, 10).map(function(r){ return { key: r.country, label: r.country, value: r.sessions, tip: [r.share + "% of visits", r.keyEvents + " key events"] }; }));
+    tableBehind(cy, dtable("Country", null, [{ k: "country", h: "Country" }].concat(metricCols), ctry, "countries"));
+    var dv = panelCard(cd, "Device"); barList(dv, dev.map(function(r){ return { key: r.deviceCategory, label: r.deviceCategory, value: r.sessions, tip: [r.share + "% of visits", r.keyEvents + " key events"] }; }));
+    tableBehind(dv, dtable("Device", null, [{ k: "deviceCategory", h: "Device" }].concat(metricCols), dev, "devices"));
+  }
+
+  // 7. Search Console
+  section(body, "Google searches", gsc.available ? "What people typed into Google before they found the site." : "");
+  if (!gsc.available) body.appendChild(el("div", "msg", gsc.reason));
+  else {
+    var scols = [{ k: "clicks", h: "Clicks", num: 1 }, { k: "impressions", h: "Shown", num: 1 }, { k: "ctr", h: "Click rate", num: 1, suf: "%" }, { k: "position", h: "Avg position", num: 1 }];
+    var short = function(u){ return String(u).replace(/^https?:\/\/(www\.)?literacylabai\.com/, "") || "/"; };
+    var tipOf = function(r){ return [r.impressions.toLocaleString() + " times shown", r.ctr + "% click rate", "average position " + r.position]; };
+    var qc = panelCard(body, "Searches that bring people in", "Longest bar = most clicks. Most searches get no clicks yet; see the next card for the ones worth working on.");
+    barList(qc, gsc.queries.slice().sort(function(a, b){ return (b.clicks - a.clicks) || (b.impressions - a.impressions); }).slice(0, 15).map(function(r){ return { key: r.query, label: r.query, value: r.clicks, tip: tipOf(r) }; }));
+    tableBehind(qc, dtable("Searches", null, [{ k: "query", h: "Search" }].concat(scols), gsc.queries.slice(), "search-queries"));
+
+    var opp = gsc.queries.filter(function(r){ return r.impressions >= 20 && r.ctr < 2 && r.position <= 20; }).sort(function(a, b){ return b.impressions - a.impressions; });
+    var oc = panelCard(body, "Searches worth improving", "Shown often, near the first two pages, but rarely clicked. A clearer page title or description usually helps most. Bar = times shown.");
+    barList(oc, opp.slice(0, 12).map(function(r){ return { key: r.query, label: r.query, value: r.impressions, tip: ["average position " + r.position, r.ctr + "% click rate", r.clicks + " clicks"] }; }), { empty: "Nothing stands out yet: no search is shown 20+ times, near the top 20, with under 2% clicks." });
+    tableBehind(oc, dtable("Searches worth improving", null, [{ k: "query", h: "Search" }].concat(scols), opp.slice(), "search-opportunities"));
+
+    var pc = panelCard(body, "Pages that appear in Google");
+    barList(pc, gsc.pages.slice().sort(function(a, b){ return (b.clicks - a.clicks) || (b.impressions - a.impressions); }).slice(0, 12).map(function(r){ return { key: r.page, label: short(r.page), value: r.clicks, tip: tipOf(r) }; }));
+    var pageRows = function(a){ return a.map(function(x){ var o = {}; for (var k in x) o[k] = x[k]; if (o.page) o.page = short(o.page); return o; }); };
+    tableBehind(pc, dtable("Pages", null, [{ k: "page", h: "Page" }].concat(scols), pageRows(gsc.pages), "search-pages"));
+    tableBehind(pc, dtable("Which page wins which search", "One row per search and page pair.", [{ k: "query", h: "Search" }, { k: "page", h: "Page" }].concat(scols), pageRows(gsc.pairs), "search-query-page"));
+
+    var sd = el("div", "cols"); body.appendChild(sd);
+    var sy = panelCard(sd, "Country"); barList(sy, gsc.countries.slice(0, 10).map(function(r){ return { key: r.country, label: String(r.country).toUpperCase(), value: r.clicks, tip: tipOf(r) }; }));
+    tableBehind(sy, dtable("Country", null, [{ k: "country", h: "Country" }].concat(scols), gsc.countries.slice(), "search-countries"));
+    var sv2 = panelCard(sd, "Device"); barList(sv2, gsc.devices.map(function(r){ return { key: r.device, label: r.device, value: r.clicks, tip: tipOf(r) }; }));
+    tableBehind(sv2, dtable("Device", null, [{ k: "device", h: "Device" }].concat(scols), gsc.devices.slice(), "search-devices"));
+  }
+  if (ga.available) body.appendChild(el("p", "sub", "Analytics only counts visitors who accept the cookie banner, so it undercounts. Search Console is the better guide for search traffic."));
+}
 async function loadTraffic(force){
   var days = $("trDays").value;
   if (TR_BUSY || (!force && TR_DAYS === days)) return;
   var res = await sb.auth.getSession(), session = res.data && res.data.session;
   if (!session) return;
   TR_BUSY = true;
-  var body = $("trBody"); body.textContent = ""; body.appendChild(el("p", "muted", "Loading…"));
+  var body = $("trBody");
+  // Keep the last picture on screen, dimmed, while the new period loads.
+  if (TR_DATA) body.style.opacity = ".45"; else { body.textContent = ""; body.appendChild(el("p", "muted", "Loading…")); }
   try {
     var r = await fetch("/api/email?action=traffic&days=" + days, { headers: { Authorization: "Bearer " + session.access_token } });
     var d = await r.json();
-    body.textContent = "";
-    if (!r.ok) { body.appendChild(el("p", "muted", d.error || "Could not load traffic (" + r.status + ").")); return; }
-    TR_DAYS = String(d.days);
-    var ga = d.ga, gsc = d.gsc;
-    $("trNote").textContent = "Google Analytics to today · Search Console to " + (gsc.available ? gsc.range.endDate : "two days ago");
-
-    var tiles = el("div", "grid"); body.appendChild(tiles);
-    if (ga.available) {
-      var tot = function(k){ return ga.channels.reduce(function(n, c){ return n + c[k]; }, 0); };
-      var organic = ga.channels.filter(function(c){ return c.sessionDefaultChannelGroup === "Organic Search"; })[0];
-      trTile(tiles, "Visits (Analytics)", tot("sessions").toLocaleString());
-      trTile(tiles, "New visitors", tot("newUsers").toLocaleString());
-      trTile(tiles, "Key events", tot("keyEvents").toLocaleString());
-      trTile(tiles, "Visits from search", organic && tot("sessions") ? Math.round(organic.sessions / tot("sessions") * 100) + "%" : "0%");
-    }
-    if (gsc.available) {
-      trTile(tiles, "Google clicks", gsc.totals.clicks.toLocaleString());
-      trTile(tiles, "Times shown in Google", gsc.totals.impressions.toLocaleString());
-      trTile(tiles, "Click rate", gsc.totals.ctr + "%");
-      trTile(tiles, "Average position", gsc.totals.position);
-    }
-
-    body.appendChild(el("h2", "sec", "Google Analytics: every kind of visit"));
-    if (!ga.available) body.appendChild(el("div", "msg", ga.reason));
-    else {
-      var chan = withShare(ga.channels.slice(), "sessions");
-      var sm = withShare(ga.sourceMedium.slice(), "sessions");
-      var land = withShare(ga.landing.slice(), "sessions");
-      var ctry = withShare(ga.countries.slice(), "sessions");
-      var dev = withShare(ga.devices.slice(), "sessions");
-      var metricCols = [{ k: "sessions", h: "Visits", num: 1 }, { k: "share", h: "Share", num: 1, suf: "%" }, { k: "activeUsers", h: "Visitors", num: 1 }, { k: "newUsers", h: "New visitors", num: 1 }, { k: "engRate", h: "Engaged", num: 1, suf: "%" }, { k: "keyEvents", h: "Key events", num: 1 }];
-      body.appendChild(dtable("Channel: how people found the site", "Search = Organic Search, social = Organic Social (Pinterest etc.), email, direct (typed the address or no referrer), referral (another website).", [{ k: "sessionDefaultChannelGroup", h: "Channel" }].concat(metricCols), chan, "channels"));
-      body.appendChild(dtable("Source and medium: the exact place", "For example google / organic, pinterest / social, or a link you tagged yourself.", [{ k: "sessionSource", h: "Source" }, { k: "sessionMedium", h: "Medium" }].concat(metricCols), sm, "source-medium"));
-      var conv = {};
-      ["purchase", "sign_up"].forEach(function(ev){ (ga.conversions[ev] || []).forEach(function(x){ var k = x.sessionSource + " / " + x.sessionMedium; conv[k] = conv[k] || { src: x.sessionSource, med: x.sessionMedium, purchases: 0, signups: 0 }; if (ev === "purchase") conv[k].purchases = x.eventCount; else conv[k].signups = x.eventCount; }); });
-      var convRows = Object.keys(conv).map(function(k){ return conv[k]; }).sort(function(a, b){ return (b.purchases - a.purchases) || (b.signups - a.signups); });
-      body.appendChild(dtable("Customers: sign-ups and purchases by source", "Only counts visitors who accepted analytics cookies, so the real numbers are higher. Your own account list (People tab) is the exact count.", [{ k: "src", h: "Source" }, { k: "med", h: "Medium" }, { k: "signups", h: "Sign-ups", num: 1 }, { k: "purchases", h: "Purchases", num: 1 }], convRows, "customers-by-source"));
-      body.appendChild(dtable("Landing pages: where visits start", "The first page of each visit, split by how they arrived.", [{ k: "landingPage", h: "Landing page" }, { k: "sessionDefaultChannelGroup", h: "Channel" }].concat(metricCols), land, "landing-pages"));
-      var two = el("div", "cols"); body.appendChild(two);
-      two.appendChild(dtable("Country", null, [{ k: "country", h: "Country" }].concat(metricCols.slice(0, 2), [{ k: "keyEvents", h: "Key events", num: 1 }]), ctry, "countries"));
-      two.appendChild(dtable("Device", null, [{ k: "deviceCategory", h: "Device" }].concat(metricCols.slice(0, 2), [{ k: "keyEvents", h: "Key events", num: 1 }]), dev, "devices"));
-      body.appendChild(el("p", "sub", "Analytics only counts visitors who accept the cookie banner, so it undercounts. Search Console below is the better guide for search traffic."));
-    }
-
-    body.appendChild(el("h2", "sec", "Search Console: the Google searches behind the search visits"));
-    if (!gsc.available) body.appendChild(el("div", "msg", gsc.reason));
-    else {
-      var sc = [{ k: "clicks", h: "Clicks", num: 1 }, { k: "impressions", h: "Shown", num: 1 }, { k: "ctr", h: "Click rate", num: 1, suf: "%" }, { k: "position", h: "Avg position", num: 1 }];
-      var short = function(u){ return String(u).replace(/^https?:\/\/(www\.)?literacylabai\.com/, "") || "/"; };
-      var pageRows = function(a){ return a.map(function(x){ var o = {}; for (var k in x) o[k] = x[k]; if (o.page) o.page = short(o.page); return o; }); };
-      body.appendChild(dtable("Searches that find the site", "What people typed into Google. A high 'Shown' with few clicks means the page title is not winning the click.", [{ k: "query", h: "Search" }].concat(sc), gsc.queries.slice(), "search-queries"));
-      body.appendChild(dtable("Pages that appear in Google", null, [{ k: "page", h: "Page" }].concat(sc), pageRows(gsc.pages), "search-pages"));
-      body.appendChild(dtable("Which page wins which search", "One row per search and page pair.", [{ k: "query", h: "Search" }, { k: "page", h: "Page" }].concat(sc), pageRows(gsc.pairs), "search-query-page"));
-      var two2 = el("div", "cols"); body.appendChild(two2);
-      two2.appendChild(dtable("Country", null, [{ k: "country", h: "Country" }].concat(sc), gsc.countries.slice(), "search-countries"));
-      two2.appendChild(dtable("Device", null, [{ k: "device", h: "Device" }].concat(sc), gsc.devices.slice(), "search-devices"));
-    }
-  } catch (e) { TR_DAYS = null; body.textContent = ""; body.appendChild(el("p", "muted", "Could not load traffic numbers.")); }
+    if (!r.ok) { body.style.opacity = ""; body.textContent = ""; body.appendChild(el("p", "muted", d.error || "Could not load traffic (" + r.status + ").")); return; }
+    TR_DAYS = String(d.days); TR_DATA = d; TR_CH = null;
+    body.style.opacity = "";
+    renderTraffic();
+  } catch (e) { TR_DAYS = null; TR_DATA = null; body.style.opacity = ""; body.textContent = ""; body.appendChild(el("p", "muted", "Could not load traffic numbers.")); }
   finally { TR_BUSY = false; }
 }
 $("trDays").addEventListener("change", function(){ loadTraffic(true); });

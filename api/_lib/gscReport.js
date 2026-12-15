@@ -86,17 +86,23 @@ async function fetchSearchTraffic({ rawCreds, siteUrl = DEFAULT_SITE, days = 28,
   const start = new Date(end); start.setUTCDate(start.getUTCDate() - (n - 1));
   const range = { startDate: iso(start), endDate: iso(end) };
   const run = (extra) => query(token, siteUrl, { ...range, ...extra }, fetchImpl);
-  const [totals, queries, pages, pairs, countries, devices] = await Promise.all([
+  const prevEnd = new Date(start); prevEnd.setUTCDate(prevEnd.getUTCDate() - 1);
+  const prevStart = new Date(prevEnd); prevStart.setUTCDate(prevStart.getUTCDate() - (n - 1));
+  const [totals, queries, pages, pairs, countries, devices, daily, prevTotals] = await Promise.all([
     run({}),
     run({ dimensions: ["query"], rowLimit: 100 }),
     run({ dimensions: ["page"], rowLimit: 50 }),
     run({ dimensions: ["query", "page"], rowLimit: 100 }),
     run({ dimensions: ["country"], rowLimit: 20 }),
     run({ dimensions: ["device"], rowLimit: 3 }),
+    run({ dimensions: ["date"], rowLimit: 100 }),
+    query(token, siteUrl, { startDate: iso(prevStart), endDate: iso(prevEnd) }, fetchImpl).catch(() => null),
   ]);
   const t = rowsOf(totals, [])[0] || { clicks: 0, impressions: 0, ctr: 0, position: 0 };
+  const pt = prevTotals ? rowsOf(prevTotals, [])[0] : null;
   return {
     checkedAt: now.toISOString(), site: siteUrl, days: n, range,
+    daily: rowsOf(daily, ["date"]), previous: pt ? { clicks: pt.clicks, impressions: pt.impressions, ctr: pt.ctr, position: pt.position } : null,
     totals: { clicks: t.clicks, impressions: t.impressions, ctr: t.ctr, position: t.position },
     queries: rowsOf(queries, ["query"]), pages: rowsOf(pages, ["page"]), pairs: rowsOf(pairs, ["query", "page"]),
     countries: rowsOf(countries, ["country"]), devices: rowsOf(devices, ["device"]),
