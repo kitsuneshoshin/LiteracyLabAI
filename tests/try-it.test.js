@@ -157,3 +157,42 @@ test("the Privacy Policy tells visitors the try box does not store what they pas
   assert.match(p, /we do not store it/);
   assert.match(p, /one-way scrambled form of the visitor's network address/);
 });
+
+test("buildTryStats counts today's tries and visitors, and the accounts that came from the box", () => {
+  const now = new Date("2026-12-16T10:00:00Z");
+  const uses = [
+    { day: "2026-12-16", ip_hash: "a" }, { day: "2026-12-16", ip_hash: "a" }, { day: "2026-12-16", ip_hash: "b" },
+    { day: "2026-12-15", ip_hash: "c" }, { day: "2026-12-14", ip_hash: "d" },
+  ];
+  const fromTry = [
+    { profile_id: "p1", created_at: "2026-12-15T09:00:00Z" },
+    { profile_id: "p1", created_at: "2026-12-15T09:05:00Z" }, // the same account twice counts once
+    { profile_id: "p2", created_at: "2026-12-16T08:00:00Z" },
+    { profile_id: "p3", created_at: "2026-12-16T09:00:00Z" },
+  ];
+  const profiles = [{ id: "p1", plan: "core" }, { id: "p2", plan: "free" }, { id: "p3", plan: "premium" }];
+  const s = T.buildTryStats({ uses, fromTry, profiles, finishedIds: ["p1", "p2"], now, cap: 50 });
+  assert.deepEqual(s.today, { day: "2026-12-16", tries: 3, visitors: 2, left: 47 });
+  assert.deepEqual(s.recent.map((r) => r.day), ["2026-12-16", "2026-12-15", "2026-12-14"]);
+  assert.equal(s.signups.total, 3);
+  assert.equal(s.signups.finished, 2);
+  assert.equal(s.signups.paid, 2);
+  assert.deepEqual(s.signups.byDay, [{ day: "2026-12-15", count: 1 }, { day: "2026-12-16", count: 2 }]);
+});
+
+test("buildTryStats copes with no tries and no accounts yet", () => {
+  const s = T.buildTryStats({ now: new Date("2026-12-16T10:00:00Z"), cap: 50 });
+  assert.deepEqual(s.today, { day: "2026-12-16", tries: 0, visitors: 0, left: 50 });
+  assert.equal(s.signups.total, 0);
+  assert.deepEqual(s.recent, []);
+});
+
+test("the admin page shows the try box numbers, and only the owner can read them", () => {
+  const admin = read("admin.html");
+  assert.match(admin, /id="tryTiles"/);
+  assert.match(admin, /action=tryStats/);
+  assert.match(admin, /renderTryFunnel\(d\.tryEvents/);
+  const email = read("api/email.js");
+  assert.match(email, /action === "tryStats"\) return await handleTryStats/);
+  assert.match(email, /async function handleTryStats\(req, res\) \{\s*if \(!\(await requireOwner\(req, res, "GET"\)\)\) return;/);
+});

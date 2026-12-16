@@ -159,4 +159,46 @@ async function handleTry(req, res, deps = {}) {
   return reply(res, 200, { glow: result.glow, nextStep: result.nextStep, remaining });
 }
 
-module.exports = { handleTry, cleanInput, buildPrompt, checkOutput, visitorKey, dailyCap, MIN_WORDS, MAX_WORDS, MAX_CHARS, PER_VISITOR_DAILY, DEFAULT_DAILY_CAP, AGES };
+// The owner's view of the box. `uses` are the kept try_uses rows (only the last few days exist, and a try that was
+// refused or failed is given back, so these are tries that were actually served). `fromTry` are the from_try events:
+// one per account made by someone who used the box first. `finishedIds` are those people who have finished a piece.
+function buildTryStats({ uses = [], fromTry = [], profiles = [], finishedIds = [], now, cap = dailyCap() } = {}) {
+  const today = utcDay(now);
+  const days = {};
+  for (const u of uses) {
+    const d = String(u.day || "").slice(0, 10);
+    if (!d) continue;
+    const row = (days[d] = days[d] || { day: d, tries: 0, keys: new Set() });
+    row.tries += 1;
+    if (u.ip_hash) row.keys.add(u.ip_hash);
+  }
+  const recent = Object.values(days).map((r) => ({ day: r.day, tries: r.tries, visitors: r.keys.size })).sort((a, b) => (a.day < b.day ? 1 : -1));
+  const t = recent.find((r) => r.day === today) || { day: today, tries: 0, visitors: 0 };
+
+  const planOf = {};
+  for (const p of profiles) planOf[p.id] = p.plan || "free";
+  const finished = new Set(finishedIds);
+  const seen = new Set();
+  const accounts = [];
+  for (const e of fromTry) {
+    if (!e.profile_id || seen.has(e.profile_id)) continue;
+    seen.add(e.profile_id);
+    const plan = planOf[e.profile_id] || "free";
+    accounts.push({ at: e.created_at, plan, finished: finished.has(e.profile_id), paid: plan === "core" || plan === "premium" });
+  }
+  const byDay = {};
+  for (const a of accounts) { const d = String(a.at || "").slice(0, 10); if (d) byDay[d] = (byDay[d] || 0) + 1; }
+  return {
+    cap, perVisitor: PER_VISITOR_DAILY,
+    today: { day: today, tries: t.tries, visitors: t.visitors, left: Math.max(0, cap - t.tries) },
+    recent: recent.slice(0, 3),
+    signups: {
+      total: accounts.length,
+      finished: accounts.filter((a) => a.finished).length,
+      paid: accounts.filter((a) => a.paid).length,
+      byDay: Object.keys(byDay).sort().map((d) => ({ day: d, count: byDay[d] })),
+    },
+  };
+}
+
+module.exports = { buildTryStats, handleTry, cleanInput, buildPrompt, checkOutput, visitorKey, dailyCap, MIN_WORDS, MAX_WORDS, MAX_CHARS, PER_VISITOR_DAILY, DEFAULT_DAILY_CAP, AGES };

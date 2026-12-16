@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-16
+
+- Admin: new "Homepage try box" section on the Overview tab. Tiles show tries and visitors today against the 50 a day cap, and how many accounts came from the box (28 days), how many of those finished a piece and how many are on a paid plan. A chart shows the box's steps from Google Analytics (sent writing, saw feedback, clicked to sign up, hit the limit), and tries served per day for the last three days. Owner only.
+
 ## 2026-12-15
 
 - Homepage: the "I'm a parent" and "I'm a learner" buttons are now the same width as each other, and on screens 1536px and wider they line up exactly over the two buttons below (all four are the same width). Full width on phones.

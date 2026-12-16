@@ -102,7 +102,13 @@ async function fetchEventCounts({ rawCreds, propertyId, fetchImpl = fetch, nowSe
     const cta = await runReport(token, propertyId, { dateRanges: range, dimensions: [{ name: "customEvent:cta_position" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: "cta_click" } } }, orderBys: [{ metric: { metricName: "eventCount" }, desc: true }], limit: 12 }, fetchImpl);
     ctaPositions = rowsOf(cta, ["position"], ["eventCount"]);
   } catch (e) { /* the custom dimension is not registered in GA4: the totals still show */ }
-  return { checkedAt: new Date(((nowSec || Math.floor(Date.now() / 1000))) * 1000).toISOString(), events: rowsOf(events, ["eventName"], ["eventCount", "totalUsers"]), ctaPositions };
+  // The homepage try box events (try_submit, try_result, try_limit, try_cta) can sit below the top 25, so they are asked for by name.
+  let tryEvents = [];
+  try {
+    const t = await runReport(token, propertyId, { dateRanges: range, dimensions: [{ name: "eventName" }], metrics: [{ name: "eventCount" }, { name: "totalUsers" }], dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { matchType: "BEGINS_WITH", value: "try_" } } }, limit: 10 }, fetchImpl);
+    tryEvents = rowsOf(t, ["eventName"], ["eventCount", "totalUsers"]);
+  } catch (e) { /* the page still shows the rest without these */ }
+  return { checkedAt: new Date(((nowSec || Math.floor(Date.now() / 1000))) * 1000).toISOString(), events: rowsOf(events, ["eventName"], ["eventCount", "totalUsers"]), ctaPositions, tryEvents };
 }
 
 // Where visitors come from, as flat tables for the admin Traffic tab (and a CSV a spreadsheet or Tableau can open).

@@ -249,6 +249,12 @@
         <div class="card"><h3 class="ch">Pieces translated, by language</h3><div id="langs"></div></div>
         <div class="card"><h3 class="ch">Website events (Google Analytics, last 28 days)</h3><div id="gaEvents"><p class="muted">Loading…</p></div></div>
       </div>
+      <h2 class="sec">Homepage try box</h2>
+      <div class="grid" id="tryTiles"></div>
+      <div class="cols">
+        <div class="card"><h3 class="ch">From try to account (Google Analytics, last 28 days)</h3><div id="tryFunnel"><p class="muted">Loading…</p></div></div>
+        <div class="card"><h3 class="ch">Tries served per day</h3><div id="tryDays"></div><div id="trySignDays"></div><p class="sub" style="margin-top:8px">Only the last three days are kept, and a try that was refused or failed is not counted. Accounts made after using the box come from our own records.</p></div>
+      </div>
       <h2 class="sec">What learners choose</h2>
       <div class="cols">
         <div class="card"><h3 class="ch">Interests chosen</h3><div id="interests"></div></div>
@@ -1056,7 +1062,40 @@ async function loadGaEvents(){
     bars(box, shown.map(function(e){ return { label: want[e.eventName] + " · " + e.totalUsers + " ppl", count: e.eventCount }; }), "label", "count");
     if (d.ctaPositions && d.ctaPositions.length) { box.appendChild(el("p", "sub", "Where the clicks came from")); var cb = el("div"); box.appendChild(cb); bars(cb, d.ctaPositions.map(function(c){ return { label: c.position || "(not set)", count: c.eventCount }; }), "label", "count"); }
     box.appendChild(el("p", "sub", "GA4 undercounts visitors who decline cookies; Search Console is the better guide for search traffic."));
+    renderTryFunnel(d.tryEvents || []);
   } catch (e) { GA_LOADED = false; box.textContent = ""; box.appendChild(el("p", "muted", "Could not load Google Analytics numbers.")); }
+}
+
+function pct(a, b){ return b ? Math.round(a / b * 100) + "%" : "—"; }
+
+// The box's own steps as Google Analytics saw them. Visitors who decline cookies are not counted there.
+function renderTryFunnel(rows){
+  var box = $("tryFunnel"); if (!box) return;
+  box.textContent = "";
+  var by = {}; rows.forEach(function(r){ by[r.eventName] = r; });
+  var steps = [["try_submit", "Sent some writing"], ["try_result", "Saw their feedback"], ["try_cta", "Clicked to sign up"], ["try_limit", "Hit the daily limit"]];
+  var shown = steps.filter(function(x){ return by[x[0]]; });
+  if (!shown.length) { box.appendChild(el("p", "muted", "No try-box events in the last 28 days yet. Visitors who decline the cookie banner are not counted.")); return; }
+  bars(box, shown.map(function(x){ return { label: x[1] + " · " + by[x[0]].totalUsers + " ppl", count: by[x[0]].eventCount }; }), "label", "count");
+  var sub = by.try_submit ? by.try_submit.totalUsers : 0, res = by.try_result ? by.try_result.totalUsers : 0, cta = by.try_cta ? by.try_cta.totalUsers : 0;
+  box.appendChild(el("p", "sub", "Of the people who sent writing, " + pct(res, sub) + " saw feedback, and of those " + pct(cta, res) + " clicked to create an account."));
+}
+
+async function loadTry(){
+  var tiles = $("tryTiles"); if (!tiles) return;
+  try {
+    var res = await sb.auth.getSession(), session = res.data && res.data.session;
+    var r = await fetch("/api/email?action=tryStats&days=28", { headers: { Authorization: "Bearer " + session.access_token } });
+    var d = await r.json();
+    if (!r.ok) { tiles.textContent = ""; tiles.appendChild(el("p", "muted", d.error || "Could not load the try box numbers (" + r.status + ").")); return; }
+    var su = d.signups;
+    var list = [["Tries today", d.today.tries + " / " + d.cap], ["Visitors today", d.today.visitors], ["Accounts from the box (28 days)", su.total], ["…finished a piece", su.finished + " of " + su.total], ["…on a paid plan", su.paid + " of " + su.total]];
+    tiles.textContent = "";
+    list.forEach(function(x){ var s = el("div", "stat"); s.appendChild(el("b", null, String(x[1]))); s.appendChild(el("span", null, x[0])); tiles.appendChild(s); });
+    bars($("tryDays"), d.recent.map(function(x){ return { label: x.day.slice(5) + " · " + x.visitors + " visitors", count: x.tries }; }), "label", "count", d.cap);
+    var sd = $("trySignDays"); sd.textContent = "";
+    if (su.byDay.length) { sd.appendChild(el("p", "sub", "Accounts made after using the box")); var b2 = el("div"); sd.appendChild(b2); bars(b2, su.byDay.slice(-14).map(function(x){ return { label: x.day.slice(5), count: x.count }; }), "label", "count"); }
+  } catch (e) { tiles.textContent = ""; tiles.appendChild(el("p", "muted", "Could not load the try box numbers.")); }
 }
 
 function render(){
@@ -1101,6 +1140,7 @@ async function load(){
   DATA = await r.json();
   render();
   loadGaEvents();
+  loadTry();
   loadFeedback();
   if (location.hash === "#traffic") loadTraffic(true);
 }

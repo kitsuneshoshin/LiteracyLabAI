@@ -564,6 +564,38 @@ async function handleActivity(req, res) {
   return res.status(200).json(buildActivity({ events: events.data || [], submissions: submissions.data || [], profiles: profiles.data || [], children: children.data || [], cancellations: cancellations.data || [], leagueRows, translationRows, truncated: events.truncated, days }));
 }
 
+// The homepage try box as the owner sees it: tries served in the last few days, and the accounts that came from it.
+async function handleTryStats(req, res) {
+  if (!(await requireOwner(req, res, "GET"))) return;
+  const { buildTryStats } = require("./_lib/tryIt");
+  const supabase = getSupabaseAdmin();
+  const days = Math.min(90, Math.max(1, Number(req.query && req.query.days) || 28));
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const [uses, ev] = await Promise.all([
+    supabase.from("try_uses").select("day, ip_hash").limit(5000),
+    supabase.from("usage_events").select("profile_id, created_at").eq("name", "from_try").gte("created_at", since).order("created_at", { ascending: true }).limit(2000),
+  ]);
+  if (uses.error) throw uses.error;
+  if (ev.error) throw ev.error;
+  const ids = [...new Set((ev.data || []).map((e) => e.profile_id).filter(Boolean))];
+  let profiles = [], finishedIds = [];
+  if (ids.length) {
+    const [p, subs] = await Promise.all([
+      supabase.from("profiles").select("id, plan").in("id", ids),
+      // A piece is finished when it was marked: writing has its text saved, reading has its feedback.
+      supabase.from("submissions").select("profile_id, kind, feedback, content").in("profile_id", ids).limit(5000),
+    ]);
+    if (p.error) throw p.error;
+    if (subs.error) throw subs.error;
+    profiles = p.data || [];
+    finishedIds = [...new Set((subs.data || []).filter((s) => {
+      const c = s.content && typeof s.content === "object" ? s.content : {};
+      return s.kind === "writing" ? typeof c.text === "string" : Boolean(s.feedback);
+    }).map((s) => s.profile_id))];
+  }
+  return res.status(200).json({ generatedAt: new Date().toISOString(), windowDays: days, ...buildTryStats({ uses: uses.data || [], fromTry: ev.data || [], profiles, finishedIds }) });
+}
+
 // One learner's Dashboard as their parent sees it: snapshot, target mastery, progress over time, peer comparison and
 // the vocabulary bank, plus which of those their plan locks. Owner only, like the report above.
 async function handleLearner(req, res) {
@@ -646,6 +678,7 @@ module.exports = async function handler(req, res) {
     if (action === "try") return await require("./_lib/tryIt").handleTry(req, res);
     if (action === "event") return await handleEvent(req, res);
     if (action === "activity") return await handleActivity(req, res);
+    if (action === "tryStats") return await handleTryStats(req, res);
     if (action === "learner") return await handleLearner(req, res);
     if (action === "cron") return await handleCron(req, res);
     if (action === "qa") return await handleQa(req, res);
