@@ -24,7 +24,7 @@ function compareBilling({ subs, profiles }) {
     const plan = planOfSubscription(s);
     const cur = byCustomer.get(customer);
     const better = !cur || (RANK[plan] ?? 3) > (RANK[cur.plan] ?? 3);
-    if (better) byCustomer.set(customer, { plan, status: s.status, subscriptionId: s.id, cancelAtPeriodEnd: Boolean(s.cancel_at_period_end) });
+    if (better) byCustomer.set(customer, { plan, status: s.status, subscriptionId: s.id, cancelAtPeriodEnd: Boolean(s.cancel_at_period_end || s.cancel_at), endsAt: s.cancel_at || s.current_period_end || null });
   }
 
   const issues = [];
@@ -56,6 +56,9 @@ function compareBilling({ subs, profiles }) {
     agree,
     issues,
     orphans,
+    // Paid and still active, but set to stop: who, which plan, and the date it ends (unix seconds from Stripe).
+    cancellingList: (profiles || []).filter((p) => { const v = byCustomer.get(p.stripe_customer_id); return v && v.cancelAtPeriodEnd && (v.plan === "core" || v.plan === "premium"); })
+      .map((p) => { const v = byCustomer.get(p.stripe_customer_id); return { email: p.email, plan: v.plan, endsAt: v.endsAt ? new Date(v.endsAt * 1000).toISOString() : null }; }),
     cancelling: [...byCustomer.values()].filter((v) => v.cancelAtPeriodEnd && (v.plan === "core" || v.plan === "premium")).length,
     ok: issues.length === 0 && orphans.length === 0,
   };

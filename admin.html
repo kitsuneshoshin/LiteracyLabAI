@@ -746,7 +746,7 @@ function renderUsers(){
       td.appendChild(el("span", "muted", " → "));
       td.appendChild(u.plan === u.cancelled.plan ? tag("cancelled", "bad") : tag(u.plan, PLAN_TAG[u.plan] || "plain"));
     } else td.appendChild(tag(u.plan, PLAN_TAG[u.plan] || "plain"));
-    [u.email || u.userId.slice(0, 8), null, when(u.joined), u.writing, u.reading, u.stopped, u.dash, u.fixit, u.boss, (u.languages && u.languages.length ? u.languages.join(", ") : "-"), u.events, when(u.lastSeen), u.cancelled ? when(u.cancelled.when) + " - " + u.cancelled.reason : "-"].forEach(function(v){
+    [u.email || u.userId.slice(0, 8), null, when(u.joined), u.writing, u.reading, u.stopped, u.dash, u.fixit, u.boss, (u.languages && u.languages.length ? u.languages.join(", ") : "-"), u.events, when(u.lastSeen), u.cancelled ? when(u.cancelled.when) + " - " + u.cancelled.reason : (BILLING_CANCELLING[String(u.email || "").toLowerCase()] ? "Ends " + (BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt ? new Date(BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "soon") + " (Stripe)" : "-")].forEach(function(v){
       if (v === null) { r.appendChild(td); return; }
       r.appendChild(el("td", null, String(v)));
     });
@@ -1086,6 +1086,7 @@ function renderTryFunnel(rows){
   box.appendChild(el("p", "sub", "Of the people who sent writing, " + pct(res, sub) + " saw feedback, and of those " + pct(cta, res) + " clicked to create an account."));
 }
 
+var BILLING_CANCELLING = {};
 async function checkBilling(){
   var btn = $("billingBtn"), out = $("billingOut"), note = $("billingNote");
   btn.disabled = true; note.textContent = "Asking Stripe…"; out.textContent = "";
@@ -1097,6 +1098,12 @@ async function checkBilling(){
     note.textContent = "Checked " + new Date(d.checkedAt).toLocaleString() + " · " + d.stripeSubscriptions + " subscriptions read from Stripe.";
     var box = el("div", "card");
     box.appendChild(el("p", d.ok ? "sub" : "note", d.ok ? "All good: Stripe and this page agree. Stripe has " + d.stripe.core + " Core and " + d.stripe.premium + " Premium; this page has " + d.database.core + " Core and " + d.database.premium + " Premium." + (d.cancelling ? " " + d.cancelling + " will end at the period end." : "") : "Stripe and the database disagree (Stripe: " + d.stripe.core + " Core, " + d.stripe.premium + " Premium; database: " + d.database.core + " Core, " + d.database.premium + " Premium). Nothing was changed."));
+    BILLING_CANCELLING = {};
+    (d.cancellingList || []).forEach(function(c){
+      BILLING_CANCELLING[String(c.email).toLowerCase()] = c;
+      box.appendChild(el("p", "note", c.email + " has cancelled " + c.plan + ": still paid up" + (c.endsAt ? ", ends " + new Date(c.endsAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : " until the period ends") + "."));
+    });
+    if (DATA) renderUsers();
     d.issues.forEach(function(i){ box.appendChild(el("p", "note", i.email + ": database says " + i.dbPlan + ", Stripe says " + i.stripePlan + " (" + i.status + "). " + i.note)); });
     d.orphans.forEach(function(o){ box.appendChild(el("p", "note", "Stripe customer " + o.customer + " is paying for " + o.plan + " but matches no account.")); });
     out.appendChild(box);

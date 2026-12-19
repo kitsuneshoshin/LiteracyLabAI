@@ -79,3 +79,10 @@ test("alert text escapes html", () => {
   const a = buildBillingAlert({ ok: false, issues: [{ email: "<b>x</b>@y.com", dbPlan: "core", stripePlan: "free", status: "canceled", note: "n" }], orphans: [] });
   assert.ok(!a.html.includes("<b>x"));
 });
+
+test("lists who is cancelling and when it ends", () => {
+  const end = 1800000000;
+  const r = compareBilling({ subs: [sub("s1", "c1", "active", "price_core", { cancel_at_period_end: true, current_period_end: end })], profiles: [prof("a@x.com", "core", "c1")] });
+  assert.deepEqual(r.cancellingList, [{ email: "a@x.com", plan: "core", endsAt: new Date(end * 1000).toISOString() }]);
+  assert.equal(r.ok, true);
+});
