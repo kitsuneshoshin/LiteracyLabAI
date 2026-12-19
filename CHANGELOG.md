@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-19
+
+- Admin: new "Reconcile with Stripe" button on the People tab. It asks Stripe who is really subscribed and compares that with the plans in the database, listing anyone paying but not upgraded, anyone upgraded but not paying, unknown prices, and Stripe subscribers with no account. Read-only, owner only.
+
 ## 2026-12-16
 
 - Admin: new "Homepage try box" section on the Overview tab. Tiles show tries and visitors today against the 50 a day cap, and how many accounts came from the box (28 days), how many of those finished a piece and how many are on a paid plan. A chart shows the box's steps from Google Analytics (sent writing, saw feedback, clicked to sign up, hit the limit), and tries served per day for the last three days. Owner only.

@@ -632,6 +632,22 @@ async function handleLearner(req, res) {
   return res.status(200).json(dash);
 }
 
+// Owner only, read-only: asks Stripe who is actually subscribed and compares it with profiles.plan, so a missed webhook
+// shows up as a difference instead of going unnoticed. It changes nothing on either side.
+async function handleBillingCheck(req, res) {
+  if (!(await requireOwner(req, res, "GET"))) return;
+  const { compareBilling } = require("./_lib/stripeReconcile");
+  const stripe = require("./_lib/stripe").getStripe();
+  const subs = [];
+  for await (const s of stripe.subscriptions.list({ status: "all", limit: 100 })) {
+    subs.push(s);
+    if (subs.length >= 5000) break;
+  }
+  const { data: profiles, error } = await getSupabaseAdmin().from("profiles").select("id, email, plan, stripe_customer_id, stripe_subscription_id").limit(5000);
+  if (error) throw new Error(`Billing check query failed: ${error.message}`);
+  return res.status(200).json({ checkedAt: new Date().toISOString(), stripeSubscriptions: subs.length, ...compareBilling({ subs, profiles: profiles || [] }) });
+}
+
 // Every piece of customer feedback with who sent it and, for a mistake report, the piece it was about. Owner only:
 // it shows children's writing, like the report above.
 async function handleFeedbackInbox(req, res) {
@@ -680,6 +696,7 @@ module.exports = async function handler(req, res) {
     if (action === "activity") return await handleActivity(req, res);
     if (action === "tryStats") return await handleTryStats(req, res);
     if (action === "learner") return await handleLearner(req, res);
+    if (action === "billingCheck") return await handleBillingCheck(req, res);
     if (action === "cron") return await handleCron(req, res);
     if (action === "qa") return await handleQa(req, res);
     if (action === "qaContent") return await handleQaContent(req, res);

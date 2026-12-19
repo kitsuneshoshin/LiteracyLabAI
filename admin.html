@@ -298,6 +298,11 @@
         <select id="uState" aria-label="Activity"><option value="">Any activity</option><option value="used">Has used it</option><option value="never">Never used it</option><option value="cancelled">Cancelled</option><option value="games">Plays the games</option><option value="nogames">Active but never played a game</option></select>
         <span class="muted" id="uCount"></span>
       </div>
+      <div class="filters">
+        <button type="button" id="billingBtn">Reconcile with Stripe</button>
+        <span class="muted" id="billingNote">Asks Stripe who is really subscribed and compares it with the plans shown here. Changes nothing.</span>
+      </div>
+      <div id="billingOut"></div>
       <div class="card">
         <div class="scroll"><table id="users"></table></div>
       </div>
@@ -1080,6 +1085,25 @@ function renderTryFunnel(rows){
   var sub = by.try_submit ? by.try_submit.totalUsers : 0, res = by.try_result ? by.try_result.totalUsers : 0, cta = by.try_cta ? by.try_cta.totalUsers : 0;
   box.appendChild(el("p", "sub", "Of the people who sent writing, " + pct(res, sub) + " saw feedback, and of those " + pct(cta, res) + " clicked to create an account."));
 }
+
+async function checkBilling(){
+  var btn = $("billingBtn"), out = $("billingOut"), note = $("billingNote");
+  btn.disabled = true; note.textContent = "Asking Stripe…"; out.textContent = "";
+  try {
+    var res = await sb.auth.getSession(), session = res.data && res.data.session;
+    var r = await fetch("/api/email?action=billingCheck", { headers: { Authorization: "Bearer " + session.access_token } });
+    var d = await r.json();
+    if (!r.ok) { note.textContent = d.error || "Could not check Stripe (" + r.status + ")."; return; }
+    note.textContent = "Checked " + new Date(d.checkedAt).toLocaleString() + " · " + d.stripeSubscriptions + " subscriptions read from Stripe.";
+    var box = el("div", "card");
+    box.appendChild(el("p", d.ok ? "sub" : "note", d.ok ? "All good: Stripe and this page agree. Stripe has " + d.stripe.core + " Core and " + d.stripe.premium + " Premium; this page has " + d.database.core + " Core and " + d.database.premium + " Premium." + (d.cancelling ? " " + d.cancelling + " will end at the period end." : "") : "Stripe and the database disagree (Stripe: " + d.stripe.core + " Core, " + d.stripe.premium + " Premium; database: " + d.database.core + " Core, " + d.database.premium + " Premium). Nothing was changed."));
+    d.issues.forEach(function(i){ box.appendChild(el("p", "note", i.email + ": database says " + i.dbPlan + ", Stripe says " + i.stripePlan + " (" + i.status + "). " + i.note)); });
+    d.orphans.forEach(function(o){ box.appendChild(el("p", "note", "Stripe customer " + o.customer + " is paying for " + o.plan + " but matches no account.")); });
+    out.appendChild(box);
+  } catch (e) { note.textContent = "Could not check Stripe."; }
+  finally { btn.disabled = false; }
+}
+$("billingBtn").addEventListener("click", checkBilling);
 
 async function loadTry(){
   var tiles = $("tryTiles"); if (!tiles) return;
