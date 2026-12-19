@@ -4332,6 +4332,28 @@ function ActivityHistory({ recent, historyLimit, displayName, session, onOpen })
 
 // A past piece reopened from the activity list: the learner's own writing (or reading answers) and the feedback they
 // were given at the time, loaded on demand from api/history.js and drawn with the same panels as right after submitting.
+// One shared pop-up for showing feedback: about 90% of the screen on any device, scrolls inside itself, closes on
+// Escape, a tap on the dim backdrop, or the Close button in its header. Used for feedback straight after submitting
+// and for opening a past piece from History, so the two look the same.
+function FeedbackModal({ onClose, label, children }){
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center" style={{ background: "rgba(10,20,40,0.55)", padding: "max(env(safe-area-inset-top), 0px) max(env(safe-area-inset-right), 0px) max(env(safe-area-inset-bottom), 0px) max(env(safe-area-inset-left), 0px)" }}
+      onClick={(e)=>{ if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label={label || "Feedback"}>
+      <div className="rounded-2xl p-4 sm:p-6 overflow-y-auto overscroll-contain"
+        style={{ background: "var(--bg)", width: "min(94vw, 1500px)", height: "min(92vh, 92dvh)", maxHeight: "92dvh", boxShadow: "0 24px 80px rgba(0,0,0,0.35)" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function PastPiece({ session, childId, submissionId, displayName, onClose }){
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
@@ -4343,23 +4365,14 @@ function PastPiece({ session, childId, submissionId, displayName, onClose }){
       .catch((e) => { if (live) setErr((e && e.message) || "Couldn't load this piece."); });
     return () => { live = false; };
   }, [session, childId, submissionId]);
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
-  }, [onClose]);
-
   const fmt = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   const known = d && GRADE_DATA[d.country] && d.feedback;
   const isWriting = d && d.kind === "writing";
   const title = d ? (isWriting ? (d.prompt && d.prompt.title) : (d.passage && d.passage.title)) : null;
   const questions = d && d.passage && Array.isArray(d.passage.questions) ? d.passage.questions : [];
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 sm:p-6" style={{ background: "rgba(10,20,40,0.55)" }}
-      onClick={(e)=>{ if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label="Past piece">
-      <div className="w-full max-w-3xl rounded-2xl p-4 sm:p-6 my-2" style={{ background: "var(--bg)" }}>
+    <FeedbackModal onClose={onClose} label="Past piece">
+      <div>
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="min-w-0">
             <div className="label-mono mb-1" style={{ color: "var(--ink-soft)" }}>
@@ -4396,7 +4409,7 @@ function PastPiece({ session, childId, submissionId, displayName, onClose }){
             questions={questions} answers={Array.isArray(d.answers) ? d.answers : []} bank={d.passage} onNew={null} onPractise={null} />
         )}
       </div>
-    </div>
+    </FeedbackModal>
   );
 }
 
@@ -6630,6 +6643,8 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
   const [phase, setPhase] = useState("draft"); // draft | analyzing | done
   const [battle, setBattle] = useState(false); // Boss Battle open in place of the writing feedback
   useEffect(()=>{ setBattle(false); }, [exerciseType, phase]);
+  const [fbOpen, setFbOpen] = useState(false); // writing feedback pop-up, opens when a piece is submitted
+  useEffect(()=>{ setFbOpen(phase === "done"); }, [exerciseType, phase]);
   // Live testing found this defaulting to the literal id "exam" ("College /
   // Exam Prep") whenever a child had no interests selected yet, regardless
   // of age tier — INTERESTS_BY_TIER doesn't even offer that option below
@@ -6989,9 +7004,20 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
               onBack={()=>setBattle(false)} onGames={()=>{ setBattle(false); setExerciseType("games"); }} />
           ) : exerciseType === "writing" ? (
             <>
-              <SubmissionRecap tier={tier} title={meta?.title || "Your story"} words={words} onNew={handleNew} />
-              <FeedbackPanel tier={tier} gradeLabel={gradeLabel} country={country} interest={feedbackInterest} confidence={confidenceWriting} motivation={motivation} seed={words}
-                feedback={backendFeedback} submissionId={submissionId} session={session} backendLive={backendLive} submittedText={text} onSeePlans={onSeePlans} onPractise={()=>setExerciseType("vocab")} onBattle={()=>setBattle(true)} />
+              <SubmissionRecap tier={tier} title={meta?.title || "Your story"} words={words} onNew={handleNew} onViewFeedback={()=>setFbOpen(true)} />
+              {fbOpen && (
+                <FeedbackModal onClose={()=>setFbOpen(false)} label="Writing feedback">
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div className="min-w-0">
+                      <div className="label-mono mb-1" style={{ color: "var(--ink-soft)" }}>Your feedback · {words} word{words === 1 ? "" : "s"}</div>
+                      <h2 className="font-display text-2xl" style={{ color: "var(--ink)" }}>{meta?.title || "Your story"}</h2>
+                    </div>
+                    <button onClick={()=>setFbOpen(false)} className="focus-ring shrink-0 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--navy-tint)", color: "var(--ink)" }}>Close</button>
+                  </div>
+                  <FeedbackPanel tier={tier} gradeLabel={gradeLabel} country={country} interest={feedbackInterest} confidence={confidenceWriting} motivation={motivation} seed={words}
+                    feedback={backendFeedback} submissionId={submissionId} session={session} backendLive={backendLive} submittedText={text} onSeePlans={onSeePlans} onPractise={()=>{ setFbOpen(false); setExerciseType("vocab"); }} onBattle={()=>setBattle(true)} />
+                </FeedbackModal>
+              )}
             </>
           ) : readingBankEntry && Array.isArray(backendFeedback?.questionReview) && backendFeedback.questionReview.length > 0 ? (
             <ReadingFeedbackPanel tier={tier} country={country} interest={feedbackInterest} confidence={confidenceReading} motivation={motivation} score={readingScore} totalQ={qAutoCount(readingQuestions)}
@@ -7185,7 +7211,7 @@ function WordMeter({ words, target, chars, maxChars }){
 // just once, inside the annotated card below - nothing here is lost.
 const NEW_LABEL_BY_TIER = { early: "New Story", elementary: "New Mission", middle: "New response", high: "New essay" };
 const ESSAY_TIME_LIMIT_SECONDS = 40 * 60;
-function SubmissionRecap({ tier, title, words, onNew }){
+function SubmissionRecap({ tier, title, words, onNew, onViewFeedback }){
   return (
     <div className="card p-5 flex items-center justify-between gap-4 flex-wrap">
       <div className="flex items-center gap-3 min-w-0">
@@ -7197,9 +7223,16 @@ function SubmissionRecap({ tier, title, words, onNew }){
           <div className="text-xs" style={{ color: "var(--ink-faint)" }}>Submitted · {words} word{words === 1 ? "" : "s"}</div>
         </div>
       </div>
-      <button onClick={onNew} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold shrink-0" style={{ background: "var(--navy-tint)", color: "var(--ink)" }}>
-        {NEW_LABEL_BY_TIER[tier] || "New Mission"}
-      </button>
+      <div className="flex items-center gap-2 flex-wrap">
+        {onViewFeedback && (
+          <button onClick={onViewFeedback} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold shrink-0" style={{ background: "var(--cyan)", color: "#fff" }}>
+            View feedback
+          </button>
+        )}
+        <button onClick={onNew} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold shrink-0" style={{ background: "var(--navy-tint)", color: "var(--ink)" }}>
+          {NEW_LABEL_BY_TIER[tier] || "New Mission"}
+        </button>
+      </div>
     </div>
   );
 }
