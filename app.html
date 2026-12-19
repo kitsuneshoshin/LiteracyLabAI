@@ -7019,19 +7019,30 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
                 </FeedbackModal>
               )}
             </>
-          ) : readingBankEntry && Array.isArray(backendFeedback?.questionReview) && backendFeedback.questionReview.length > 0 ? (
-            <ReadingFeedbackPanel tier={tier} country={country} interest={feedbackInterest} confidence={confidenceReading} motivation={motivation} score={readingScore} totalQ={qAutoCount(readingQuestions)}
-              feedback={backendFeedback} submissionId={submissionId} session={session} backendLive={backendLive}
-              questions={readingQuestions} answers={answers} bank={readingBankEntry} onNew={handleNew} onPractise={()=>setExerciseType("vocab")} />
           ) : readingBankEntry ? (
             <>
-              <ReadingExercise
-                bank={readingBankEntry} answers={answers} setAnswers={setAnswers} allAnswered={allAnswered}
-                phase={phase} onSubmit={handleSubmit} onNew={handleNew} locked={locked} onSeePlans={onSeePlans}
-              />
-              <ReadingFeedbackPanel tier={tier} country={country} interest={feedbackInterest} confidence={confidenceReading} motivation={motivation} score={readingScore} totalQ={qAutoCount(readingQuestions)}
-                feedback={backendFeedback} submissionId={submissionId} session={session} backendLive={backendLive}
-                questions={readingQuestions} answers={answers} />
+              {Array.isArray(backendFeedback?.questionReview) && backendFeedback.questionReview.length > 0 ? (
+                <SubmissionRecap tier={tier} title={readingBankEntry.title || "Your reading"} words={null} onNew={handleNew} onViewFeedback={()=>setFbOpen(true)} />
+              ) : (
+                <ReadingExercise
+                  bank={readingBankEntry} answers={answers} setAnswers={setAnswers} allAnswered={allAnswered}
+                  phase={phase} onSubmit={handleSubmit} onNew={handleNew} locked={locked} onSeePlans={onSeePlans}
+                />
+              )}
+              {fbOpen && (
+                <FeedbackModal onClose={()=>setFbOpen(false)} label="Reading feedback">
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div className="min-w-0">
+                      <div className="label-mono mb-1" style={{ color: "var(--ink-soft)" }}>Your reading feedback</div>
+                      <h2 className="font-display text-2xl" style={{ color: "var(--ink)" }}>{readingBankEntry.title || "Your reading"}</h2>
+                    </div>
+                    <button onClick={()=>setFbOpen(false)} className="focus-ring shrink-0 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--navy-tint)", color: "var(--ink)" }}>Close</button>
+                  </div>
+                  <ReadingFeedbackPanel tier={tier} country={country} interest={feedbackInterest} confidence={confidenceReading} motivation={motivation} score={readingScore} totalQ={qAutoCount(readingQuestions)}
+                    feedback={backendFeedback} submissionId={submissionId} session={session} backendLive={backendLive}
+                    questions={readingQuestions} answers={answers} bank={readingBankEntry} onNew={handleNew} onPractise={()=>{ setFbOpen(false); setExerciseType("vocab"); }} />
+                </FeedbackModal>
+              )}
             </>
           ) : null}
         </div>
@@ -7220,7 +7231,7 @@ function SubmissionRecap({ tier, title, words, onNew, onViewFeedback }){
         </div>
         <div className="min-w-0">
           <div className="font-display font-semibold text-sm truncate" style={{ color: "var(--ink)" }}>{title}</div>
-          <div className="text-xs" style={{ color: "var(--ink-faint)" }}>Submitted · {words} word{words === 1 ? "" : "s"}</div>
+          <div className="text-xs" style={{ color: "var(--ink-faint)" }}>Submitted{words != null ? " · " + words + " word" + (words === 1 ? "" : "s") : ""}</div>
         </div>
       </div>
       <div className="flex items-center gap-2 flex-wrap">

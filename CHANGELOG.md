@@ -4,6 +4,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-19
 
+- Reading: feedback after submitting now opens in the same large ~90% pop-up as writing, with a "View feedback" button to reopen it.
 - Writing: feedback now opens as a large pop-up (about 90% of the screen on phones, tablets and desktops) as soon as a piece is submitted, with a "View feedback" button to reopen it. The History pop-up uses the same wide size.
 - Admin: new "Reconcile with Stripe" button on the People tab. It asks Stripe who is really subscribed and compares that with the plans in the database, listing anyone paying but not upgraded, anyone upgraded but not paying, unknown prices, and Stripe subscribers with no account. Read-only, owner only.
 - Daily billing alert: the existing daily job now runs the same Stripe check and emails the owner (from support@, signed LiteracyLab AI Team) only when Stripe and the database disagree. A good day sends nothing.
