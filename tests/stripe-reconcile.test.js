@@ -46,3 +46,36 @@ test("an unknown price is reported, not guessed", () => {
   const r = compareBilling({ subs: [sub("s1", "c1", "active", "price_mystery")], profiles: [prof("a@x.com", "core", "c1")] });
   assert.equal(r.issues[0].kind, "unrecognised_price");
 });
+
+const { buildBillingAlert, runDailyBillingAlert } = require("../api/_lib/stripeReconcile");
+
+function fakeStripe(subs) { return { subscriptions: { list: () => (async function* () { for (const s of subs) yield s; })() } }; }
+const fakeDb = (profiles) => ({ from: () => ({ select: () => ({ limit: async () => ({ data: profiles, error: null }) }) }) });
+
+test("no email on a good day", async () => {
+  const sent = [];
+  const r = await runDailyBillingAlert({ stripe: fakeStripe([sub("s1", "c1", "active", "price_core")]), supabase: fakeDb([prof("a@x.com", "core", "c1")]), send: async (m) => sent.push(m), owner: "o@x.com" });
+  assert.equal(r.ok, true);
+  assert.equal(sent.length, 0);
+});
+
+test("one email to the owner when something is off", async () => {
+  const sent = [];
+  const r = await runDailyBillingAlert({ stripe: fakeStripe([sub("s1", "c1", "canceled", "price_core")]), supabase: fakeDb([prof("a@x.com", "core", "c1")]), send: async (m) => sent.push(m), owner: "o@x.com" });
+  assert.equal(r.emailed, true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "o@x.com");
+  assert.match(sent[0].subject, /1 billing mismatch/);
+  assert.match(sent[0].text, /a@x.com/);
+});
+
+test("a failure is reported, never thrown", async () => {
+  const r = await runDailyBillingAlert({ stripe: { subscriptions: { list: () => { throw new Error("stripe down"); } } }, supabase: fakeDb([]), send: async () => {}, owner: "o@x.com" });
+  assert.equal(r.checked, false);
+  assert.match(r.error, /stripe down/);
+});
+
+test("alert text escapes html", () => {
+  const a = buildBillingAlert({ ok: false, issues: [{ email: "<b>x</b>@y.com", dbPlan: "core", stripePlan: "free", status: "canceled", note: "n" }], orphans: [] });
+  assert.ok(!a.html.includes("<b>x"));
+});

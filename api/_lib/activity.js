@@ -282,4 +282,4 @@ function buildActivity({ events = [], submissions = [], profiles = [], children 
   };
 }
 
-module.exports = { GAMES, GAME_EVENT_NAMES, summariseGames, summariseLeague, summariseLanguages, isOwner, EVENT_NAMES, PROP_KEYS, MAX_EVENTS_PER_MINUTE, cleanEvent, buildActivity, shapeSubmission };
+module.exports = { DEFAULT_OWNER_EMAIL, GAMES, GAME_EVENT_NAMES, summariseGames, summariseLeague, summariseLanguages, isOwner, EVENT_NAMES, PROP_KEYS, MAX_EVENTS_PER_MINUTE, cleanEvent, buildActivity, shapeSubmission };

@@ -87,6 +87,17 @@ async function handleCron(req, res) {
   } catch (err) {
     report.metrics = { error: String((err && err.message) || err) };
   }
+  // Same daily run: compare Stripe with the database and email the owner only if they disagree (a good day sends nothing).
+  try {
+    report.billing = await require("./_lib/stripeReconcile").runDailyBillingAlert({
+      stripe: require("./_lib/stripe").getStripe(),
+      supabase: getSupabaseAdmin(),
+      send: (m) => sendEmail({ ...m, noOwnerBcc: true }),
+      owner: process.env.ACTIVITY_OWNER_EMAIL || require("./_lib/activity").DEFAULT_OWNER_EMAIL,
+    });
+  } catch (err) {
+    report.billing = { checked: false, error: String((err && err.message) || err) };
+  }
   // In the deployment logs too, so a dry run can be checked without calling the endpoint.
   console.log("free-email-run", JSON.stringify(report));
   return res.status(200).json(report);
@@ -636,16 +647,8 @@ async function handleLearner(req, res) {
 // shows up as a difference instead of going unnoticed. It changes nothing on either side.
 async function handleBillingCheck(req, res) {
   if (!(await requireOwner(req, res, "GET"))) return;
-  const { compareBilling } = require("./_lib/stripeReconcile");
-  const stripe = require("./_lib/stripe").getStripe();
-  const subs = [];
-  for await (const s of stripe.subscriptions.list({ status: "all", limit: 100 })) {
-    subs.push(s);
-    if (subs.length >= 5000) break;
-  }
-  const { data: profiles, error } = await getSupabaseAdmin().from("profiles").select("id, email, plan, stripe_customer_id, stripe_subscription_id").limit(5000);
-  if (error) throw new Error(`Billing check query failed: ${error.message}`);
-  return res.status(200).json({ checkedAt: new Date().toISOString(), stripeSubscriptions: subs.length, ...compareBilling({ subs, profiles: profiles || [] }) });
+  const { runBillingCheck } = require("./_lib/stripeReconcile");
+  return res.status(200).json(await runBillingCheck({ stripe: require("./_lib/stripe").getStripe(), supabase: getSupabaseAdmin() }));
 }
 
 // Every piece of customer feedback with who sent it and, for a mistake report, the piece it was about. Owner only:
