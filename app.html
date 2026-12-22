@@ -4561,7 +4561,7 @@ function ChildSwitcher({ children_, activeChildId, onSwitchChild, onAddChild, sh
 // long Dashboard scroll. They're now their own pages, reached from the
 // header's Account menu, so the overview stays about progress and the
 // settings/billing forms get a screen to themselves.
-function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests, toggleInterest, confidenceWriting, setConfidenceWriting, confidenceReading, setConfidenceReading, motivation, setMotivation, displayName, setDisplayName, avatarId, setAvatarId, children_, activeChildId, onSwitchChild, onAddChild, onRemoveChild, onMakeUsable, activeChangeAvailableAt, used, total, plan, session, setView, history, progress, peerStats, backendLive, needsOnboarding, onCompleteOnboarding, page = "overview" }){
+function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests, toggleInterest, confidenceWriting, setConfidenceWriting, confidenceReading, setConfidenceReading, motivation, setMotivation, displayName, setDisplayName, avatarId, setAvatarId, children_, activeChildId, onSwitchChild, onAddChild, onRemoveChild, onMakeUsable, activeChangeAvailableAt, used, total, plan, session, setView, history, progress, peerStats, backendLive, needsOnboarding, onCompleteOnboarding, onOpenSetupWizard, page = "overview" }){
   const [openPieceId, setOpenPieceId] = useState(null);
   const showOverview = page === "overview";
   const showProfile = page === "profile";
@@ -4672,6 +4672,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
             <div className="font-display text-2xl" style={{ color: "var(--ink)" }}>Welcome! Let's set up your learner first.</div>
             <div className="text-[13px]" style={{ color: "var(--ink-soft)" }}>This takes under a minute and personalises every piece of feedback from here on.</div>
           </div>
+          <button onClick={onOpenSetupWizard} className="focus-ring shrink-0 rounded-full px-4 py-2 text-[13px] font-bold" style={{ border: "1px solid var(--border)", color: "var(--ink)" }}>Guide me step by step</button>
           <button onClick={onCompleteOnboarding} className="focus-ring shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-bold" style={{ background: "var(--cyan)", color: "var(--on-solid)" }}>
             Start Writing <IconArrowRight size={14} />
           </button>
@@ -6633,7 +6634,207 @@ function focusTextCard(t){
   return { blurb: "Characters and a problem", icon: IconBook };
 }
 
-function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride, interests, confidenceWriting, confidenceReading, motivation, used, total, onSubmit, session, backendLive, childId, children_, onSwitchChild, onMakeUsable, activeChangeAvailableAt, onSeePlans, displayName }){
+/* ---------------------------------------------------------------- */
+/* Set-up wizards                                                     */
+/* ---------------------------------------------------------------- */
+// ---- Guide rules (start)
+// Short step-by-step pop-ups. A new learner gets the set-up wizard (SetupWizard), then one guide the first time each
+// workspace tab is opened. LAUNCHING A NEW FEATURE: add an entry to FEATURE_GUIDES with a new id, the tab it lives on and
+// released: "YYYY-MM-DD". Everyone who has not seen it then gets it once, marked "New" if their learner is older than that
+// date. Add the new wording to every file in app-i18n/ (tests/guides.test.js checks).
+const GUIDES_LAUNCHED = "2026-12-22";
+// Entries without "released" describe features that already existed: only learners created since GUIDES_LAUNCHED get them
+// unprompted. Anyone can reopen them with "How this works".
+const FEATURE_GUIDES = [
+  { id: "writing", tab: "writing", title: "How writing works", steps: [
+    ["Get a prompt", "Choose what to practise, or let us surprise you, then press Get my prompt."],
+    ["Write in your own words", "Type your answer. The word counter shows how you are going."],
+    ["Read your feedback", "Submit your piece to see what you did well and what to try next."],
+  ] },
+  { id: "reading", tab: "reading", title: "How reading works", steps: [
+    ["Get a passage", "Choose what to practise, or let us surprise you, then press Get my passage."],
+    ["Read and answer", "Read the passage, then answer every question. You can look back at the text."],
+    ["See how you went", "Check your answers to see your score and what to try next."],
+  ] },
+  { id: "vocab", tab: "vocab", title: "Your vocabulary bank", paid: true, steps: [
+    ["Words collect here", "Every writing or reading piece you submit teaches a few new words."],
+    ["Practise them", "Use flashcards, a quiz or Word Dash to make the words stick."],
+  ] },
+  { id: "games", tab: "games", title: "How games work", steps: [
+    ["Play Fix It", "Spot the mistake, then fix it. Every right answer earns coins for your Word Pals."],
+    ["Hatch Word Pals", "Coins fill an egg. Play on different days to build a streak."],
+    ["Fix your own sentences", "After you have submitted some writing, Boss Battle lets you practise on your own sentences."],
+  ] },
+];
+// The guide to open by itself on this tab, or null. isNew marks a feature that arrived after the learner started.
+function guideToShow(tab, seen, learnerCreatedAt, guides = FEATURE_GUIDES){
+  const created = String(learnerCreatedAt || "").slice(0, 10);
+  if (!created) return null;
+  for (const g of guides) {
+    if (g.tab !== tab || seen.includes(g.id)) continue;
+    if (g.released) return { ...g, isNew: created < g.released };
+    if (created >= GUIDES_LAUNCHED) return { ...g, isNew: false };
+  }
+  return null;
+}
+// ---- Guide rules (end)
+
+// Which guides this learner has seen: kept on the account so they do not come back on another device, and in this browser
+// in case that save fails.
+function seenGuides(session, childId){
+  const account = (session && session.user && session.user.user_metadata && session.user.user_metadata.guides) || {};
+  let local = [];
+  try { local = JSON.parse(localStorage.getItem("ll_guides_" + childId) || "[]"); } catch (e) { /* storage blocked */ }
+  return [...new Set([...(account[childId] || []), ...(Array.isArray(local) ? local : [])])];
+}
+function markGuideSeen(session, childId, id){
+  const next = [...new Set([...seenGuides(session, childId), id])];
+  try { localStorage.setItem("ll_guides_" + childId, JSON.stringify(next)); } catch (e) { /* storage blocked */ }
+  if (!supabaseClient || !session) return;
+  const all = (session.user.user_metadata && session.user.user_metadata.guides) || {};
+  Promise.resolve(supabaseClient.auth.updateUser({ data: { guides: { ...all, [childId]: next } } })).catch(() => {});
+}
+
+// The pop-up shell shared by every wizard: one step at a time, with Back, Next and a way out at any point.
+function Wizard({ label, badge, steps, finishLabel, onFinish, onClose }){
+  const [at, setAt] = useState(0);
+  const box = useRef(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") close.current(); };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, []);
+  useEffect(() => { if (box.current) { box.current.scrollTop = 0; box.current.focus(); } }, [at]);
+  const step = steps[at];
+  const last = at === steps.length - 1;
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center p-3" style={{ background: "rgba(10,20,40,0.55)" }} role="dialog" aria-modal="true" aria-label={label}>
+      <div className="rounded-2xl flex flex-col overflow-hidden" style={{ background: "var(--bg)", width: "min(100%, 560px)", maxHeight: "92dvh", boxShadow: "0 24px 80px rgba(0,0,0,0.35)" }}>
+        <div className="flex items-center justify-between gap-3 px-5 pt-4">
+          <div className="flex items-center gap-2 min-w-0">
+            {badge && <span className="label-mono rounded-full px-2.5 py-1" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>{badge}</span>}
+            <span className="label-mono" style={{ color: "var(--ink-soft)" }}>{"Step " + (at + 1) + " of " + steps.length}</span>
+          </div>
+          <button type="button" onClick={onClose} className="focus-ring text-[13px] font-semibold underline py-2" style={{ color: "var(--ink-soft)" }}>Skip for now</button>
+        </div>
+        <div className="flex gap-1 px-5 pt-1" aria-hidden="true">
+          {steps.map((_, i) => <div key={i} className="h-1 flex-1 rounded-full" style={{ background: i <= at ? "var(--cyan)" : "var(--border)" }} />)}
+        </div>
+        <div ref={box} tabIndex={-1} className="px-5 py-5 overflow-y-auto overscroll-contain outline-none">
+          <h2 className="font-display text-3xl mb-2" style={{ color: "var(--ink)" }}>{step.title}</h2>
+          {step.body}
+        </div>
+        <div className="flex items-center justify-between gap-3 px-5 py-4" style={{ borderTop: "1px solid var(--border)" }}>
+          {at > 0 ? (
+            <button type="button" onClick={()=>setAt(at - 1)} className="focus-ring rounded-full px-4 min-h-[44px] text-sm font-bold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Back</button>
+          ) : <span />}
+          <button type="button" onClick={()=>{ if (step.onLeave) step.onLeave(); if (last) onFinish(); else setAt(at + 1); }}
+            className="focus-ring inline-flex items-center gap-1.5 rounded-full px-6 min-h-[44px] text-sm font-bold" style={{ background: "var(--cyan)", color: "var(--on-solid)" }}>
+            {last ? finishLabel : "Next"} <IconArrowRight size={14} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GuideText({ children }){
+  return <p className="text-[15px]" style={{ color: "var(--ink-soft)", lineHeight: 1.6 }}>{children}</p>;
+}
+
+function FeatureGuide({ guide, plan, onDone, onSeePlans }){
+  const locked = guide.paid && !planMeta(plan).vocabBank;
+  const steps = guide.steps.map(([title, text], i) => ({
+    title,
+    body: <>
+      <GuideText>{text}</GuideText>
+      {locked && i === guide.steps.length - 1 && <>
+        <p className="text-[13px] mt-3" style={{ color: "var(--ink)" }}>This is part of the Core and Premium plans.</p>
+        <button type="button" onClick={()=>{ onDone(); onSeePlans(); }} className="focus-ring text-[13px] font-semibold underline py-2" style={{ color: "var(--cyan-ink)" }}>See plans</button>
+      </>}
+    </>,
+  }));
+  return <Wizard label={guide.title} badge={guide.isNew ? "New" : null} steps={steps} finishLabel="Got it" onFinish={onDone} onClose={onDone} />;
+}
+
+// First visit for a learner: the same choices as the Learner setup page, a few at a time. Each choice saves as it is made.
+function SetupWizard({ session, country, setCountry, gradeIdx, setGradeIdx, tier, interests, toggleInterest, confidenceWriting, setConfidenceWriting, confidenceReading, setConfidenceReading, motivation, setMotivation, displayName, setDisplayName, avatarId, setAvatarId, onFinish, onClose }){
+  const [name, setName] = useState(displayName === "My Learner" ? "" : displayName);
+  function saveName(){ const n = name.trim(); if (n && n !== displayName) setDisplayName(n); }
+  const field = "focus-ring w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium";
+  const fieldStyle = { borderColor: "var(--border)", background: "var(--surface)", color: "var(--ink)" };
+  const heading = (t) => <span className="label-mono block mb-2" style={{ color: "var(--ink-soft)" }}>{t}</span>;
+  const choices = (title, options, value, set) => (
+    <div className="mb-4">
+      {heading(title)}
+      <div className="flex flex-wrap gap-2">{options.map(({id,label}) => <Pill key={id} active={value === id} onClick={()=>set(id)}>{label}</Pill>)}</div>
+    </div>
+  );
+  const steps = [
+    { title: "Who is learning?", onLeave: saveName, body: <>
+      <GuideText>Welcome! This takes under a minute and personalises every piece of feedback.</GuideText>
+      <label className="flex flex-col gap-1.5 mt-4">
+        {heading("Language at home")}
+        <select value={homeLanguage(session) || "en"} className={field} style={fieldStyle}
+          onChange={(e)=>{ const code = e.target.value; saveName(); Promise.resolve(supabaseClient.auth.updateUser({ data: { language: code === "en" ? null : code } })).catch(()=>{}).then(()=>{ window.LLI18N && window.LLI18N.set(code); }); }}>
+          {HOME_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.native}</option>)}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1.5 mt-4">
+        {heading("Learner's name")}
+        <input type="text" value={name} onChange={(e)=>setName(e.target.value)} placeholder="e.g. Maya" maxLength={40} className={field} style={fieldStyle} />
+      </label>
+      <div className="mt-4">{heading("Choose an avatar")}<AvatarPicker value={avatarId} onChange={setAvatarId} /></div>
+    </> },
+    { title: "Where are they at school?", body: <>
+      <GuideText>We match prompts, passages and feedback to this curriculum and year.</GuideText>
+      <label className="flex flex-col gap-1.5 mt-4">
+        {heading("Country curriculum")}
+        <select value={country} onChange={(e)=>setCountry(e.target.value)} className={field} style={fieldStyle}>
+          {COUNTRIES.map((c) => <option key={c} value={c}>{stripFlag(c)}</option>)}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1.5 mt-4">
+        {heading("Grade / year / level")}
+        <select value={gradeIdx} onChange={(e)=>setGradeIdx(Number(e.target.value))} className={field} style={fieldStyle}>
+          {GRADE_DATA[country].grades.map((g, i) => <option key={g} value={i}>{g}</option>)}
+        </select>
+      </label>
+    </> },
+    { title: "What do they enjoy?", body: <>
+      <GuideText>Pick a few. Writing prompts and reading passages are built around them.</GuideText>
+      <div className="flex flex-wrap gap-2 mt-4">
+        {interestsForTier(tier).map(({id,label,icon}) => (
+          <Pill key={id} active={interests.includes(id)} onClick={()=>toggleInterest(id)} icon={icon}>{labelForInterest(id, label, country)}</Pill>
+        ))}
+      </div>
+    </> },
+    { title: "How do they feel about it?", body: <>
+      {choices("How confident do you feel about writing?", CONFIDENCE_LEVELS, confidenceWriting, setConfidenceWriting)}
+      {choices("How confident do you feel about reading?", CONFIDENCE_LEVELS, confidenceReading, setConfidenceReading)}
+      {choices("What's the main goal right now?", MOTIVATIONS, motivation, setMotivation)}
+    </> },
+    { title: "You're ready", body: <>
+      <GuideText>Here is what you will find in the Student Workspace.</GuideText>
+      <ul className="flex flex-col gap-3 mt-4">
+        {[[IconPen, "Writing", "Get a prompt, write, and get feedback."], [IconBookOpenCheck, "Reading Comprehension", "Read a passage and answer questions."],
+          [IconBook, "Vocabulary", "Practise the words from your feedback."], [IconTrophy, "Games", "Short games that earn coins."]].map(([IconEl, title, text]) => (
+          <li key={title} className="flex items-start gap-3">
+            <span className="w-9 h-9 rounded-full grid place-items-center shrink-0" style={{ background: "var(--cyan-tint)", color: "var(--cyan-ink)" }}><IconEl size={16} /></span>
+            <span><span className="block text-sm font-bold" style={{ color: "var(--ink)" }}>{title}</span><span className="block text-[13px]" style={{ color: "var(--ink-soft)" }}>{text}</span></span>
+          </li>
+        ))}
+      </ul>
+    </> },
+  ];
+  return <Wizard label="Learner setup" steps={steps} finishLabel="Start Writing" onFinish={onFinish} onClose={()=>{ saveName(); onClose(); }} />;
+}
+
+function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride, interests, confidenceWriting, confidenceReading, motivation, used, total, onSubmit, session, backendLive, childId, children_, onSwitchChild, onMakeUsable, activeChangeAvailableAt, onSeePlans, displayName, guidesOn, learnerCreatedAt }){
   const grades = GRADE_DATA[country].grades;
   const gradeLabel = grades[gradeIdx];
   const [exerciseType, setExerciseType] = useState("writing"); // writing | reading | vocab | games
@@ -6643,6 +6844,14 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
   const [phase, setPhase] = useState("draft"); // draft | analyzing | done
   const [battle, setBattle] = useState(false); // Boss Battle open in place of the writing feedback
   useEffect(()=>{ setBattle(false); }, [exerciseType, phase]);
+  // The guide for the tab being looked at: it opens by itself the first time, and "How this works" reopens it.
+  const [guide, setGuide] = useState(null);
+  useEffect(() => {
+    if (!guidesOn || !childId || phase !== "draft") { setGuide(null); return; }
+    setGuide(guideToShow(exerciseType, seenGuides(session, childId), learnerCreatedAt));
+  }, [guidesOn, childId, exerciseType, phase]);
+  function closeGuide(){ if (guide) markGuideSeen(session, childId, guide.id); setGuide(null); }
+  const tabGuide = FEATURE_GUIDES.find((g) => g.tab === exerciseType);
   const [fbOpen, setFbOpen] = useState(false); // writing feedback pop-up, opens when a piece is submitted
   useEffect(()=>{ setFbOpen(phase === "done"); }, [exerciseType, phase]);
   // Live testing found this defaulting to the literal id "exam" ("College /
@@ -6985,6 +7194,15 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
           </button>
         ))}
       </div>
+
+      {tabGuide && (
+        <div className="flex justify-end -mt-4 mb-3">
+          <button type="button" onClick={()=>setGuide(tabGuide)} className="focus-ring inline-flex items-center gap-1.5 text-[13px] font-semibold underline py-2" style={{ color: "var(--ink-soft)" }}>
+            <IconHelp size={13} />How this works
+          </button>
+        </div>
+      )}
+      {guide && <FeatureGuide guide={guide} plan={plan} onDone={closeGuide} onSeePlans={onSeePlans} />}
 
       {exerciseType === "games" ? (
         <GamesHub plan={plan} country={country} tier={tier} childId={childId} session={session} backendLive={backendLive} />
@@ -7797,6 +8015,9 @@ function App({ session }){
   const motivation = activeChild?.motivation || "enjoyment";
   const avatarId = activeChild?.avatar_id ?? 0;
   const needsOnboarding = backendLive && activeChild ? !activeChild.onboarded : false;
+  // Learners whose set-up wizard was closed early in this visit; the Learner setup page offers it again.
+  const [setupClosed, setSetupClosed] = useState({});
+  const showSetup = needsOnboarding && view !== "plan" && !setupClosed[activeChildId];
 
   useEffect(()=>{
     const root = document.documentElement;
@@ -8001,6 +8222,11 @@ function App({ session }){
     persistProfile({ onboarded: true });
     setView("workspace");
   }
+  // Finishing the wizard has just explained writing, so its guide is not shown straight after.
+  function finishSetupWizard(){
+    markGuideSeen(session, activeChildId, "writing");
+    completeOnboarding();
+  }
   // Blocks jumping to the workspace via the header nav switcher until setup is done —
   // the "Start Writing" button on the dashboard is the only way past this.
   function guardedSetView(v){
@@ -8085,6 +8311,7 @@ function App({ session }){
           children_={children} activeChildId={activeChildId} onSwitchChild={switchChild} onAddChild={addChild} onRemoveChild={removeChild} onMakeUsable={makeLearnerUsable} activeChangeAvailableAt={activeChangeAvailableAt}
           used={used} total={total} plan={plan} session={session} setView={setView} history={history} progress={progress} peerStats={peerStats} backendLive={backendLive}
           needsOnboarding={needsOnboarding} onCompleteOnboarding={completeOnboarding}
+          onOpenSetupWizard={()=>setSetupClosed(prev => ({ ...prev, [activeChildId]: false }))}
           page={view === "profile" || view === "plan" ? view : "overview"} />
       </div>
       <div style={{ display: view === "workspace" ? "block" : "none" }}>
@@ -8092,8 +8319,19 @@ function App({ session }){
           interests={interests} confidenceWriting={confidenceWriting} confidenceReading={confidenceReading} motivation={motivation}
           used={used} total={total} onSubmit={handleSubmit} session={session} backendLive={backendLive}
           displayName={activeChild?.display_name || ""}
-          childId={activeChildId} children_={children} onSwitchChild={switchChild} onMakeUsable={makeLearnerUsable} activeChangeAvailableAt={activeChangeAvailableAt} onSeePlans={()=>setView("plan")} />
+          childId={activeChildId} children_={children} onSwitchChild={switchChild} onMakeUsable={makeLearnerUsable} activeChangeAvailableAt={activeChangeAvailableAt} onSeePlans={()=>setView("plan")}
+          guidesOn={backendLive && view === "workspace" && !needsOnboarding} learnerCreatedAt={activeChild?.created_at} />
       </div>
+      {showSetup && (
+        <SetupWizard key={activeChildId} session={session} country={country} setCountry={handleCountryChange} gradeIdx={gradeIdx} setGradeIdx={handleGradeChange}
+          tier={tier} interests={interests} toggleInterest={toggleInterest}
+          confidenceWriting={confidenceWriting} setConfidenceWriting={handleSetConfidenceWriting}
+          confidenceReading={confidenceReading} setConfidenceReading={handleSetConfidenceReading}
+          motivation={motivation} setMotivation={handleSetMotivation}
+          displayName={activeChild?.display_name || ""} setDisplayName={handleSetDisplayName}
+          avatarId={avatarId} setAvatarId={handleSetAvatar}
+          onFinish={finishSetupWizard} onClose={()=>setSetupClosed(prev => ({ ...prev, [activeChildId]: true }))} />
+      )}
       <footer style={{ borderTop: "1px solid var(--border-soft)" }}>
         <div className="mx-auto max-w-[var(--wrap)] px-[clamp(16px,4vw,48px)] py-8 flex items-center justify-between gap-4 flex-wrap text-[12.5px]" style={{ color: "var(--ink-faint)" }}>
           <span>© 2026 <span>{backendLive ? "LiteracyLab AI · your account data is private to you." : "LiteracyLab AI · interactive prototype — all learner data shown is sample data."}</span></span>

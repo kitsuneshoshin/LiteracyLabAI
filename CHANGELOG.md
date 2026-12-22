@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-22
+
+- Set-up wizards: a new learner is now walked through setup in five short steps (name, avatar and language; country and year; interests; confidence and goal; what is in the workspace). Each workspace tab (Writing, Reading, Vocabulary, Games) shows a short guide the first time it is opened, with a "How this works" link to see it again. Learners from before today are not interrupted. New features can be announced by adding one entry to FEATURE_GUIDES in app.html with a release date. Translated into all 10 languages. Tests: tests/guides.test.js.
+
 ## 2026-12-19
 
 - Reading: feedback after submitting now opens in the same large ~90% pop-up as writing, with a "View feedback" button to reopen it.
