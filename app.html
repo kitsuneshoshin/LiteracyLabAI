@@ -1689,7 +1689,7 @@ function MasteryPips({ box }){
   );
 }
 
-function VocabularyBank({ session, childId, backendLive, onSeePlans, displayName }){
+function VocabularyBank({ session, childId, backendLive, onSeePlans, displayName, onPracticeReady }){
   const [words, setWords] = useState(null); // null = still loading
   const [locked, setLocked] = useState(false); // Free plan: the bank is Core/Premium
   const [loadError, setLoadError] = useState("");
@@ -1737,6 +1737,14 @@ function VocabularyBank({ session, childId, backendLive, onSeePlans, displayName
       .catch(err => { if (!cancelled) { setLoadError(err.message || "Couldn't load your vocabulary right now."); setWords([]); } });
     return ()=>{ cancelled = true; };
   }, [childId, backendLive]);
+
+  // Tells the workspace when flashcards, the quiz and Word Dash are on screen, so their first-time guide can open.
+  const practiceReady = !locked && view === "words" && !!words && words.length >= 4;
+  useEffect(()=>{
+    if (!onPracticeReady) return;
+    onPracticeReady(practiceReady);
+    return ()=> onPracticeReady(false);
+  }, [practiceReady]);
 
   function rate(term, gotIt){ setWordBox(term, vocabNextBox(vocabBoxOf(boxes, term), gotIt)); }
 
@@ -6665,6 +6673,20 @@ const FEATURE_GUIDES = [
     ["Hatch Word Pals", "Coins fill an egg. Play on different days to build a streak."],
     ["Fix your own sentences", "After you have submitted some writing, Boss Battle lets you practise on your own sentences."],
   ] },
+  // Moments further in: "tab" here names the moment (see Workspace), not a tab.
+  { id: "writing-feedback", tab: "writing-feedback", title: "Your first feedback", steps: [
+    ["What you did well", "Start with what worked in your writing. Keep doing it."],
+    ["Your next step", "Pick up one thing to try in your next piece."],
+    ["Open the rest", "Tap a section to open it. After you close this, press View feedback to come back."],
+  ] },
+  { id: "reading-feedback", tab: "reading-feedback", title: "Your first reading results", steps: [
+    ["Your score", "See how many you got right, then check each question to find out why."],
+    ["What to try next", "Read your next step before you start another passage. View feedback brings you back here."],
+  ] },
+  { id: "vocab-ready", tab: "vocab-ready", title: "Word practice is open", steps: [
+    ["You have enough words", "You can now practise them with flashcards, a quiz or Word Dash."],
+    ["Watch the bars fill", "Each word moves from New to Know it as you get it right."],
+  ] },
 ];
 // The guide to open by itself on this tab, or null. isNew marks a feature that arrived after the learner started.
 function guideToShow(tab, seen, learnerCreatedAt, guides = FEATURE_GUIDES){
@@ -6702,17 +6724,18 @@ function Wizard({ label, badge, steps, finishLabel, onFinish, onClose }){
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") close.current(); };
-    window.addEventListener("keydown", onKey);
+    // Caught before the feedback pop-up hears it, so Escape closes only the guide on top.
+    const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); close.current(); } };
+    window.addEventListener("keydown", onKey, true);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+    return () => { window.removeEventListener("keydown", onKey, true); document.body.style.overflow = prev; };
   }, []);
   useEffect(() => { if (box.current) { box.current.scrollTop = 0; box.current.focus(); } }, [at]);
   const step = steps[at];
   const last = at === steps.length - 1;
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center p-3" style={{ background: "rgba(10,20,40,0.55)" }} role="dialog" aria-modal="true" aria-label={label}>
+    <div className="fixed inset-0 z-[60] grid place-items-center p-3" style={{ background: "rgba(10,20,40,0.55)" }} role="dialog" aria-modal="true" aria-label={label}>
       <div className="rounded-2xl flex flex-col overflow-hidden" style={{ background: "var(--bg)", width: "min(100%, 560px)", maxHeight: "92dvh", boxShadow: "0 24px 80px rgba(0,0,0,0.35)" }}>
         <div className="flex items-center justify-between gap-3 px-5 pt-4">
           <div className="flex items-center gap-2 min-w-0">
@@ -6844,16 +6867,31 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
   const [phase, setPhase] = useState("draft"); // draft | analyzing | done
   const [battle, setBattle] = useState(false); // Boss Battle open in place of the writing feedback
   useEffect(()=>{ setBattle(false); }, [exerciseType, phase]);
-  // The guide for the tab being looked at: it opens by itself the first time, and "How this works" reopens it.
-  const [guide, setGuide] = useState(null);
-  useEffect(() => {
-    if (!guidesOn || !childId || phase !== "draft") { setGuide(null); return; }
-    setGuide(guideToShow(exerciseType, seenGuides(session, childId), learnerCreatedAt));
-  }, [guidesOn, childId, exerciseType, phase]);
-  function closeGuide(){ if (guide) markGuideSeen(session, childId, guide.id); setGuide(null); }
-  const tabGuide = FEATURE_GUIDES.find((g) => g.tab === exerciseType);
   const [fbOpen, setFbOpen] = useState(false); // writing feedback pop-up, opens when a piece is submitted
   useEffect(()=>{ setFbOpen(phase === "done"); }, [exerciseType, phase]);
+  // Guides: one for the tab being looked at, and one for each first moment further in (first feedback, word practice
+  // unlocking). Each opens by itself once; "How this works" reopens the tab's one.
+  const [guide, setGuide] = useState(null);
+  const [vocabReady, setVocabReady] = useState(false);
+  const [guidesClosed, setGuidesClosed] = useState(0);
+  const onExercise = exerciseType === "writing" || exerciseType === "reading";
+  const moment = onExercise && phase === "done" && fbOpen ? exerciseType + "-feedback" : exerciseType === "vocab" && vocabReady ? "vocab-ready" : null;
+  useEffect(() => {
+    if (!guidesOn || !childId) { setGuide(null); return; }
+    const seen = seenGuides(session, childId);
+    const forTab = onExercise && phase !== "draft" ? null : guideToShow(exerciseType, seen, learnerCreatedAt);
+    setGuide(forTab || (moment ? guideToShow(moment, seen, learnerCreatedAt) : null));
+  }, [guidesOn, childId, exerciseType, phase, moment, guidesClosed]);
+  function closeGuide(){
+    if (guide) {
+      markGuideSeen(session, childId, guide.id);
+      // With practice already open, the vocabulary tab's guide has just said it.
+      if (guide.id === "vocab" && vocabReady) markGuideSeen(session, childId, "vocab-ready");
+    }
+    setGuide(null);
+    setGuidesClosed((n) => n + 1);
+  }
+  const tabGuide = FEATURE_GUIDES.find((g) => g.tab === exerciseType);
   // Live testing found this defaulting to the literal id "exam" ("College /
   // Exam Prep") whenever a child had no interests selected yet, regardless
   // of age tier — INTERESTS_BY_TIER doesn't even offer that option below
@@ -7207,7 +7245,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
       {exerciseType === "games" ? (
         <GamesHub plan={plan} country={country} tier={tier} childId={childId} session={session} backendLive={backendLive} />
       ) : exerciseType === "vocab" ? (
-        <VocabularyBank session={session} childId={childId} backendLive={backendLive} onSeePlans={onSeePlans} displayName={displayName} />
+        <VocabularyBank session={session} childId={childId} backendLive={backendLive} onSeePlans={onSeePlans} displayName={displayName} onPracticeReady={setVocabReady} />
       ) : phase === "done" ? (
         // Once feedback is in, this stops being two things happening side by
         // side (compose here, watch for results there) and becomes one thing

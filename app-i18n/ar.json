@@ -765,6 +765,22 @@
   "Got it": "فهمت",
   "Start Writing": "ابدأ الكتابة",
   "How this works": "كيف يعمل هذا",
-  "Guide me step by step": "أرشدني خطوة بخطوة"
+  "Guide me step by step": "أرشدني خطوة بخطوة",
+  "Your first feedback": "أول ملاحظات لك",
+  "Start with what worked in your writing. Keep doing it.": "ابدأ بما نجح في كتابتك، واستمر عليه.",
+  "Pick up one thing to try in your next piece.": "خذ شيئًا واحدًا لتجرّبه في كتابتك القادمة.",
+  "Open the rest": "افتح الباقي",
+  "Tap a section to open it. After you close this, press View feedback to come back.": "اضغط على أي قسم لفتحه. بعد الإغلاق اضغط «عرض الملاحظات» للعودة.",
+  "Your first reading results": "أول نتائج قراءة لك",
+  "Your score": "درجتك",
+  "See how many you got right, then check each question to find out why.": "اطّلع على عدد إجاباتك الصحيحة، ثم راجع كل سؤال لتعرف السبب.",
+  "What to try next": "ما تجرّبه بعد ذلك",
+  "Read your next step before you start another passage. View feedback brings you back here.": "اقرأ خطوتك التالية قبل أن تبدأ نصًّا آخر. يعيدك «عرض الملاحظات» إلى هنا.",
+  "Word practice is open": "التدرّب على الكلمات متاح الآن",
+  "You have enough words": "أصبح لديك ما يكفي من الكلمات",
+  "You can now practise them with flashcards, a quiz or Word Dash.": "يمكنك الآن التدرّب عليها بالبطاقات أو الاختبار أو Word Dash.",
+  "Watch the bars fill": "شاهد الأشرطة وهي تمتلئ",
+  "Each word moves from New to Know it as you get it right.": "تنتقل كل كلمة من «جديدة» إلى «أعرفها» كلما أجبت صحيحًا.",
+  "View feedback": "عرض الملاحظات"
  }
 }
