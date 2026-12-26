@@ -13,6 +13,8 @@ test("a rewrite that drops the child's I, or changes a number or unit of time, i
   assert.ok(!changesVoiceOrFacts("After 1 hour Mixor wrote down 4 senses", "After one hour, Mixor wrote down four senses"));
   assert.ok(!changesVoiceOrFacts("After fifteen minutes later, I was done", "Fifteen minutes later, I was done"));
   assert.ok(!changesVoiceOrFacts("forty year's ago", "forty years ago"));
+  assert.ok(changesVoiceOrFacts("the imapct made me confused", "The impact made me confused because I will explain what it was."));
+  assert.ok(!changesVoiceOrFacts("i will tell my mum", "I will tell my mum."));
   const grow = (quote, revision) => ({ type: "grow", quote, revision });
   const parsed = dropChangedRevisions({ highlights: [grow("I ran", "The pupil ran."), grow("it were big", "It was big."), grow("a a dog", "a dog")] });
   assert.deepEqual(parsed.highlights.map((h) => h.quote), ["it were big", "a a dog"]);

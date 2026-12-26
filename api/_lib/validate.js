@@ -515,8 +515,11 @@ function factsIn(text) {
   for (const m of t.matchAll(/\b(second|minute|hour|day|week|month|year)(?:'s|s'|s)\b/g)) out.add(m[1]);
   return out;
 }
+// A "fix" that is really a plan ("because I will explain what it was", found live) would be pasted into their story.
+const PLAN_NOT_WRITING = /\bI(?: will|'ll| am going to|'m going to) (?:add|explain|describe|say|include|tell)\b/i;
 function changesVoiceOrFacts(quote, revision) {
   const plain = (s) => String(s).replace(/[\u2018\u2019]/g, "'");
+  if (PLAN_NOT_WRITING.test(plain(revision)) && !PLAN_NOT_WRITING.test(plain(quote))) return true;
   if (FIRST_PERSON.test(plain(quote)) && !FIRST_PERSON.test(plain(revision))) return true;
   const kept = factsIn(revision);
   return [...factsIn(quote)].some((f) => !kept.has(f) && !new RegExp("\\b" + f + "\\b", "i").test(revision));

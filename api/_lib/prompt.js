@@ -87,9 +87,11 @@ function targetsClause(targetNames) {
 const KEEP_VOICE = ' Keep the student\'s own voice and facts: the same narrator (if they wrote "I", the rewrite says "I" - never "the pupil" or "the student"), the same tense unless the tense is the error, and the same names, numbers, times and events, even where you would have chosen differently.';
 // Stories and personal writing: the reasons and feelings are the child's to supply, not ours.
 const NO_INVENTION = ' Never make up a reason, feeling, detail or event they did not write (for example, do not turn "my dog is brown" into "I like my dog because he is brown").';
+// A suggested fix is pasted into the child's story, so it has to read as writing, not as a plan.
+const FINISHED_FIX = ' Each "revision" must read as finished writing they could keep, never a note or a plan (never "I will add..." or "because I will explain..."). If the improvement needs something only they know, the revision fixes only the wording and the note asks them for it.';
 const isFormalPiece = (tier, genre) => { const g = resolveGenre(genre, tier); return (tier === "middle" || tier === "high") && (g === "analytical" || g === "persuasive"); };
 function revisionToneClause(tier, genre) {
-  if (!isFormalPiece(tier, genre)) return KEEP_VOICE + NO_INVENTION;
+  if (!isFormalPiece(tier, genre)) return KEEP_VOICE + NO_INVENTION + FINISHED_FIX;
   return KEEP_VOICE + ` This is formal ${resolveGenre(genre, tier)} writing - "revision" must keep a formal academic register and must NOT contain any interest-based analogy at all, in ANY phrasing ("like how I...", "similar to how...", "just like...", or otherwise) — a retest of this rule caught the model swapping first-person "like how I" for third-person "similar to how [interest]", which still inserts an out-of-place analogy into a formal essay. "revision" should read as pure academic argument/analysis, with zero comparison to the student's stated interest. The interest-based analogy belongs ONLY in the separate "grow" field below, which is explicitly asked to use one.`;
 }
 
