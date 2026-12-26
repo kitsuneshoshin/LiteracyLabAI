@@ -2,6 +2,10 @@
 
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+## 2026-12-27
+
+- Writing feedback: suggested rewrites now keep the child's own voice and facts (a story told as "I" stays "I"; numbers and times are not changed). A curriculum skill is named only when the writing shows it, game-style comparisons and closing lines about examiners or teachers are gone, and a few-word or keyboard-mash entry is asked for more before marking, without using another go.
+
 ## 2026-12-22
 
 - Three more first-time guides: one over the first writing feedback, one over the first reading results, and one when word practice unlocks (4 words). Escape closes only the guide, not the feedback behind it. The "View feedback" button is now translated too.

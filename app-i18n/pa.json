@@ -494,6 +494,7 @@
   "Free monthly submission limit reached.": "ਮਹੀਨਾਵਾਰ ਮੁਫ਼ਤ ਸਬਮਿਸ਼ਨ ਦੀ ਹੱਦ ਪੂਰੀ ਹੋ ਗਈ ਹੈ।",
   "This writing prompt has already been submitted.": "ਇਹ ਲਿਖਣ ਵਿਸ਼ਾ ਪਹਿਲਾਂ ਹੀ ਜਮ੍ਹਾਂ ਕੀਤਾ ਜਾ ਚੁੱਕਾ ਹੈ।",
   "This reading passage has already been submitted.": "ਇਹ ਪੜ੍ਹਨ ਵਾਲਾ ਅੰਸ਼ ਪਹਿਲਾਂ ਹੀ ਜਮ੍ਹਾਂ ਕੀਤਾ ਜਾ ਚੁੱਕਾ ਹੈ।",
+  "Write a bit more before sending: we need at least {n0} words to give useful feedback. Nothing extra has been used.": "ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਥੋੜ੍ਹਾ ਹੋਰ ਲਿਖੋ: ਲਾਭਦਾਇਕ ਫੀਡਬੈਕ ਦੇਣ ਲਈ ਸਾਨੂੰ ਘੱਟੋ-ਘੱਟ {n0} ਸ਼ਬਦ ਚਾਹੀਦੇ ਹਨ। ਕੁਝ ਵੀ ਵਾਧੂ ਨਹੀਂ ਵਰਤਿਆ ਗਿਆ।",
   "Submission exceeds the {n0}-character limit for this grade.": "ਸਬਮਿਸ਼ਨ ਇਸ ਜਮਾਤ ਦੀ {n0} ਅੱਖਰਾਂ ਦੀ ਹੱਦ ਤੋਂ ਵੱਧ ਹੈ।",
   "Learner not found for this account.": "ਇਸ ਖਾਤੇ ਵਿੱਚ ਵਿਦਿਆਰਥੀ ਨਹੀਂ ਮਿਲਿਆ।",
   "True, false or not given": "ਸਹੀ, ਗਲਤ ਜਾਂ ਦਿੱਤਾ ਨਹੀਂ ਗਿਆ",

@@ -58,6 +58,16 @@ function assessLength({ text, tier, country, gradeLabel, quick }) {
   };
 }
 
+// Too little to say anything useful about: a few words, a repeated word or a keyboard mash. Checked before any AI call,
+// so the learner is asked to write more instead of being given feedback invented around nothing. Deliberately low: a
+// real attempt, however weak or badly spelt, gets through.
+const MIN_TO_MARK = { early: 3, elementary: 8, middle: 8, high: 8 };
+const isMash = (w) => w.length > 24 || (w.length > 3 && !/[aeiouy0-9]/i.test(w) && /^[a-z]+$/i.test(w)) || /qwert|asdf|zxcv|hjkl/i.test(w);
+function tooLittleToMark(text, tier) {
+  const min = MIN_TO_MARK[tier] || MIN_TO_MARK.elementary;
+  return effectiveWordCount(wordsIn(text).filter((w) => !isMash(w))) < min ? min : 0;
+}
+
 // Prompt text, built from the real numbers so the model cannot guess.
 function lengthClause(a) {
   if (a.level === "ok") return "";
@@ -149,4 +159,4 @@ function calibrateWriting(parsed, { text, tier, country, gradeLabel, capabilitie
   return a;
 }
 
-module.exports = { repairExamEvidence, quickTarget, assessLength, lengthClause, calibrateWriting, calibrateBands, calibrateScore, applyCorrections, growDevelops, effectiveWordCount, wordsIn, LEVELS };
+module.exports = { tooLittleToMark, repairExamEvidence, quickTarget, assessLength, lengthClause, calibrateWriting, calibrateBands, calibrateScore, applyCorrections, growDevelops, effectiveWordCount, wordsIn, LEVELS };

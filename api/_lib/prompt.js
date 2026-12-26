@@ -19,17 +19,18 @@ const CONFIDENCE_NOTE = {
 };
 
 const MOTIVATION_NOTE = {
-  grades: "Their stated goal is school grades and exams — close the Grow by connecting it to what an examiner or grader would specifically reward.",
-  enjoyment: "Their stated goal is personal enjoyment — close the Grow by connecting it to what makes the piece more fun or engaging to read, not exam performance.",
-  competition: "Their stated goal is competition or test prep — close the Grow by connecting it to the kind of polish that separates a strong entry from a winning one.",
+  grades: "Their stated goal is school grades and exams — when choosing the Grow, pick the step an examiner or grader would specifically reward.",
+  enjoyment: "Their stated goal is personal enjoyment — when choosing the Grow, pick the step that makes the piece more fun or engaging to read.",
+  competition: "Their stated goal is competition or test prep — when choosing the Grow, pick the step that would most lift a strong entry.",
 };
+const NO_CLOSING_LINE = "Let that goal shape WHICH step you choose. Do not add a closing sentence about it: no line about what an examiner, grader, teacher, reader or judge would reward or love to see.";
 
 // For the youngest learners the goal notes change: a six-year-old is not working towards "exams", so the Grow is tied to
 // what their teacher would love to see, in plain words, and the exam words (grader, examiner, marks...) are kept out.
 const EARLY_MOTIVATION_NOTE = {
-  grades: "Their stated goal is doing well at school. Close the Grow by saying what their teacher would love to see in a finished piece, in plain words a young child knows. Do not use the words grader, examiner, marks, exam or assessment.",
+  grades: "Their stated goal is doing well at school. When choosing the Grow, pick the step that would help most with school writing. Do not use the words grader, examiner, marks, exam or assessment.",
   enjoyment: MOTIVATION_NOTE.enjoyment,
-  competition: "Their stated goal is to do their very best. Close the Grow with one friendly tip that would make this their best piece yet. Do not use exam, test or competition words.",
+  competition: "Their stated goal is to do their very best. When choosing the Grow, pick the step that would make this their best piece yet. Do not use exam, test or competition words.",
 };
 const EARLY_VOICE = "LANGUAGE FOR THIS AGE: write the Glow, the Grow and every explanation for a child of 5 to 7. Use everyday words and short sentences. Say 'your teacher' or 'a reader', never 'grader', 'examiner', 'marker' or 'assessor'. Curriculum standard names are still quoted exactly as given.";
 // Ages 8 to 10 get the same plain goal notes: "graders" and "examiners" mean nothing to a child writing a story, and a parent
@@ -38,7 +39,7 @@ const ELEMENTARY_VOICE = "LANGUAGE FOR THIS AGE: write for a child of 8 to 10, i
 function motivationNote(motivation, tier) {
   const plain = tier === "early" || tier === "elementary";
   const table = plain ? EARLY_MOTIVATION_NOTE : MOTIVATION_NOTE;
-  return (table[motivation] || "") + (tier === "early" ? "\n" + EARLY_VOICE : tier === "elementary" ? "\n" + ELEMENTARY_VOICE : "");
+  return (table[motivation] ? table[motivation] + " " + NO_CLOSING_LINE : "") + (tier === "early" ? "\n" + EARLY_VOICE : tier === "elementary" ? "\n" + ELEMENTARY_VOICE : "");
 }
 
 // How far the student's interest may shape the feedback. It had been asked for in every field, which produced forced
@@ -46,15 +47,17 @@ function motivationNote(motivation, tier) {
 // Now it is a garnish, used only when it genuinely makes the idea clearer, and never for the youngest learners.
 function analogyRule(tier, interest) {
   if (tier === "early") return "INTEREST: do not compare anything to the student's interest anywhere in the feedback. Keep the Grow one plain, friendly tip and every vocabulary example about everyday life or school.";
-  return `INTEREST (${interest}): use it for at most ONE short comparison in the whole feedback, and only when it is accurate and makes the idea clearer to someone who does not share the interest. Leave it out when it is forced or only works as a pun. Never explain a word, a skill or a mistake in programming or game terms unless the student's own piece is about that.`;
+  return `INTEREST (${interest}): use it for at most ONE short comparison in the whole feedback, and only when it is accurate and makes the idea clearer to someone who does not share the interest. Most next steps need none: leave it out unless it names something specific from the interest that works the same way. Never compare writing to levels, bosses, points, power-ups or lines of code. Never explain a word, a skill or a mistake in programming or game terms unless the student's own piece is about that.`;
 }
 
-function standardsClause(country, tier, gradeLabel) {
+const HONEST_STANDARD = " Name it ONLY if the words you quote really demonstrate it. If the piece does not show it, or gets it wrong (for example praising sentence structure on a run-on sentence, or spelling and punctuation conventions on a piece with errors in them), name no curriculum skill at all and simply say what works.";
+function standardsClause(country, tier, gradeLabel, kind) {
+  const honest = kind === "writing" ? HONEST_STANDARD : "";
   const standards = standardsFor(country, tier, gradeLabel);
   if (standards) {
-    return `This region's curriculum for this tier is individually mapped to real standards. Cite ONE of these specific standards by name in the Glow, verbatim: ${standards.join(" | ")}. Do not invent a different code.`;
+    return `This region's curriculum for this tier is individually mapped to real standards. Cite ONE of these specific standards by name in the Glow, verbatim: ${standards.join(" | ")}. Do not invent a different code.${honest}`;
   }
-  return `This region (${country}) has not yet been mapped to individual standard codes for this tier. Reference "${curriculumLabel(country)}" in general terms in the Glow — do NOT invent a specific standard code, grade-level number, or content-domain letter that hasn't been given to you.`;
+  return `This region (${country}) has not yet been mapped to individual standard codes for this tier. Reference "${curriculumLabel(country)}" in general terms in the Glow — do NOT invent a specific standard code, grade-level number, or content-domain letter that hasn't been given to you.${honest}`;
 }
 
 // Tells the model which named skill areas it may tag the Glow/Grow against.
@@ -81,14 +84,16 @@ function targetsClause(targetNames) {
 // into a formal essay (e.g. a Grade 11 essay's "revision" reading "...like
 // how I see trends in technology use among my friends" mid-sentence) -
 // found live when testing the revision feature across tiers.
-function revisionToneClause(tier) {
-  if (tier !== "middle" && tier !== "high") return "";
-  return ` This student writes in a formal, third-person academic register (no "I"/personal asides) - "revision" must match that same formal register exactly and must NOT contain any interest-based analogy at all, in ANY phrasing ("like how I...", "similar to how...", "just like...", or otherwise) — a retest of this rule caught the model swapping first-person "like how I" for third-person "similar to how [interest]", which still inserts an out-of-place analogy into a formal essay. "revision" should read as pure academic argument/analysis, with zero comparison to the student's stated interest. The interest-based analogy belongs ONLY in the separate "grow" field below, which is explicitly asked to use one.`;
+const KEEP_VOICE = ' Keep the student\'s own voice and facts: the same narrator (if they wrote "I", the rewrite says "I" - never "the pupil" or "the student"), the same tense unless the tense is the error, and the same names, numbers, times and events, even where you would have chosen differently.';
+const isFormalPiece = (tier, genre) => { const g = resolveGenre(genre, tier); return (tier === "middle" || tier === "high") && (g === "analytical" || g === "persuasive"); };
+function revisionToneClause(tier, genre) {
+  if (!isFormalPiece(tier, genre)) return KEEP_VOICE;
+  return KEEP_VOICE + ` This is formal ${resolveGenre(genre, tier)} writing - "revision" must keep a formal academic register and must NOT contain any interest-based analogy at all, in ANY phrasing ("like how I...", "similar to how...", "just like...", or otherwise) — a retest of this rule caught the model swapping first-person "like how I" for third-person "similar to how [interest]", which still inserts an out-of-place analogy into a formal essay. "revision" should read as pure academic argument/analysis, with zero comparison to the student's stated interest. The interest-based analogy belongs ONLY in the separate "grow" field below, which is explicitly asked to use one.`;
 }
 
-function highlightsClause(tier) {
+function highlightsClause(tier, genre) {
   return `You must also return "highlights": short fragments copied EXACTLY, character-for-character (including any spelling or grammar mistakes — do not correct them), from the student's submitted text above. Each one is tagged "glow" (something that worked) or "grow" (something to improve), with a short note explaining why. Return as many genuine highlights as the piece actually supports — a short or thin piece (under about 60 words) may only have 2-3 real things to point to, but a longer or richer piece should get more: as a guide, about one genuine highlight for every 30-40 words, up to 10, with BOTH glows and grows wherever the piece honestly has both, so a student with a lot going on in their writing actually sees that reflected rather than being capped at just one or two of each. Never invent a marginal or repetitive highlight just to hit a higher count — only real, distinct things worth pointing out, spread across both glow and grow where the piece genuinely has both.
-For every "grow" highlight, also include a "revision" field: rewrite that exact fragment to actually apply the suggested improvement, in language this student would plausibly write themselves (same vocabulary level, same voice) — not a generic example, a rewrite of THEIR sentence. Omit "revision" entirely for "glow" highlights (there's nothing to fix).${revisionToneClause(tier)}
+For every "grow" highlight, also include a "revision" field: rewrite that exact fragment to actually apply the suggested improvement, in language this student would plausibly write themselves (same vocabulary level, same voice) — not a generic example, a rewrite of THEIR sentence. Omit "revision" entirely for "glow" highlights (there's nothing to fix).${revisionToneClause(tier, genre)}
 IMPORTANT: "revision" is spliced into the story in place of "quote" and NOTHING else — every other sentence in the story, whether right next to the quote or several sentences away, stays exactly as the student wrote it. So "revision" must NEVER repeat or restate wording that already appears ANYWHERE ELSE in the student's text, even if your suggestion is to join two sentences with a conjunction — that other sentence is still there and will now appear twice. Wrong example: story "The dog ran fast. It saw a cat.", quote "It saw a cat.", suggestion "join with 'and'", revision "The dog ran fast and saw a cat." — this restates "The dog ran fast" (a DIFFERENT sentence, already elsewhere in the story), so the final story reads "The dog ran fast. The dog ran fast and saw a cat." (duplicated) once spliced in. Right way to handle a joining suggestion: revise the quote itself to start with the conjunction, e.g. revision "And it saw a cat." — every other sentence stays untouched and the joined feel still comes through.
 Every highlight's "quote" must be a real substring that appears verbatim in the submitted text — never paraphrase or reconstruct a quote from memory.`;
 }
@@ -208,7 +213,7 @@ function frameworkClause({ tier, genre }) {
   const fw = frameworkForGenre(resolvedGenre, tier);
   if (!fw) return "";
   return `\n\nFRAMEWORK SPOTLIGHT (required): Teach the student the "${fw.name}" framework, a genuinely well-known ${resolvedGenre} writing technique — you are given its exact name and definition, do not alter or re-explain it yourself: "${fw.description}"
-Find ONE real fragment (a sentence or short passage) FROM THE STUDENT'S OWN SUBMITTED TEXT ABOVE where "${fw.name}" genuinely applies, and quote it EXACTLY, verbatim, in a "quote" field. Then, in a "revision" field, rewrite that exact fragment so it actually demonstrates "${fw.name}" being applied to THEIR writing — a real improvement to something they actually wrote, never an unrelated invented example. If the framework has named parts (like PEEL's Point/Evidence/Explain/Link), label each part inline in the revision so the structure is visible, e.g. "Point: ... Evidence: ... Explain: ... Link: ..."; if it doesn't (like Show, Don't Tell), just apply the technique directly, no labels needed.${revisionToneClause(tier)}
+Find ONE real fragment (a sentence or short passage) FROM THE STUDENT'S OWN SUBMITTED TEXT ABOVE where "${fw.name}" genuinely applies, and quote it EXACTLY, verbatim, in a "quote" field. Then, in a "revision" field, rewrite that exact fragment so it actually demonstrates "${fw.name}" being applied to THEIR writing — a real improvement to something they actually wrote, never an unrelated invented example. If the framework has named parts (like PEEL's Point/Evidence/Explain/Link), label each part inline in the revision so the structure is visible, e.g. "Point: ... Evidence: ... Explain: ... Link: ..."; if it doesn't (like Show, Don't Tell), just apply the technique directly, no labels needed.${revisionToneClause(tier, genre)}
 Put this in a "frameworkTip" field with "name" set to exactly "${fw.name}", "quote" set to that verbatim fragment, and "revision" set to the rewritten version.`;
 }
 
@@ -218,9 +223,9 @@ Put this in a "frameworkTip" field with "name" set to exactly "${fw.name}", "quo
 // is the complete, corrected version beside it. It must stay THEIR piece (same
 // ideas, order and voice), because a rewrite that invents new content stops
 // being coaching and starts being someone else's work.
-function revisedStoryClause(tier, withSpellingList, assessment, origWords, standalone = false) {
-  const register = (tier === "middle" || tier === "high")
-    ? " Keep a formal, third-person academic register with no personal asides and no analogies."
+function revisedStoryClause(tier, withSpellingList, assessment, origWords, standalone = false, genre) {
+  const register = isFormalPiece(tier, genre)
+    ? " Keep a formal academic register with no personal asides and no analogies."
     : tier === "early"
       ? " Keep the sentences short and simple, at the level a child this age could write themselves."
       : " Keep the vocabulary and sentence length at a level this student could plausibly write.";
@@ -230,7 +235,7 @@ function revisedStoryClause(tier, withSpellingList, assessment, origWords, stand
     : `Their piece is short for this level, so DEVELOP it where it helps: explain and support the points they already made (the reason behind a claim, a clearer explanation, or a brief general example that fits), so it reads as a fuller version of what they were saying, up to about ${lim.max} words. Do NOT change their position, add a new argument or a new character or event, and never invent statistics, named studies, quotations or personal experiences.`;
   return `
 
-REVISED RESPONSE (required): Return "revisedStory": the student's WHOLE response rewritten as a polished, corrected version of the SAME response. It must (1) fix EVERY spelling, grammar, capitalisation and punctuation error${withSpellingList ? ", including each one you list in the spelling and grammar check below" : ""}; (2) ${standalone ? "improve" : 'apply your "grow" suggestions and improve'} flow, sentence structure and word choice so it reads clearly better than the original; and (3) stay THEIR response: the same position, ideas and events in the same order. ${expand} Do not explain or comment on the changes. Keep their paragraph breaks.${register} Return plain text only.`;
+REVISED RESPONSE (required): Return "revisedStory": the student's WHOLE response rewritten as a polished, corrected version of the SAME response. It must (1) fix EVERY spelling, grammar, capitalisation and punctuation error${withSpellingList ? ", including each one you list in the spelling and grammar check below" : ""}; (2) ${standalone ? "improve" : 'apply your "grow" suggestions and improve'} flow, sentence structure and word choice so it reads clearly better than the original; and (3) stay THEIR response: the same position, ideas and events in the same order. ${expand} Do not explain or comment on the changes. Keep their paragraph breaks.${register} ${KEEP_VOICE} Return plain text only.`;
 }
 
 // A dedicated, always-shown spelling/grammar check - separate from the
@@ -268,7 +273,7 @@ function workedExample({ score = true, spelling = true, deep = false } = {}) {
 Student text fragment: "...the dark forest was really scary and the trees looked spooky..."
 {
   "glow": "You built real tension with \\"the dark forest was really scary.\\" That's exactly the kind of description Year 4 fronted-adverbial work is aiming for.",
-  "grow": "Try opening that sentence with a fronted adverbial instead: \\"Without warning, the dark forest grew scary.\\" Think of it like a rocket's countdown. The delay before the reveal makes the moment land harder. That's the kind of detail that makes a story fun to reread.",
+  "grow": "Try opening that sentence with a fronted adverbial instead: \\"Without warning, the dark forest grew scary.\\" The short wait before the reveal makes the moment land harder.",
   "vocab": [
     { "term": "ominous", "definition": "giving the feeling that something bad is about to happen, like storm clouds before a launch", "example": "The ominous rumble of the engines meant launch was minutes away." },
     { "term": "murmur", "definition": "a soft, low sound, like mission control talking quietly in the background", "example": "A murmur ran through mission control as the countdown began." }
@@ -288,7 +293,7 @@ ${score ? `  "overallScore": 6,
     { "quote": "the trees looked spooky", "type": "punctuation", "correction": "the trees looked spooky." }
   ]` : ""}
 }
-Notice: the glow quotes the student's actual words, the standard is named naturally (not bolted on), the analogy is concrete, vocab defs are one plain sentence each, glowTarget/growTarget are copied verbatim from the given list, each highlight's "quote" is an exact substring of the student's text (typos and all) rather than a paraphrase, the "grow" highlight's "revision" is that same fragment actually rewritten — not restated advice, a real rewrite the student could paste straight into their story (this tiny fragment only genuinely supports 2 highlights — a full-length piece should return more, scaling with how much real material it actually offers, not capped at this example's count) — frameworkTip.quote is a real, verbatim fragment of the student's OWN submission and frameworkTip.revision is that same fragment actually rewritten to demonstrate the framework, with each named part of the framework clearly labelled where the framework has them${score ? ", overallScore/scoreReason judge the WHOLE piece (here, real punctuation gaps pulled the score down even though the single \"grow\" above only called out one sentence)" : ""}${spelling ? ", and spellingGrammarTotal/spellingGrammar is a genuinely separate mechanical pass — real errors only, spellingGrammarTotal is the HONEST total even when it's higher than the 8 actually listed, and both are 0/empty when the piece is clean, never invented to pad the list" : ""}. Match that bar exactly for the real student below — every claim must be traceable to what they actually wrote/answered.`;
+Notice: the glow quotes the student's actual words, the standard is named naturally and only because the quoted words really show it, the grow says exactly what to change with no closing remark, vocab defs are one plain sentence each, glowTarget/growTarget are copied verbatim from the given list, each highlight's "quote" is an exact substring of the student's text (typos and all) rather than a paraphrase, the "grow" highlight's "revision" is that same fragment actually rewritten — not restated advice, a real rewrite the student could paste straight into their story (this tiny fragment only genuinely supports 2 highlights — a full-length piece should return more, scaling with how much real material it actually offers, not capped at this example's count) — frameworkTip.quote is a real, verbatim fragment of the student's OWN submission and frameworkTip.revision is that same fragment actually rewritten to demonstrate the framework, with each named part of the framework clearly labelled where the framework has them${score ? ", overallScore/scoreReason judge the WHOLE piece (here, real punctuation gaps pulled the score down even though the single \"grow\" above only called out one sentence)" : ""}${spelling ? ", and spellingGrammarTotal/spellingGrammar is a genuinely separate mechanical pass — real errors only, spellingGrammarTotal is the HONEST total even when it's higher than the 8 actually listed, and both are 0/empty when the piece is clean, never invented to pad the list" : ""}. Match that bar exactly for the real student below — every claim must be traceable to what they actually wrote/answered.`;
 }
 
 function successCriteria(tier, { includeFramework, includeScore, includeSpelling, genre } = {}) {
@@ -296,13 +301,13 @@ function successCriteria(tier, { includeFramework, includeScore, includeSpelling
   const fw = includeFramework ? frameworkFor(genre, tier) : null;
   return `Before you respond, check your own draft against these pass/fail criteria — if any fail, revise before sending:
 1. The glow names something concrete the student actually wrote or answered (quote a short fragment) — not a generic compliment that could apply to any submission.
-2. The glow's curriculum reference is either the exact standard you were given, or (if none was given) a general curriculum phrase — never an invented code.
-3. The grow names exactly ONE step, uses the student's stated interest as a real, concrete analogy only where an accurate, natural one exists (never forced, and none for a very short piece), and ends with the motivation-appropriate line.
+2. Any curriculum reference in the glow is one you were given (or, if none was given, a general curriculum phrase), never an invented code, and it is truly shown by what the student did.
+3. The grow names exactly ONE step, uses the student's stated interest as a real, concrete analogy only where an accurate, natural one exists (never forced, and none for a very short piece), says where to apply it, and has no closing remark about examiners, teachers or readers.
 4. Count the words per sentence across your glow and grow COMBINED, and average it — it must be UNDER ${cap} words per sentence for this age tier. Short, plain sentences. This is checked mechanically, so if a sentence is running long, split it into two rather than adding a comma clause.
 5. The vocab array has EXACTLY two entries, no more and no fewer. Both vocab definitions are one plain sentence each with no comparison to the student's interest, and each has an "example" sentence that actually uses the term correctly (not just repeats the definition).
 6. glowTarget and growTarget are copied EXACTLY, character-for-character, from the provided list of skill area names — not paraphrased, shortened, or invented.
 7. Every highlight's "quote" is an exact, verbatim substring you can point to in the submitted text above — not a cleaned-up or paraphrased version of it.
-8. Every "grow" highlight has a "revision" that is an actual rewrite of its quote (different wording, applying the fix) — never the same text repeated, and never just advice about the quote instead of a rewrite of it.${(tier === "middle" || tier === "high") ? '\n9. Every "revision" reads as a natural continuation of this student\'s own formal, third-person essay — pure academic argument, with NO interest-based analogy dropped into the revision text itself in any phrasing ("like how I...", "similar to how...", "just like...", etc). That framing belongs only in the "grow" field.' : ""}${fw ? `\n10. frameworkTip.name is EXACTLY "${fw.name}", copied verbatim; frameworkTip.quote is an exact, verbatim substring of the submitted text above (not a paraphrase); and frameworkTip.revision is a genuine rewrite of that exact quote (different wording, actually applying "${fw.name}") — never the same text repeated, never an unrelated invented example.` : ""}${includeScore ? '\n11. overallScore is an integer 1-10 (never a string, never out of range) judging the WHOLE piece, not just the one glow/grow — if it disagrees with how positive the glow/grow read, that\'s fine and expected, since the score is the more critical, whole-piece judgement. scoreReason names a real pattern across the piece, not just a restatement of the single "grow" detail.' : ""}${includeSpelling ? '\n12. spellingGrammar contains only real errors (each "quote" a verbatim substring, each "correction" that same fragment with just the error fixed) — an empty array if the piece is genuinely clean, never a fabricated error to avoid returning an empty list, and never a stylistic choice mislabelled as a mistake. spellingGrammarTotal is the TRUE count of real errors, never silently capped to match the list length when there are genuinely more than 8.' : ""}`;
+8. Every "grow" highlight has a "revision" that is an actual rewrite of its quote (different wording, applying the fix) — never the same text repeated, and never just advice about the quote instead of a rewrite of it.${isFormalPiece(tier, genre) ? '\n9. Every "revision" reads as a natural continuation of this student\'s own formal essay — pure academic argument, with NO interest-based analogy dropped into the revision text itself in any phrasing ("like how I...", "similar to how...", "just like...", etc). That framing belongs only in the "grow" field.' : ""}${fw ? `\n10. frameworkTip.name is EXACTLY "${fw.name}", copied verbatim; frameworkTip.quote is an exact, verbatim substring of the submitted text above (not a paraphrase); and frameworkTip.revision is a genuine rewrite of that exact quote (different wording, actually applying "${fw.name}") — never the same text repeated, never an unrelated invented example.` : ""}${includeScore ? '\n11. overallScore is an integer 1-10 (never a string, never out of range) judging the WHOLE piece, not just the one glow/grow — if it disagrees with how positive the glow/grow read, that\'s fine and expected, since the score is the more critical, whole-piece judgement. scoreReason names a real pattern across the piece, not just a restatement of the single "grow" detail.' : ""}${includeSpelling ? '\n12. spellingGrammar contains only real errors (each "quote" a verbatim substring, each "correction" that same fragment with just the error fixed) — an empty array if the piece is genuinely clean, never a fabricated error to avoid returning an empty list, and never a stylistic choice mislabelled as a mistake. spellingGrammarTotal is the TRUE count of real errors, never silently capped to match the list length when there are genuinely more than 8.' : ""}`;
 }
 
 // part: undefined = everything in one prompt. For Premium the answer is asked as three prompts at once (see
@@ -329,8 +334,8 @@ function buildWritingPrompt({ tier, country, gradeLabel, interest, confidenceWri
   const wantsLevels = !(caps.examTechnique && examTechniqueSupported(tier)) && Array.isArray(targets) && targets.length > 0;
   // The reply's fields, one entry each, so the shape stays valid JSON whichever are asked for.
   const shapeEntries = [
-    `  "glow": "1-2 sentences of specific, genuine praise tied to something the student actually did in this text and to the curriculum standard noted above."`,
-    `  "grow": "1-2 sentences naming ONE specific, actionable next step scaled to this student's zone of proximal development — not a laundry list. Where an accurate, natural one exists, weave in an analogy drawn from their stated interest (${interest}) to make the concept concrete; if it would be forced or inaccurate, leave the analogy out. End with the motivation-appropriate closing line."`,
+    `  "glow": "1-2 sentences of specific, genuine praise tied to something the student actually did in this text, naming the curriculum skill only if the quoted words really show it."`,
+    `  "grow": "1-2 sentences naming ONE specific, actionable next step scaled to this student's zone of proximal development — not a laundry list. Where an accurate, natural one exists, weave in an analogy drawn from their stated interest (${interest}) to make the concept concrete; if it would be forced or inaccurate, leave the analogy out. Say what to do and where in their piece to do it, with no closing remark."`,
     `  "vocab": [
     { "term": "a single word or short phrase", "definition": "a one-sentence, age-appropriate definition in plain everyday words, with no comparison to their interest", "example": "a fresh sentence using the term correctly, set in everyday life or school (their interest, ${interest}, only where it fits naturally)", "trick": "one short sentence applying the word trick to this word"${TECH.frayerShape(tier)} },
     { "term": "a second word or short phrase", "definition": "a one-sentence, age-appropriate definition in plain everyday words, with no comparison to their interest", "example": "a fresh sentence using the term correctly, set in everyday life or school (their interest, ${interest}, only where it fits naturally)", "trick": "one short sentence applying the word trick to this word"${TECH.frayerShape(tier)} }
@@ -361,14 +366,14 @@ Their stated interest for personalising feedback is: ${interest}.
 ${CONFIDENCE_NOTE[confidenceWriting] || ""}
 ${motivationNote(motivation, tier)}
 ${analogyRule(tier, interest)}
-${standardsClause(country, tier, gradeLabel)}
+${standardsClause(country, tier, gradeLabel, "writing")}
 ${targetsClause(targetNames)}
-${highlightsClause(tier)}
+${highlightsClause(tier, genre)}
 ${deepFeedbackClause(caps.deepFeedback)}${strictStandardClause(caps, "writing")}${quickPieceClause(quick, assessment)}
 ${wantsExam ? examTechniqueClause({ tier, targets, kind: "writing" }) : ""}${wantsLevels ? SL.skillLevelsClause(targets, "writing") : ""}
 ${frameworkClause({ tier, genre })}${TECH.deviceClause(genre, tier)}
 ${wantsScore ? overallScoreClause() : ""}${lengthClause(assessment)}
-${coreOnly ? "" : revisedStoryClause(tier, wantsSpelling, assessment, origWords) + (wantsModel ? RESP.responsesClause({ fw, tier, gradeLabel, country, assessment }) : "")}
+${coreOnly ? "" : revisedStoryClause(tier, wantsSpelling, assessment, origWords, false, genre) + (wantsModel ? RESP.responsesClause({ fw, tier, gradeLabel, country, assessment, formal: isFormalPiece(tier, genre) }) : "")}
 ${wantsSpelling ? spellingGrammarClause() : ""}${TECH.vocabTrickClause(tier)}${TECH.frayerClause(tier)}
 
 Read the actual submitted text closely — every point you make must be traceable to something specifically in it (quote a short fragment where useful), not a generic template response.
@@ -497,7 +502,7 @@ ${successCriteria(tier)}
 Respond with ONLY a JSON object (no markdown fences, no commentary) with exactly this shape:
 {
   "glow": "1-2 sentences of specific praise. If they got questions right, name which comprehension skill they clearly demonstrated (e.g. inference, retrieval) and tie it to the curriculum standard noted above.${zeroScoreClause(score)}",
-  "grow": "1-2 sentences on ONE specific, actionable next step. If they missed a question, point them back to the exact idea in the passage they should re-examine, without just giving away the answer outright. Use a short comparison from their stated interest (${interest}) only if it is accurate and natural, otherwise leave it out. End with the motivation-appropriate closing line.",
+  "grow": "1-2 sentences on ONE specific, actionable next step. If they missed a question, point them back to the exact idea in the passage they should re-examine, without just giving away the answer outright. Use a short comparison from their stated interest (${interest}) only if it is accurate and natural, otherwise leave it out. No closing remark.",
   "vocab": [
     { "term": "a word or phrase from the passage worth upgrading", "definition": "a one-sentence, age-appropriate definition in plain everyday words, with no comparison to their interest", "example": "a fresh sentence using the term correctly, set in everyday life or school (their interest, ${interest}, only where it fits naturally)", "trick": "one short sentence applying the word trick to this word"${TECH.frayerShape(tier)} },
     { "term": "a second word or phrase from the passage", "definition": "a one-sentence, age-appropriate definition in plain everyday words, with no comparison to their interest", "example": "a fresh sentence using the term correctly, set in everyday life or school (their interest, ${interest}, only where it fits naturally)", "trick": "one short sentence applying the word trick to this word"${TECH.frayerShape(tier)} }
@@ -703,7 +708,7 @@ They submitted this piece of writing:
 ${text}
 """
 ${lengthClause(assessment)}
-${revisedStoryClause(tier, false, assessment, origWords, true)}${wantsModel ? RESP.responsesClause({ fw, tier, gradeLabel, country, assessment }) : ""}
+${revisedStoryClause(tier, false, assessment, origWords, true, genre)}${wantsModel ? RESP.responsesClause({ fw, tier, gradeLabel, country, assessment, formal: isFormalPiece(tier, genre) }) : ""}
 
 Every claim must be traceable to what the student actually wrote. Respond with ONLY a JSON object (no markdown fences, no commentary) with exactly this shape:
 {

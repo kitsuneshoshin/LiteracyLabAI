@@ -86,7 +86,8 @@ test("for ages 5 to 7 the goal note never mentions graders, examiners or marks, 
   const common = { country: "🇬🇧 United Kingdom", gradeLabel: "Year 1", interest: "football", confidenceWriting: "growing", confidenceReading: "growing", motivation: "grades", targetNames: ["Language Conventions"], targets: [{ name: "Language Conventions", standard: "B3" }], capabilities: {} };
   const young = buildWritingPrompt({ ...common, tier: "early", prompt: "Write about a bell.", text: "I rang the tiny bell." });
   assert.ok(!/examiner or grader/i.test(young), "the exam-and-grader goal note is not used for ages 5 to 7");
-  assert.match(young, /what their teacher would love to see/);
+  assert.match(young, /help most with school writing/);
+  assert.match(young, /Do not add a closing sentence/);
   assert.match(young, /LANGUAGE FOR THIS AGE/);
   const youngComp = buildWritingPrompt({ ...common, tier: "early", motivation: "competition", prompt: "p", text: "I rang the tiny bell." });
   assert.ok(!/winning one/.test(youngComp));

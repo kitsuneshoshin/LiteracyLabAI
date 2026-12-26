@@ -502,6 +502,33 @@ function dropRestatingHighlights(parsed, submittedText) {
   return parsed;
 }
 
+// A suggested rewrite must stay the student's own story. One that drops their "I" (found live: "I opened it" came back as
+// "the pupil... they opened it") or changes a number or a unit of time ("thirty hours" became "thirty minutes") is not
+// shown. As with the other drops, only while at least two highlights remain.
+const FIRST_PERSON = /\b(i|i'm|i've|i'd|i'll|me|my|mine|we|we're|us|our)\b/i;
+const NUMBER_WORDS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+function factsIn(text) {
+  const t = String(text).toLowerCase().replace(/[\u2018\u2019]/g, "'");
+  const out = new Set();
+  for (const m of t.match(/\b\d+\b/g) || []) if (Number(m) !== 1) out.add(NUMBER_WORDS[Number(m)] || m);
+  for (const w of NUMBER_WORDS.slice(2).concat(["thirty","forty","fifty","sixty","seventy","eighty","ninety","hundred","thousand"])) if (new RegExp("\\b" + w + "\\b").test(t)) out.add(w);
+  for (const m of t.matchAll(/\b(second|minute|hour|day|week|month|year)(?:'s|s'|s)\b/g)) out.add(m[1]);
+  return out;
+}
+function changesVoiceOrFacts(quote, revision) {
+  const plain = (s) => String(s).replace(/[\u2018\u2019]/g, "'");
+  if (FIRST_PERSON.test(plain(quote)) && !FIRST_PERSON.test(plain(revision))) return true;
+  const kept = factsIn(revision);
+  return [...factsIn(quote)].some((f) => !kept.has(f) && !new RegExp("\\b" + f + "\\b", "i").test(revision));
+}
+function dropChangedRevisions(parsed) {
+  if (!parsed || !Array.isArray(parsed.highlights)) return parsed;
+  const bad = (h) => h && h.type === "grow" && typeof h.quote === "string" && typeof h.revision === "string" && changesVoiceOrFacts(h.quote, h.revision);
+  const kept = parsed.highlights.filter((h) => !bad(h));
+  if (kept.length >= 2 && kept.length < parsed.highlights.length) parsed.highlights = kept;
+  return parsed;
+}
+
 // A highlight whose "quote" is a paraphrase, not the student's own words, cannot be shown against their text. One such
 // highlight used to fail the whole response three times running (found live on a Year 11 essay: "highlights[4].quote does
 // not appear verbatim"), so it is dropped and the rest kept, as long as at least two real ones remain.
@@ -751,7 +778,8 @@ function validateFeedback(parsed, { tier, standardsList, targetNames, submittedT
 
     // A 0-correct glow can only honestly praise effort, so it cannot also tie
     // to a comprehension standard the student did not demonstrate.
-    if (readingScore !== 0 && !mentionsAStandard(parsed.glow, standardsList)) {
+    // Writing is not held to naming one: a skill the piece does not really show must not be claimed (see standardsClause).
+    if (!submittedText && readingScore !== 0 && !mentionsAStandard(parsed.glow, standardsList)) {
       issues.push("glow does not appear to reference the specific curriculum standard it was given");
     }
   }
@@ -943,4 +971,4 @@ function validateWritingPrompt(parsed, { tier, country, gradeLabel }) {
   return { ok: issues.length === 0, issues };
 }
 
-module.exports = { coerceSpellingTotal, plainStandardInGlow, coerceOverallScore, dropNonVerbatimHighlights, validateExamTechnique, repairShortAnswer, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, repairZeroScoreGlow, repairReadingExamEvidence, validateFeedback, validatePassage, validateWritingPrompt, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, stripUngrantedSections, MAX_AVG_WORDS_PER_SENTENCE };
+module.exports = { dropChangedRevisions, changesVoiceOrFacts, coerceSpellingTotal, plainStandardInGlow, coerceOverallScore, dropNonVerbatimHighlights, validateExamTechnique, repairShortAnswer, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, repairZeroScoreGlow, repairReadingExamEvidence, validateFeedback, validatePassage, validateWritingPrompt, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, stripUngrantedSections, MAX_AVG_WORDS_PER_SENTENCE };

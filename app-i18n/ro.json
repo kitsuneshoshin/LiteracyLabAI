@@ -496,6 +496,7 @@
   "Free monthly submission limit reached.": "S-a atins limita lunară de trimiteri gratuite.",
   "This writing prompt has already been submitted.": "Această temă de scriere a fost deja trimisă.",
   "This reading passage has already been submitted.": "Acest text de citit a fost deja trimis.",
+  "Write a bit more before sending: we need at least {n0} words to give useful feedback. Nothing extra has been used.": "Mai scrie puțin înainte de a trimite: avem nevoie de cel puțin {n0} cuvinte pentru un feedback util. Nu s-a consumat nimic în plus.",
   "Submission exceeds the {n0}-character limit for this grade.": "Lucrarea depășește limita de {n0} de caractere pentru această clasă.",
   "Learner not found for this account.": "Elevul nu a fost găsit în acest cont.",
   "True, false or not given": "Adevărat, fals sau nespecificat",

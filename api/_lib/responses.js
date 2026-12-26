@@ -133,12 +133,12 @@ function frameworkInfo(fw) {
 }
 
 // The prompt section.
-function responsesClause({ fw, tier, gradeLabel, country, assessment, interestNote }) {
+function responsesClause({ fw, tier, gradeLabel, country, assessment, interestNote, formal: isFormal }) {
   if (!fw) return "";
   const lim = modelLimits(assessment);
   const parts = frameworkParts(fw).map((p) => `${p.name} (${p.meaning})`).join("; ");
   const names = frameworkParts(fw).map((p) => `"${p.name}"`).join(", ");
-  const formal = tier === "middle" || tier === "high" ? " Formal, third-person academic register, no personal asides and no analogies." : " Keep it at a level a very strong student of this age could write.";
+  const formal = isFormal ? " Formal academic register, no personal asides and no analogies." : " Keep it at a level a very strong student of this age could write.";
   return `\n\nMODEL RESPONSE AND FRAMEWORK LABELS (required):
 1. "modelFramework": the best response you can write to the SAME task, so the student can learn from it - what an excellent response looks like for ${gradeLabel} in ${country} (excellent for this age, not adult-level) - written as an ordered array of consecutive segments, so the student can SEE the framework at work: { "part": one of ${names}, "text": the next words of the response (one or more whole sentences), "note": one plain sentence (under 25 words) saying how those words do that part's job }. Read in order, the segments' text IS the whole response: about ${lim.n} words in total (roughly ${lim.sentences} sentences - models tend to write too short, so err on the longer side: give each part at least ${Math.max(2, Math.ceil(lim.sentences / Math.max(1, frameworkParts(fw).length)))} full sentences), the same kind of writing as the task, clearly using "${fw.name}" (${parts}) with EVERY part present at least once, in a sensible order.${formal} Write it fresh: do not reuse the student's sentences, take a clear position that answers the task, and never invent statistics, named studies, quotations or personal experiences. Do not add a separate "modelResponse" field.
 2. "revisedFramework": the same kind of array for "revisedStory" (the student's own response, corrected and improved), so they see the framework in their OWN words. Label only parts that are genuinely present in revisedStory - never label something that is not there, and do not pad the response just to include a part. Each "text" is an EXACT copy of words in revisedStory. At least one entry.`;

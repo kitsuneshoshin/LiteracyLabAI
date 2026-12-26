@@ -116,7 +116,8 @@ test("prompt: every plan asks for the full rewrite; only Premium ties it to the 
 
 test("prompt: older learners are told to keep a formal register and the youngest to keep it simple", () => {
   const mk = (tier) => buildWritingPrompt({ tier, country: "x", gradeLabel: "g", interest: "i", prompt: "w", text: ORIGINAL, targets: [], targetNames: ["A"], genre: "narrative", capabilities: { spellingGrammar: true } });
-  assert.match(mk("high"), /formal, third-person academic register with no personal asides and no analogies/);
+  assert.doesNotMatch(mk("high"), /formal academic register/, "a story keeps its own voice at any age");
+  assert.match(mk("high"), /if they wrote "I", the rewrite says "I"/);
   assert.match(mk("early"), /sentences short and simple/);
 });
 

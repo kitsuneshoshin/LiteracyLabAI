@@ -502,6 +502,7 @@
   "Free monthly submission limit reached.": "تم الوصول إلى الحد الشهري للإرسال المجاني.",
   "This writing prompt has already been submitted.": "تم إرسال موضوع الكتابة هذا بالفعل.",
   "This reading passage has already been submitted.": "تم إرسال نص القراءة هذا بالفعل.",
+  "Write a bit more before sending: we need at least {n0} words to give useful feedback. Nothing extra has been used.": "اكتب المزيد قليلاً قبل الإرسال: نحتاج إلى {n0} من الكلمات على الأقل لتقديم ملاحظات مفيدة. لم يُستخدم أي رصيد إضافي.",
   "Submission exceeds the {n0}-character limit for this grade.": "يتجاوز العمل المرسل حد {n0} حرفًا لهذا الصف.",
   "Learner not found for this account.": "لم يتم العثور على الطالب في هذا الحساب.",
   "True, false or not given": "صحيح أو خطأ أو غير مذكور",

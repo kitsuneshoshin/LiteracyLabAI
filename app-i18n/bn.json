@@ -494,6 +494,7 @@
   "Free monthly submission limit reached.": "মাসিক বিনামূল্যের জমার সীমা শেষ হয়েছে।",
   "This writing prompt has already been submitted.": "এই লেখার বিষয়টি ইতিমধ্যে জমা দেওয়া হয়েছে।",
   "This reading passage has already been submitted.": "এই পড়ার অংশটি ইতিমধ্যে জমা দেওয়া হয়েছে।",
+  "Write a bit more before sending: we need at least {n0} words to give useful feedback. Nothing extra has been used.": "পাঠানোর আগে আরও একটু লিখুন: কার্যকর মতামত দিতে আমাদের অন্তত {n0}টি শব্দ দরকার। অতিরিক্ত কিছু খরচ হয়নি।",
   "Submission exceeds the {n0}-character limit for this grade.": "জমা দেওয়া কাজ এই শ্রেণির {n0} অক্ষরের সীমা ছাড়িয়ে গেছে।",
   "Learner not found for this account.": "এই অ্যাকাউন্টে শিক্ষার্থী পাওয়া যায়নি।",
   "True, false or not given": "সত্য, মিথ্যা বা দেওয়া নেই",

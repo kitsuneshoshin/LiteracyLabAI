@@ -12,10 +12,10 @@ const QT = require("./_lib/questionTypes");
 const { cleanSkillLevels } = require("./_lib/skillLevels");
 const { frameworkFor } = require("./_lib/writingFrameworks");
 const { makeSplitGenerator, splitEnabled } = require("./_lib/splitGenerate");
-const { coerceOverallScore, dropNonVerbatimHighlights, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, plainStandardInGlow, validateFeedback, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, repairZeroScoreGlow, repairReadingExamEvidence, repairShortAnswer, stripUngrantedSections } = require("./_lib/validate");
+const { coerceOverallScore, dropNonVerbatimHighlights, dropRestatingHighlights, dropChangedRevisions, repairResponses, dropGlowsQuotingMisspellings, plainStandardInGlow, validateFeedback, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, repairZeroScoreGlow, repairReadingExamEvidence, repairShortAnswer, stripUngrantedSections } = require("./_lib/validate");
 const { checkRateLimit } = require("./_lib/rateLimit");
 const { writingLimitsForGrade } = require("./_lib/writingLimits");
-const { assessLength, calibrateWriting, applyCorrections, repairExamEvidence } = require("./_lib/calibrate");
+const { assessLength, calibrateWriting, applyCorrections, repairExamEvidence, tooLittleToMark } = require("./_lib/calibrate");
 
 // Server-side character caps, derived per country+grade from real syllabus
 // word-count guidance - mirrors GRADE_WORD_TARGETS in app.html. Enforced
@@ -79,7 +79,7 @@ async function generateAndValidate(prompt, tier, country, gradeLabel, submittedT
     cleanSkillLevels(attempt.parsed, examTargetNames, { ask: !(capabilities?.examTechnique && examTechniqueSupported(tier)) });
     TECH.repairFrayer(attempt.parsed);
     if (submittedText) { if (TECH.devicesApply(genre, tier)) TECH.repairDevices(attempt.parsed, submittedText); else delete attempt.parsed.deviceCheck; }
-    if (submittedText) { dropNonVerbatimHighlights(attempt.parsed, submittedText); dropRestatingHighlights(attempt.parsed, submittedText); }
+    if (submittedText) { dropNonVerbatimHighlights(attempt.parsed, submittedText); dropRestatingHighlights(attempt.parsed, submittedText); dropChangedRevisions(attempt.parsed); }
     if (submittedText && capabilities?.deepFeedback) repairResponses(attempt.parsed, genre, tier);
     if (submittedText) repairExamEvidence(attempt.parsed);
     if (readingScore === 0) repairZeroScoreGlow(attempt.parsed);
@@ -212,6 +212,12 @@ module.exports = async function handler(req, res) {
       const { maxChars } = writingLimitsForGrade(existing.country, existing.grade_label, existing.tier);
       if (text.length > maxChars) {
         return res.status(400).json({ error: `Submission exceeds the ${maxChars}-character limit for this grade.` });
+      }
+
+      // Nothing to give feedback on yet: ask for more. The piece stays open, so no further credit is used.
+      const needed = tooLittleToMark(text, existing.tier);
+      if (needed) {
+        return res.status(400).json({ error: `Write a bit more before sending: we need at least ${needed} words to give useful feedback. Nothing extra has been used.` });
       }
 
       if (!(await claimSubmission(supabase, submissionId, user.id))) {

@@ -494,6 +494,7 @@
   "Free monthly submission limit reached.": "Se alcanzó el límite mensual de envíos gratuitos.",
   "This writing prompt has already been submitted.": "Esta consigna de escritura ya se envió.",
   "This reading passage has already been submitted.": "Este texto de lectura ya se envió.",
+  "Write a bit more before sending: we need at least {n0} words to give useful feedback. Nothing extra has been used.": "Escribe un poco más antes de enviar: necesitamos al menos {n0} palabras para darte comentarios útiles. No se ha usado nada adicional.",
   "Submission exceeds the {n0}-character limit for this grade.": "El envío supera el límite de {n0} caracteres para este curso.",
   "Learner not found for this account.": "No se encontró al estudiante en esta cuenta.",
   "True, false or not given": "Verdadero, falso o no se dice",

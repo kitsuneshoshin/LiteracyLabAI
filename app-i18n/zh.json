@@ -492,6 +492,7 @@
   "Free monthly submission limit reached.": "已达到每月免费提交次数上限。",
   "This writing prompt has already been submitted.": "这道写作题已经提交过了。",
   "This reading passage has already been submitted.": "这篇阅读文章已经提交过了。",
+  "Write a bit more before sending: we need at least {n0} words to give useful feedback. Nothing extra has been used.": "发送前请再多写一点：我们至少需要 {n0} 个单词才能给出有用的反馈。没有多扣任何次数。",
   "Submission exceeds the {n0}-character limit for this grade.": "提交内容超过了该年级 {n0} 个字符的上限。",
   "Learner not found for this account.": "在此账户中未找到该学生。",
   "True, false or not given": "对、错或未提及",
