@@ -99,8 +99,11 @@ test("prompt: every plan asks for the full rewrite; only Premium ties it to the 
   const premium = buildWritingPrompt({ ...args, capabilities: { spellingGrammar: true, overallScore: true } });
   assert.match(premium, /REVISED RESPONSE \(required\)/);
   assert.match(premium, /fix EVERY spelling, grammar, capitalisation and punctuation error, including each one you list in the spelling and grammar check below/);
-  assert.match(premium, /DEVELOP it where it helps/, "a short piece may be developed from their own points");
-  assert.match(premium, /Do NOT change their position, add a new argument or a new character or event, and never invent statistics/);
+  assert.match(premium, /do NOT pad it/, "a short story is corrected, not filled out with made-up content");
+  assert.match(premium, /Never make up a reason, feeling, detail or event they did not write/);
+  const essay = buildWritingPrompt({ ...args, tier: "high", gradeLabel: "Year 11", genre: "persuasive", capabilities: { spellingGrammar: true, overallScore: true } });
+  assert.match(essay, /DEVELOP it where it helps/, "a short formal essay may be developed from their own points");
+  assert.match(essay, /Do NOT change their position, add a new argument or a new character or event, and never invent statistics/);
   const longEnough = buildWritingPrompt({ ...args, text: Array.from({ length: 160 }, (_, i) => "word" + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26))).join(" "), capabilities: { spellingGrammar: true, overallScore: true } });
   assert.match(longEnough, /Do NOT add facts, characters, events, arguments, reasons, examples or opinions the student did not write/, "a full-length piece is only corrected and polished");
   assert.match(premium, /about one genuine highlight for every 30-40 words, up to 10/);

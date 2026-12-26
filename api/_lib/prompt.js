@@ -85,9 +85,11 @@ function targetsClause(targetNames) {
 // how I see trends in technology use among my friends" mid-sentence) -
 // found live when testing the revision feature across tiers.
 const KEEP_VOICE = ' Keep the student\'s own voice and facts: the same narrator (if they wrote "I", the rewrite says "I" - never "the pupil" or "the student"), the same tense unless the tense is the error, and the same names, numbers, times and events, even where you would have chosen differently.';
+// Stories and personal writing: the reasons and feelings are the child's to supply, not ours.
+const NO_INVENTION = ' Never make up a reason, feeling, detail or event they did not write (for example, do not turn "my dog is brown" into "I like my dog because he is brown").';
 const isFormalPiece = (tier, genre) => { const g = resolveGenre(genre, tier); return (tier === "middle" || tier === "high") && (g === "analytical" || g === "persuasive"); };
 function revisionToneClause(tier, genre) {
-  if (!isFormalPiece(tier, genre)) return KEEP_VOICE;
+  if (!isFormalPiece(tier, genre)) return KEEP_VOICE + NO_INVENTION;
   return KEEP_VOICE + ` This is formal ${resolveGenre(genre, tier)} writing - "revision" must keep a formal academic register and must NOT contain any interest-based analogy at all, in ANY phrasing ("like how I...", "similar to how...", "just like...", or otherwise) — a retest of this rule caught the model swapping first-person "like how I" for third-person "similar to how [interest]", which still inserts an out-of-place analogy into a formal essay. "revision" should read as pure academic argument/analysis, with zero comparison to the student's stated interest. The interest-based analogy belongs ONLY in the separate "grow" field below, which is explicitly asked to use one.`;
 }
 
@@ -232,6 +234,8 @@ function revisedStoryClause(tier, withSpellingList, assessment, origWords, stand
   const lim = RESP.revisedLimits(assessment, origWords);
   const expand = (!assessment || assessment.level === "ok")
     ? "Keep roughly their length (within about 35% of their word count). Do NOT add facts, characters, events, arguments, reasons, examples or opinions the student did not write."
+    : !isFormalPiece(tier, genre)
+    ? `Their piece is short for this level, but do NOT pad it: correct it and join or reorder words so it reads well, using only what is already in their text.${NO_INVENTION} Adding more is their next step, not something to do for them.`
     : `Their piece is short for this level, so DEVELOP it where it helps: explain and support the points they already made (the reason behind a claim, a clearer explanation, or a brief general example that fits), so it reads as a fuller version of what they were saying, up to about ${lim.max} words. Do NOT change their position, add a new argument or a new character or event, and never invent statistics, named studies, quotations or personal experiences.`;
   return `
 

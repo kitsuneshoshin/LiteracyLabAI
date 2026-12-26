@@ -5,6 +5,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 ## 2026-12-27
 
 - Writing feedback: suggested rewrites now keep the child's own voice and facts (a story told as "I" stays "I"; numbers and times are not changed). A curriculum skill is named only when the writing shows it, game-style comparisons and closing lines about examiners or teachers are gone, and a few-word or keyboard-mash entry is asked for more before marking, without using another go.
+- Rewrites of short stories and personal writing no longer add made-up reasons, feelings or events; only short formal essays are developed.
 
 ## 2026-12-22
 
