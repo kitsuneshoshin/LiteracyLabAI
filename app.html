@@ -1837,7 +1837,7 @@ function VocabularyBank({ session, childId, backendLive, onSeePlans, displayName
 
   return (
     <div className="max-w-none mx-auto flex flex-col gap-4">
-      <div className="card p-5 sm:p-6">
+      <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }}>
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div className="min-w-0">
             <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>{who} Vocabulary Bank</h2>
@@ -3297,7 +3297,7 @@ function DashHome({ dash, today, canPlay, onPlay, onPals }){
     : sh.days > 0 ? (sh.saved ? "A streak freeze will cover yesterday. Play today to keep your streak." : "Play today to keep your streak going.")
     : "Play a quick round to start your streak.";
   return (
-    <div className="card p-5 sm:p-6" aria-label="Word Dash">
+    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Word Dash">
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
