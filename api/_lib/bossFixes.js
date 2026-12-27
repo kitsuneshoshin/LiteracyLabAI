@@ -30,7 +30,7 @@ function countFixes(feedback) {
 // newest GAMES_WINDOW pieces are looked at, and never further back than the plan's own recent window (10 on Free), which is
 // the same rule the single-piece view uses, so a plan can never reach a piece it could not already open.
 const GAMES_WINDOW = 60;
-const GAMES_PIECES = 8;
+const GAMES_PIECES = 24; // the page shows eight, unbeaten ones first
 const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
 
 function gamePieces(rows, recentLimit, max = GAMES_PIECES) {

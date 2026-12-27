@@ -50,11 +50,11 @@ test("a plan without the vocabulary bank gets no saved game, and only its own re
   assert.equal(free.statusCode, 200);
   assert.equal(free.body.vocabLocked, true);
   assert.equal(free.body.vocabGame, null, "the saved game is Core and Premium");
-  assert.equal(free.body.pieces.length, GAMES_PIECES, "at most eight are offered");
+  assert.equal(free.body.pieces.length, 10, "never more than the last ten on Free");
   assert.ok(free.body.pieces.every((p) => rows.slice(0, 10).some((r) => r.id === p.id)), "Free only reaches its last 10 pieces, the same as the activity list");
   const fewer = await get("free", [...Array.from({ length: 10 }, (_, i) => piece("r" + i, { kind: "reading", content: {}, feedback: {} })), piece("old")]);
   assert.deepEqual(fewer.body.pieces, [], "a battleable piece outside Free's last 10 is not offered");
-  const paid = await get("premium", [...Array.from({ length: 12 }, (_, i) => piece("q" + i + "y".repeat(i)))]);
+  const paid = await get("premium", [...Array.from({ length: GAMES_PIECES + 4 }, (_, i) => piece("q" + i + "y".repeat(i)))]);
   assert.equal(paid.body.pieces.length, GAMES_PIECES);
   assert.equal(paid.body.vocabLocked, false);
 });

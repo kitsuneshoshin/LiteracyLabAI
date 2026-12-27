@@ -93,9 +93,9 @@ test("coins: a direct hit is worth most, a fix that works a little less, and lea
 test("Boss Battle is on the writing feedback for every plan, shares the Word Dash rewards, and is wired into the workspace", () => {
   assert.match(APP, /function BossBattleCard\(/);
   assert.match(APP, /const bossCount = onBattle \? bossList\(submittedText, feedback && feedback\.highlights\)\.length : 0;/);
-  assert.match(APP, /\{bossCount > 0 && <BossBattleCard count=\{bossCount\} onStart=\{onBattle\} \/>\}/);
+  assert.match(APP, /\{bossCount > 0 && <BossBattleCard count=\{bossCount\} beaten=\{bossBeaten\} onStart=\{onBattle\} \/>\}/);
   assert.match(APP, /onBattle=\{\(\)=>setBattle\(true\)\}/);
-  assert.match(APP, /exerciseType === "writing" && battle \? \(\s*<BossBattle text=\{text\} highlights=\{backendFeedback\?\.highlights\} plan=\{plan\}/);
+  assert.match(APP, /exerciseType === "writing" && battle \? \(\s*<BossBattle text=\{text\} highlights=\{backendFeedback\?\.highlights\} pieceId=\{submissionId\} plan=\{plan\}/);
   assert.match(APP, /useEffect\(\(\)=>\{ setBattle\(false\); \}, \[exerciseType, phase\]\);/, "a new piece or another tab closes the battle");
   assert.match(APP, /logEvent\("boss_start"/);
   assert.match(APP, /logEvent\("boss_round"/);

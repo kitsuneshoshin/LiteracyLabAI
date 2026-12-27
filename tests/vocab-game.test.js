@@ -23,6 +23,7 @@ test("the server and the page agree on the Word Pals and the egg size", () => {
 test("whatever arrives is cleaned into the one shape, and the page and the server clean it the same way", () => {
   const messy = [null, undefined, [1], "x", {}, { coins: -5, egg: 99999, pals: ["owl", "fox", "fox", "nope", 7], streak: "x", lastDay: 3.9, freezes: 50, rounds: 1e12, right: NaN, bestCombo: Infinity },
     { coins: 12.7, pals: "owl", lastDay: -9 }, { pals: PAL_IDS, egg: 10 }];
+  messy.push({ beaten: ["b", "a", "a", 3, null] }, { beaten: "nope" });
   for (const m of messy) assert.deepEqual(sanitizeGame(m), C.dashState(m), "same result for " + JSON.stringify(m));
   const s = sanitizeGame(messy[5]);
   assert.equal(s.coins, 0); assert.equal(s.egg, DASH_EGG - 1); assert.deepEqual(s.pals, ["fox", "owl"], "known pals only, once each, in a fixed order");

@@ -13,16 +13,20 @@ const MAX_COUNT = 10000000;
 
 const count = (v) => (Number.isFinite(v) && v > 0 ? Math.min(MAX_COUNT, Math.floor(v)) : 0);
 
+// The ids of past pieces whose Boss Battle has been finished. Kept only once there is one.
+const beatenList = (v) => Array.from(new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x && x.length <= 64))).sort().slice(-500);
+const withBeaten = (game, list) => (list.length ? { ...game, beaten: list } : game);
+
 // Whatever arrives (or is stored) is cleaned into the one shape, so a bad client can never store junk.
 function sanitizeGame(v) {
   const s = v && typeof v === "object" && !Array.isArray(v) ? v : {};
   const pals = Array.isArray(s.pals) ? PAL_IDS.filter((id) => s.pals.includes(id)) : [];
-  return {
+  return withBeaten({
     coins: count(s.coins), egg: Math.min(DASH_EGG - 1, count(s.egg)), pals,
     streak: count(s.streak), lastDay: Number.isFinite(s.lastDay) ? Math.min(MAX_COUNT, Math.floor(s.lastDay)) : -1,
     freezes: Math.min(2, count(s.freezes)), rounds: count(s.rounds), right: count(s.right),
     bestCombo: count(s.bestCombo), perfect: count(s.perfect),
-  };
+  }, beatenList(s.beaten));
 }
 
 // Joins two copies of one learner's game. The copy with more rounds played is the base; pals from both are kept;
@@ -34,11 +38,11 @@ function mergeGame(a, b) {
   const live = B.lastDay > A.lastDay || (B.lastDay === A.lastDay && B.streak > A.streak) ? B : A;
   const pals = PAL_IDS.filter((id) => A.pals.includes(id) || B.pals.includes(id));
   const m = Math.max;
-  return {
+  return withBeaten({
     coins: m(A.coins, B.coins), egg: pals.length >= PAL_IDS.length ? 0 : tie ? m(A.egg, B.egg) : base.egg, pals,
     streak: live.streak, lastDay: live.lastDay, freezes: live.freezes,
     rounds: m(A.rounds, B.rounds), right: m(A.right, B.right), bestCombo: m(A.bestCombo, B.bestCombo), perfect: m(A.perfect, B.perfect),
-  };
+  }, beatenList([...(A.beaten || []), ...(B.beaten || [])]));
 }
 
 // Fix It (the writing game) keeps how each skill is going alongside the game, in the same row: for every skill how many

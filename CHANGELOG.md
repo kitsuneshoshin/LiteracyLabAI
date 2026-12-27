@@ -6,6 +6,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-27
 
+- Boss Battle: a finished piece now shows Beaten in place of its Battle button, on the Games tab and on its feedback, so it cannot be replayed for more coins. Unbeaten pieces are listed first.
+
 - `4b3583d` Vocabulary bank heading: capital V
 - AI use is now counted per account (calls, tokens, estimated cost) and shown on the owner's People tab; gpt-6-luna added to the price list so cost estimates are right. Privacy policy and data export updated to match.
 

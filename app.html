@@ -2134,17 +2134,20 @@ const DASH_RARITY = ["Common", "Rare", "Epic"];
 const DASH_BLANK = { coins: 0, egg: 0, pals: [], streak: 0, lastDay: -1, freezes: 0, rounds: 0, right: 0, bestCombo: 0, perfect: 0 };
 const dashDay = (ms) => Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 86400000);
 const dashCount = (v) => (Number.isFinite(v) && v > 0 ? Math.min(10000000, Math.floor(v)) : 0);
+// The ids of the past pieces whose Boss Battle has been finished. Sorted, so two copies of the same list compare equal.
+const dashBeatenList = (v) => Array.from(new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x && x.length <= 64))).sort().slice(-500);
+const dashWithBeaten = (game, list) => (list.length ? { ...game, beaten: list } : game);
 // Whatever is saved is cleaned up on the way in, so a corrupted or hand-edited store can never break the game.
 // (api/_lib/vocabGame.js does the same on the server; tests/vocab-game.test.js proves the two agree.)
 function dashState(v){
   const s = v && typeof v === "object" && !Array.isArray(v) ? v : {};
   const pals = Array.isArray(s.pals) ? DASH_PALS.map((p) => p.id).filter((id) => s.pals.includes(id)) : [];
-  return {
+  return dashWithBeaten({
     coins: dashCount(s.coins), egg: Math.min(DASH_EGG - 1, dashCount(s.egg)), pals,
     streak: dashCount(s.streak), lastDay: Number.isFinite(s.lastDay) ? Math.min(10000000, Math.floor(s.lastDay)) : -1,
     freezes: Math.min(2, dashCount(s.freezes)), rounds: dashCount(s.rounds), right: dashCount(s.right),
     bestCombo: dashCount(s.bestCombo), perfect: dashCount(s.perfect),
-  };
+  }, dashBeatenList(s.beaten));
 }
 // Joins two copies of one learner's game (this device and the account). The copy with more rounds is the base, pals
 // from both are kept, counts take the larger, and the streak comes from whichever played most recently - so two devices
@@ -2156,11 +2159,11 @@ function dashMerge(a, b){
   const live = B.lastDay > A.lastDay || (B.lastDay === A.lastDay && B.streak > A.streak) ? B : A;
   const pals = DASH_PALS.map((p) => p.id).filter((id) => A.pals.includes(id) || B.pals.includes(id));
   const m = Math.max;
-  return {
+  return dashWithBeaten({
     coins: m(A.coins, B.coins), egg: pals.length >= DASH_PALS.length ? 0 : tie ? m(A.egg, B.egg) : base.egg, pals,
     streak: live.streak, lastDay: live.lastDay, freezes: live.freezes,
     rounds: m(A.rounds, B.rounds), right: m(A.right, B.right), bestCombo: m(A.bestCombo, B.bestCombo), perfect: m(A.perfect, B.perfect),
-  };
+  }, dashBeatenList([...(A.beaten || []), ...(B.beaten || [])]));
 }
 const dashSame = (a, b) => JSON.stringify(dashState(a)) === JSON.stringify(dashState(b));
 function dashLoad(childId){
@@ -2216,7 +2219,7 @@ function dashApplyRound(state, res, today, rng){
     rounds: s.rounds + 1, right: s.right + dashCount(res.right), bestCombo: Math.max(s.bestCombo, dashCount(res.bestCombo)),
     perfect: s.perfect + (res.perfect ? 1 : 0),
   };
-  return { state: next, hatched, usedFreeze, extended, earnedFreeze };
+  return { state: dashWithBeaten(next, s.beaten || []), hatched, usedFreeze, extended, earnedFreeze };
 }
 function dashShuffle(arr, rng){
   const a = arr.slice();
@@ -3275,6 +3278,12 @@ function bossPieces(pieces, max = 8){
   }
   return out;
 }
+// The Games tab's list: pieces still to beat first, beaten ones after them, both newest first, at most `max`.
+function bossShelf(pieces, beaten, max = 8){
+  const done = new Set(beaten || []);
+  const marked = (pieces || []).map((p) => ({ ...p, beaten: done.has(p.id) }));
+  return marked.filter((p) => !p.beaten).concat(marked.filter((p) => p.beaten)).slice(0, max);
+}
 // ---- Boss Battle rules (end)
 
 // The card on the word list: streak, egg and the way in.
@@ -3514,8 +3523,10 @@ function DashRound({ words, boxes, onRate, onFinish, onAgain, onPals, onBack }){
 // Progress is joined with the account's copy of the game the same way the vocabulary tab does it (only on plans that
 // save the game to the account). How each skill is going is joined the same way and travels in the same saved game.
 // The Boss Battle card on the Games tab: the learner's own past pieces that have sentences to fix, newest first.
-function BossPieces({ pieces, onOpen }){
+function BossPieces({ pieces, beaten, onOpen }){
   const fmt = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  const shelf = bossShelf(pieces, beaten);
+  const allBeaten = shelf.length > 0 && shelf.every((p) => p.beaten);
   return (
     <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--bad)" }} aria-label="Boss Battle">
       <div className="flex items-center gap-2 flex-wrap">
@@ -3529,9 +3540,10 @@ function BossPieces({ pieces, onOpen }){
         <p className="text-[13px] mt-3" style={{ color: "var(--ink-soft)" }}>Finish a piece of writing and read its feedback to unlock boss battles here.</p>
       ) : (
         <div className="mt-4">
-          <div className="label-mono mb-2" style={{ color: "var(--ink-soft)" }}>Your pieces with sentences to fix</div>
+          {allBeaten ? <p className="text-[13px] font-semibold mb-2" style={{ color: "var(--good)" }}>All bosses beaten. Write a new piece to unlock more.</p>
+            : <div className="label-mono mb-2" style={{ color: "var(--ink-soft)" }}>Your pieces with sentences to fix</div>}
           <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {pieces.map((p) => (
+            {shelf.map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: "var(--surface-2)" }}>
                 <div className="min-w-0">
                   <div className="text-[13px] font-semibold" style={{ color: "var(--ink)" }}>{fmt(p.createdAt)}</div>
@@ -3539,7 +3551,8 @@ function BossPieces({ pieces, onOpen }){
                     {p.wordCount != null && <><span>{p.wordCount + " words"}</span> · </>}<span>{"Bosses: " + p.bosses}</span>
                   </div>
                 </div>
-                <button type="button" onClick={()=>onOpen(p)} className="focus-ring touch-manipulation rounded-full px-4 min-h-[44px] text-sm font-bold shrink-0" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>Battle</button>
+                {p.beaten ? <BeatenBadge />
+                  : <button type="button" onClick={()=>onOpen(p)} className="focus-ring touch-manipulation rounded-full px-4 min-h-[44px] text-sm font-bold shrink-0" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>Battle</button>}
               </div>
             ))}
           </div>
@@ -3646,7 +3659,7 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
     authedFetch(session, `/api/history?childId=${childId}&games=1`)
       .then(d => {
         if (cancelled) return;
-        setPieces(bossPieces(d.pieces));
+        setPieces(bossPieces(d.pieces, 24)); // more than are shown, so beaten ones do not crowd out older unbeaten ones
         if (!canSync || d.vocabLocked) return;
         const joined = dashMerge(dashLoad(childId), d.vocabGame);
         setDash(joined); dashSave(childId, joined);
@@ -3661,7 +3674,7 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
   }, [childId, canSync, online]);
 
   // Starts a battle with a past piece's flagged sentences. Its text and sentences arrived with the list, so this is instant.
-  function openPiece(p){ setBattle({ text: p.text, highlights: p.highlights }); setView("boss"); }
+  function openPiece(p){ setBattle({ id: p.id, text: p.text, highlights: p.highlights }); setView("boss"); }
 
   function startRound(){ logEvent("fixit_start", { tier }, childId); setRoundKey((k) => k + 1); setView("round"); }
   // Called when a round ends: adds it to the shared game and to the skill record, and hands back what changed for the summary.
@@ -3685,14 +3698,14 @@ function GamesHub({ plan, country, tier, childId, session, backendLive }){
   if (view === "pals") return <DashPals dash={dash} onBack={()=>setView("home")} />;
   if (view === "boss" && battle) {
     // The battle saves its own coins; the home page picks them up again from this device when it comes back.
-    return <BossBattle key={"b" + roundKey + (battle.text || "").length} text={battle.text} highlights={battle.highlights} plan={plan} tier={tier} childId={childId} session={session} backendLive={backendLive}
+    return <BossBattle key={"b" + roundKey + (battle.text || "").length} text={battle.text} highlights={battle.highlights} pieceId={battle.id} plan={plan} tier={tier} childId={childId} session={session} backendLive={backendLive}
       backLabel="Back" onBack={()=>{ setBattle(null); setView("home"); setDash(childId ? dashLoad(childId) : dashState()); }} />;
   }
   if (view === "round") return <FixItRound key={roundKey} tier={tier} region={region} fx={fx} onFinish={finishRound} onAgain={startRound} onPals={()=>setView("pals")} onBack={()=>setView("home")} />;
   return <FixItHome dash={dash} fx={fx} tier={tier} region={region} onPlay={startRound} onPals={()=>setView("pals")}
     middle={<>
       <LeagueCard childId={childId} session={session} online={online} canSync={canSync} tick={leagueTick} />
-      {pieces === false ? null : <BossPieces pieces={pieces} onOpen={openPiece} />}
+      {pieces === false ? null : <BossPieces pieces={pieces} beaten={dash.beaten} onOpen={openPiece} />}
     </>} />;
 }
 
@@ -3979,8 +3992,9 @@ function FixItRound({ tier, region, fx, onFinish, onAgain, onPals, onBack }){
 
 // Adds a finished round to the shared game (coins, egg, Word Pals, streak), saves it on this device and, on plans that keep
 // the game on the account, saves it there too. `onJoined` hears the account's joined copy (a second device may have played).
-function dashFinishRound(dash, res, { childId, session, canSync, onJoined, extra }){
+function dashFinishRound(dash, res, { childId, session, canSync, onJoined, extra, beatenId }){
   const out = dashApplyRound(dash, res, dashDay(Date.now()), Math.random);
+  if (beatenId) out.state = dashState({ ...out.state, beaten: [...(out.state.beaten || []), beatenId] });
   if (childId) dashSave(childId, out.state);
   if (canSync && childId && session) {
     authedFetch(session, "/api/history", { method: "POST", body: JSON.stringify({ childId, game: { ...out.state, ...(extra || {}) } }) })
@@ -3990,23 +4004,34 @@ function dashFinishRound(dash, res, { childId, session, canSync, onJoined, extra
   return out;
 }
 
+const bossIsBeaten = (childId, pieceId) => !!(childId && pieceId && (dashLoad(childId).beaten || []).includes(pieceId));
+
+function BeatenBadge(){
+  return (
+    <span className="inline-flex items-center justify-center gap-1 rounded-full px-4 min-h-[44px] text-sm font-bold shrink-0" style={{ background: "var(--good-tint)", color: "var(--good)" }}>
+      <span aria-hidden="true">✓</span> <span>Beaten</span>
+    </span>
+  );
+}
+
 // The card on the writing feedback: turns the parts of this child's own piece that need work into a boss battle.
-function BossBattleCard({ count, onStart }){
+function BossBattleCard({ count, beaten, onStart }){
   return (
     <div className="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Boss Battle">
       <div className="min-w-0">
         <div className="font-display font-semibold text-sm flex items-center gap-2" style={{ color: "var(--ink)" }}><span aria-hidden="true">👾</span> Boss Battle</div>
         <div className="font-display font-semibold text-[15px] mt-0.5" style={{ color: "var(--ink)" }}>Fix your own sentences</div>
-        <div className="text-[13px]" style={{ color: "var(--ink-soft)" }}>Turn the parts of your story that need work into a boss. Fix them to win coins for your Word Pals.</div>
+        {beaten ? <div className="text-[13px]" style={{ color: "var(--ink-soft)" }}>You have beaten the bosses in this piece.</div>
+          : <div className="text-[13px]" style={{ color: "var(--ink-soft)" }}>Turn the parts of your story that need work into a boss. Fix them to win coins for your Word Pals.</div>}
       </div>
-      <button onClick={onStart} className="focus-ring inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-3 text-sm font-bold shrink-0 w-full sm:w-auto" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
+      {beaten ? <BeatenBadge /> : <button onClick={onStart} className="focus-ring inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-3 text-sm font-bold shrink-0 w-full sm:w-auto" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
         <IconSparkle size={14} /> Start Boss Battle
-      </button>
+      </button>}
     </div>
   );
 }
 
-function BossBattle({ text, highlights, plan, tier, childId, session, backendLive, onBack, onGames, backLabel = "Back to my feedback" }){
+function BossBattle({ text, highlights, pieceId, plan, tier, childId, session, backendLive, onBack, onGames, backLabel = "Back to my feedback" }){
   const bosses = useMemo(() => bossList(text, highlights), [text, highlights]);
   const canSync = !!(backendLive && childId && session && planMeta(plan).vocabBank);
   const total = bosses.length;
@@ -4039,7 +4064,7 @@ function BossBattle({ text, highlights, plan, tier, childId, session, backendLiv
       if (done) return;
       const t = bossTotals(results);
       const res = dashRoundResult({ right: t.right, outOf: t.outOf, coins: t.coins, bestCombo: t.bestCombo });
-      const out = dashFinishRound(dash, res, { childId, session, canSync, onJoined: (g) => setDash((prev) => { const m = dashMerge(prev, g); if (childId) dashSave(childId, m); return m; }) });
+      const out = dashFinishRound(dash, res, { childId, session, canSync, beatenId: pieceId, onJoined: (g) => setDash((prev) => { const m = dashMerge(prev, g); if (childId) dashSave(childId, m); return m; }) });
       setDash(out.state);
       logEvent("boss_round", { status: res.stars }, childId);
       setDone({ res, out, exact: t.exact });
@@ -5711,7 +5736,7 @@ function NowYouTry({ session, backendLive, submissionId, submittedText, feedback
   );
 }
 
-function FeedbackPanelBody({ tier, gradeLabel, country, interest, confidence, motivation, seed, feedback, submissionId, session, backendLive, submittedText, onSeePlans, onPractise, onBattle, original }){
+function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, confidence, motivation, seed, feedback, submissionId, session, backendLive, submittedText, onSeePlans, onPractise, onBattle, original }){
   // Real feedback from a plan without the spelling check / overall score
   // simply doesn't contain them (the server never generates them - see
   // api/_lib/plans.js), so their absence, on feedback that exists at all, is
@@ -5787,7 +5812,7 @@ function FeedbackPanelBody({ tier, gradeLabel, country, interest, confidence, mo
       </Collapsible>
       </div>
 
-      {bossCount > 0 && <BossBattleCard count={bossCount} onStart={onBattle} />}
+      {bossCount > 0 && <BossBattleCard count={bossCount} beaten={bossBeaten} onStart={onBattle} />}
 
       {onPractise && (
         <div className="card p-4 sm:p-5 flex items-center justify-between gap-3 flex-wrap">
@@ -7335,7 +7360,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
         // harder to read, not easier.
         <div className="mx-auto flex flex-col gap-4 max-w-none">
           {exerciseType === "writing" && battle ? (
-            <BossBattle text={text} highlights={backendFeedback?.highlights} plan={plan} tier={tier} childId={childId} session={session} backendLive={backendLive}
+            <BossBattle text={text} highlights={backendFeedback?.highlights} pieceId={submissionId} plan={plan} tier={tier} childId={childId} session={session} backendLive={backendLive}
               onBack={()=>setBattle(false)} onGames={()=>{ setBattle(false); setExerciseType("games"); }} />
           ) : exerciseType === "writing" ? (
             <>
@@ -7350,7 +7375,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
                     <button onClick={()=>setFbOpen(false)} className="focus-ring shrink-0 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--navy-tint)", color: "var(--ink)" }}>Close</button>
                   </div>
                   <FeedbackPanel tier={tier} gradeLabel={gradeLabel} country={country} interest={feedbackInterest} confidence={confidenceWriting} motivation={motivation} seed={words}
-                    feedback={backendFeedback} submissionId={submissionId} session={session} backendLive={backendLive} submittedText={text} onSeePlans={onSeePlans} onPractise={()=>{ setFbOpen(false); setExerciseType("vocab"); }} onBattle={()=>setBattle(true)} />
+                    feedback={backendFeedback} submissionId={submissionId} session={session} backendLive={backendLive} submittedText={text} onSeePlans={onSeePlans} onPractise={()=>{ setFbOpen(false); setExerciseType("vocab"); }} onBattle={()=>setBattle(true)} bossBeaten={bossIsBeaten(childId, submissionId)} />
                 </FeedbackModal>
               )}
             </>

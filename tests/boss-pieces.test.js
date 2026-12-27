@@ -69,8 +69,8 @@ test("wiring: the activity list still carries the count, and the Games tab start
   assert.match(history, /fixes: s\.kind === "writing" \? countFixes\(s\.feedback\) : 0,/);
   const ui = APP.slice(APP.indexOf("function BossPieces("), APP.indexOf("// Tell us what you think: a short form"));
   assert.match(ui, /const online = !!\(backendLive && childId && session\);/, "the list is fetched on every plan, not only the ones that save the game");
-  assert.match(ui, /setPieces\(bossPieces\(d\.pieces\)\);\s*if \(!canSync \|\| d\.vocabLocked\) return;/, "and the account sync stays behind its own plan gate");
-  assert.match(ui, /function openPiece\(p\)\{ setBattle\(\{ text: p\.text, highlights: p\.highlights \}\); setView\("boss"\); \}/, "opening a piece is instant");
+  assert.match(ui, /setPieces\(bossPieces\(d\.pieces, 24\)\);[^\n]*\s*if \(!canSync \|\| d\.vocabLocked\) return;/, "and the account sync stays behind its own plan gate");
+  assert.match(ui, /function openPiece\(p\)\{ setBattle\(\{ id: p\.id, text: p\.text, highlights: p\.highlights \}\); setView\("boss"\); \}/, "opening a piece is instant");
   assert.match(ui, /backLabel="Back"/, "the way back from the Games tab says Back");
   assert.match(ui, /\{pieces === false \? null : <BossPieces /, "hidden when the history is not available (demo, signed out, offline)");
   assert.ok(!/isPaidPlan|LockedFeature|onSeePlans/.test(ui.slice(0, ui.indexOf("function BossBattle("))), "the Games tab card is not behind a plan");

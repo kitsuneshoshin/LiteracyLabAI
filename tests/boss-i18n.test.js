@@ -15,6 +15,7 @@ const KEYS = [
   "Next boss", "See my results", "Direct hits", "Back to my feedback", "Fix your own sentences",
   "Turn the parts of your story that need work into a boss. Fix them to win coins for your Word Pals.", "Start Boss Battle",
   "Good thinking. Remember this fix for next time.", "Boss health",
+  "Beaten", "You have beaten the bosses in this piece.", "All bosses beaten. Write a new piece to unlock more.",
   // already translated for Word Dash and Fix It, shown again here
   "Right", "Coins", "Quit", "Play Fix It", "Perfect round!", "Great round!", "Good going!", "Keep going!", "Next Word Pal", "{n0} / {n1} coins",
   "Day streak: {n0}", "Nice!", "Spot on!", "Brilliant!", "You got it!", "Yes!", "Smart!", "{n0} out of 3 stars",
