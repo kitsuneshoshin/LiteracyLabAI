@@ -8,6 +8,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `4b3583d` Vocabulary bank heading: capital V
+## 2026-12-28
+
+- `fbae296` Games: ask before leaving the league
+
 ## 2026-12-27
 
 - `0628f0d` Games: Year Group League heading capitalised
