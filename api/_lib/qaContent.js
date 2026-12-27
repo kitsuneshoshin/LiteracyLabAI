@@ -52,6 +52,7 @@ async function runSample({ kind, country, gradeLabel, tier, exam, generate, rng 
     const { parsed } = await generate(prompt, { maxTokens: 3800 });
     if (parsed && Array.isArray(parsed.questions)) parsed.questions = QT.normalizeQuestions(parsed.questions, template, rng, tier);
     const check = validatePassage(parsed, { tier, template, textType, country, gradeLabel });
+    const onLevel = validatePassage(parsed, { tier, template, textType, country, gradeLabel, strictLevel: true }).ok;
     const text = parsed && parsed.passage ? String(parsed.passage) : "";
     const r = readability(text);
     return {
@@ -60,7 +61,7 @@ async function runSample({ kind, country, gradeLabel, tier, exam, generate, rng 
       questions: ((parsed && parsed.questions) || []).map((q) => ({ type: q.type, q: q.q || q.prompt || q.text, options: q.options, correct: q.correct, answer: q.answer })),
       measured: { words: r.words, avgSentence: Number(r.avg.toFixed(1)), fk: Number(r.fk.toFixed(1)) },
       target: level.reading ? { words: level.reading.words, avg: level.reading.avg, fk: level.reading.fk } : null,
-      valid: check.ok, issues: check.issues || [], ms: Date.now() - t0,
+      valid: check.ok, onLevel, issues: check.issues || [], ms: Date.now() - t0,
     };
   }
   const examStyle = exam ? examStyleFor(country, gradeLabel) : null;

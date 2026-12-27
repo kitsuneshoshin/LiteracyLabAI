@@ -57,7 +57,7 @@ test("READING, every country and year: the prompt carries that year's length and
     const where = `${g.country} ${g.grade}`;
     assert.ok(lv.reading, `${where} has a reading band`);
     assert.ok(p.includes(`roughly ${lv.reading.words[0]}-${lv.reading.words[1]} words`), `${where}: length`);
-    assert.ok(p.includes(`about ${lv.reading.avg} words or fewer`), `${where}: sentence limit`);
+    assert.ok(p.includes(`close to ${lv.reading.avg} words`), `${where}: sentence limit`);
     assert.ok(p.includes(lv.reading.vocab), `${where}: vocabulary`);
     assert.ok(p.includes(g.grade), `${where}: names the year`);
     assert.doesNotMatch(p, /adult-register|real stretch/);

@@ -20,6 +20,11 @@ const READING_FK_SLACK = 1;
 // 6.9 for ages 14 to 18). It is wide on purpose: readability scores underrate short, punchy writing, and speeches are exempt.
 const READING_FK_FLOOR = 6;
 const READING_FLOOR_FROM_AGE = 11;
+// The first tries are held closer to the year (strictLevel). A live check on 27 Dec 2026 found passages one to three
+// grades under target, and below released KS1, US state and NAPLAN texts at several ages. A text that only misses this
+// tighter floor is rewritten once, and never turns a learner away (see api/reading-passage.js).
+const STRICT_FK_FLOOR = 2.5;
+const STRICT_FLOOR_FROM_AGE = 6;
 const CEFR_LABEL = /^(A1|A2|B1|B2|C1|C2)\b/i;
 function gradeKnown(country, gradeLabel) {
   if (/Global ESL/.test(String(country || ""))) return CEFR_LABEL.test(String(gradeLabel || "").trim());
@@ -909,7 +914,7 @@ function wordCount(text) {
 // index that would silently break grading.
 // The passage and its questions. With a template, the questions must follow its styles exactly
 // (see api/_lib/questionTypes.js); without one, the original five multiple-choice questions.
-function validatePassage(parsed, { tier, template, textType, country, gradeLabel }) {
+function validatePassage(parsed, { tier, template, textType, country, gradeLabel, strictLevel }) {
   const issues = [];
 
   if (!checkString(parsed?.title, 2, 100)) issues.push("title is missing or an unreasonable length");
@@ -934,7 +939,10 @@ function validatePassage(parsed, { tier, template, textType, country, gradeLabel
       const band = level.reading;
       if (r.avg > band.avg + READING_SENTENCE_SLACK) issues.push(`sentences are too long for ${gradeLabel}: they average ${r.avg.toFixed(1)} words and should average about ${band.avg} or fewer (use shorter sentences and simpler words)`);
       else if (r.fk > band.fk + READING_FK_SLACK) issues.push(`the text reads too hard for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk} or lower): use shorter sentences and more familiar words`);
-      else if (level.age != null && level.age >= READING_FLOOR_FROM_AGE && !(textType && /speech/i.test(textType.name)) && r.fk < band.fk - READING_FK_FLOOR) issues.push(`the text reads too easy for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk}): use richer, more precise vocabulary and longer, more varied sentences with subordinate clauses, averaging about ${band.avg} words`);
+      else if (level.age != null && level.age >= (strictLevel ? STRICT_FLOOR_FROM_AGE : READING_FLOOR_FROM_AGE) && !(textType && /speech/i.test(textType.name)) && r.fk < band.fk - (strictLevel ? STRICT_FK_FLOOR : READING_FK_FLOOR)) {
+        const how = level.age >= 11 ? "use richer, more precise vocabulary and longer, more varied sentences with subordinate clauses" : "use a few more longer, richer words that context explains, and join some ideas with 'because', 'when' or 'although'";
+        issues.push(`the text reads too easy for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk}): ${how}, averaging about ${band.avg} words`);
+      }
     }
   }
 

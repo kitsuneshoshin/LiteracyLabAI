@@ -7,6 +7,7 @@ const { generateFeedbackJSON } = require("./_lib/openai");
 const { buildReadingPassagePrompt, correctiveAddendum } = require("./_lib/prompt");
 const { validatePassage } = require("./_lib/validate");
 const { paragraphise } = require("./_lib/passageFormat");
+const { readability } = require("./_lib/gradeLevel");
 const QT = require("./_lib/questionTypes");
 const { normalizeVisual } = require("./_lib/visualText");
 const { readingFocusFor, examTextTypes } = require("./_lib/focus");
@@ -29,20 +30,27 @@ async function generateAndValidate(prompt, tier, opts = {}) {
   const { template, textType, fallbackPrompt, country, gradeLabel } = opts;
   const fallbackTemplate = opts.fallbackTemplate || QT.MC_FOUR;
   const rng = opts.rng || Math.random;
-  const attemptWith = async (p, tpl) => {
+  const attemptWith = async (p, tpl, strictLevel) => {
     const attempt = await generateFeedbackJSON(p);
     if (attempt.parsed && textType && textType.visual && attempt.parsed.visual) attempt.parsed.visual = normalizeVisual(attempt.parsed.visual);
     if (attempt.parsed && Array.isArray(attempt.parsed.questions)) attempt.parsed.questions = QT.normalizeQuestions(attempt.parsed.questions, tpl, rng, tier);
-    return { attempt, check: validatePassage(attempt.parsed, { tier, template: tpl, textType, country, gradeLabel }) };
+    const check = validatePassage(attempt.parsed, { tier, template: tpl, textType, country, gradeLabel, strictLevel });
+    // Passing the usual checks, even if it is easier than we would like.
+    const usable = check.ok || (!!strictLevel && validatePassage(attempt.parsed, { tier, template: tpl, textType, country, gradeLabel }).ok);
+    return { attempt, check, usable };
   };
+  const fkOf = (x) => readability(String(x.attempt.parsed.passage || "")).fk;
 
-  let r = await attemptWith(prompt, template);
-  if (r.check.ok) return r.attempt;
-  console.warn("Passage validation failed on attempt 1:", r.check.issues);
+  const first = await attemptWith(prompt, template, true);
+  if (first.check.ok) return first.attempt;
+  console.warn("Passage validation failed on attempt 1:", first.check.issues);
 
-  r = await attemptWith(prompt + correctiveAddendum(r.check.issues), template);
+  let r = await attemptWith(prompt + correctiveAddendum(first.check.issues), template, true);
   if (r.check.ok) return r.attempt;
   console.warn("Passage validation failed on attempt 2:", r.check.issues);
+  // Neither reached the level we aim for: serve the harder of those that are otherwise sound.
+  const usable = [first, r].filter((x) => x.usable).sort((a, b) => fkOf(b) - fkOf(a));
+  if (usable.length) return usable[0].attempt;
 
   const lastIssues = r.check.issues;
   if (fallbackPrompt) {

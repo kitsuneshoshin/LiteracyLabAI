@@ -88,3 +88,9 @@ test("for ages 14 and over the stretch comes from vocabulary, ideas and inferenc
   assert.doesNotMatch(young, /precise vocabulary, layered ideas/);
   assert.match(young, /at least two of the \d+ questions must need inference/);
 });
+
+test("the first tries hold passages closer to the year, from age 6", () => {
+  const strict = (text, tier, gradeLabel) => validatePassage({ title: "T", skill: "Inference", passage: text, questions: [] }, { tier, country: UK, gradeLabel, template: QT.TEMPLATES[tier][0], strictLevel: true }).issues;
+  assert.ok(strict(simple(160), "elementary", "Year 5").some((i) => /reads too easy for Year 5/.test(i)));
+  assert.ok(!strict(simple(45), "early", "Reception").some((i) => /too easy/.test(i)), "the youngest are exempt");
+});
