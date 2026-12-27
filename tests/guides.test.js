@@ -13,13 +13,19 @@ const G = new Function(APP.slice(a, b) + "\nreturn { GUIDES_LAUNCHED, FEATURE_GU
 
 test("a new learner gets each tab's guide once", () => {
   for (const g of G.FEATURE_GUIDES) {
-    assert.equal(G.guideToShow(g.tab, [], "2027-01-05T10:00:00Z").id, g.id);
-    assert.equal(G.guideToShow(g.tab, [g.id], "2027-01-05T10:00:00Z"), null);
+    const earlier = G.FEATURE_GUIDES.slice(0, G.FEATURE_GUIDES.indexOf(g)).filter((x) => x.tab === g.tab).map((x) => x.id);
+    assert.equal(G.guideToShow(g.tab, earlier, "2027-01-05T10:00:00Z").id, g.id);
+    // Once seen, the only thing that may follow on the same screen is a newer feature announced there.
+    const next = G.guideToShow(g.tab, [...earlier, g.id], "2027-01-05T10:00:00Z");
+    assert.ok(next === null || (next.tab === g.tab && !!next.released), g.id);
   }
 });
 
 test("learners from before the wizards are not shown guides for features they already had", () => {
-  for (const g of G.FEATURE_GUIDES.filter((x) => !x.released)) assert.equal(G.guideToShow(g.tab, [], "2026-11-01T00:00:00Z"), null, g.id);
+  for (const g of G.FEATURE_GUIDES.filter((x) => !x.released)) {
+    const shown = G.guideToShow(g.tab, [], "2026-11-01T00:00:00Z");
+    assert.ok(shown === null || !!shown.released, g.id);
+  }
   assert.equal(G.guideToShow("writing", [], undefined), null);
 });
 

@@ -766,6 +766,26 @@
   "You can now practise them with flashcards, a quiz or Word Dash.": "ਹੁਣ ਤੁਸੀਂ ਫਲੈਸ਼ਕਾਰਡ, ਕੁਇਜ਼ ਜਾਂ Word Dash ਨਾਲ ਇਹਨਾਂ ਦਾ ਅਭਿਆਸ ਕਰ ਸਕਦੇ ਹੋ।",
   "Watch the bars fill": "ਪੱਟੀਆਂ ਭਰਦੀਆਂ ਦੇਖੋ",
   "Each word moves from New to Know it as you get it right.": "ਸਹੀ ਜਵਾਬ ਦੇਣ 'ਤੇ ਹਰ ਸ਼ਬਦ «ਨਵਾਂ» ਤੋਂ «ਆਉਂਦਾ ਹੈ» ਤੱਕ ਪਹੁੰਚਦਾ ਹੈ।",
-  "View feedback": "ਫੀਡਬੈਕ ਦੇਖੋ"
+  "View feedback": "ਫੀਡਬੈਕ ਦੇਖੋ",
+  "Now you try": "ਹੁਣ ਤੁਸੀਂ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+  "Rewrite this sentence of yours using your next step.": "ਆਪਣੇ ਅਗਲੇ ਕਦਮ ਨੂੰ ਵਰਤ ਕੇ ਆਪਣਾ ਇਹ ਵਾਕ ਦੁਬਾਰਾ ਲਿਖੋ।",
+  "Your new sentence": "ਤੁਹਾਡਾ ਨਵਾਂ ਵਾਕ",
+  "Type your new sentence here": "ਆਪਣਾ ਨਵਾਂ ਵਾਕ ਇੱਥੇ ਲਿਖੋ",
+  "Check my sentence": "ਮੇਰਾ ਵਾਕ ਜਾਂਚੋ",
+  "Checking…": "ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…",
+  "Practising is free: it doesn't use up a piece.": "ਅਭਿਆਸ ਮੁਫ਼ਤ ਹੈ: ਇਸ ਨਾਲ ਕੋਈ ਲਿਖਤ ਖਰਚ ਨਹੀਂ ਹੁੰਦੀ।",
+  "You did it!": "ਤੁਸੀਂ ਕਰ ਦਿਖਾਇਆ!",
+  "Not quite yet": "ਅਜੇ ਪੂਰਾ ਨਹੀਂ",
+  "Write your whole new sentence in the box, then check it.": "ਡੱਬੇ ਵਿੱਚ ਆਪਣਾ ਪੂਰਾ ਨਵਾਂ ਵਾਕ ਲਿਖੋ, ਫਿਰ ਜਾਂਚੋ।",
+  "That is the same sentence as before. Change it to try your next step.": "ਇਹ ਪਹਿਲਾਂ ਵਾਲਾ ਹੀ ਵਾਕ ਹੈ। ਅਗਲਾ ਕਦਮ ਅਜ਼ਮਾਉਣ ਲਈ ਇਸਨੂੰ ਬਦਲੋ।",
+  "Write your new sentence first.": "ਪਹਿਲਾਂ ਆਪਣਾ ਨਵਾਂ ਵਾਕ ਲਿਖੋ।",
+  "That is too long. Rewrite just the one sentence.": "ਇਹ ਬਹੁਤ ਲੰਮਾ ਹੈ। ਸਿਰਫ਼ ਉਹੀ ਇੱਕ ਵਾਕ ਦੁਬਾਰਾ ਲਿਖੋ।",
+  "You've had lots of goes on this one. Use your next step in your next piece.": "ਇਸ 'ਤੇ ਤੁਸੀਂ ਕਈ ਵਾਰ ਕੋਸ਼ਿਸ਼ ਕਰ ਚੁੱਕੇ ਹੋ। ਅਗਲੀ ਲਿਖਤ ਵਿੱਚ ਅਗਲਾ ਕਦਮ ਵਰਤੋ।",
+  "We couldn't check that just now. Please try again.": "ਹੁਣੇ ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "There's nothing to practise for this piece.": "ਇਸ ਲਿਖਤ ਵਿੱਚ ਅਭਿਆਸ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ।",
+  "Practise your next step": "ਆਪਣੇ ਅਗਲੇ ਕਦਮ ਦਾ ਅਭਿਆਸ ਕਰੋ",
+  "Find Now you try under your next step and rewrite one of your sentences.": "ਆਪਣੇ ਅਗਲੇ ਕਦਮ ਹੇਠਾਂ “ਹੁਣ ਤੁਸੀਂ ਕੋਸ਼ਿਸ਼ ਕਰੋ” ਲੱਭੋ ਅਤੇ ਆਪਣਾ ਇੱਕ ਵਾਕ ਦੁਬਾਰਾ ਲਿਖੋ।",
+  "Hear straight away": "ਤੁਰੰਤ ਪਤਾ ਲੱਗੇਗਾ",
+  "Press Check my sentence to see whether it worked. It doesn't use up a piece.": "“ਮੇਰਾ ਵਾਕ ਜਾਂਚੋ” ਦਬਾ ਕੇ ਦੇਖੋ ਕਿ ਗੱਲ ਬਣੀ ਜਾਂ ਨਹੀਂ। ਇਸ ਨਾਲ ਕੋਈ ਲਿਖਤ ਖਰਚ ਨਹੀਂ ਹੁੰਦੀ।"
  }
 }

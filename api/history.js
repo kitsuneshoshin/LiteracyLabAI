@@ -12,6 +12,7 @@ const { checkRateLimit } = require("./_lib/rateLimit");
 const { translatableLanguage } = require("./_lib/languages");
 const { translateFeedback } = require("./_lib/translateFeedback");
 const { generateFeedbackJSON } = require("./_lib/openai");
+const { checkPractice } = require("./_lib/practice");
 
 // Real progress data for the dashboard — replaces the hardcoded "12 days" /
 // "8,450 words" mock stats with numbers actually derived from submissions.
@@ -58,6 +59,13 @@ module.exports = async function handler(req, res) {
         }
         res.setHeader("Cache-Control", "no-store");
         return res.status(200).json({ language: language.code, translations });
+      }
+
+      // "Now you try": one rewritten sentence, checked against the piece's next step. No usage credit.
+      if (body.action === "practice") {
+        const out = await checkPractice({ supabase, userId: user.id, body, generate: generateFeedbackJSON, checkRateLimit });
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(out.status).json(out.body);
       }
 
       if (!body.childId) return res.status(400).json({ error: "childId is required." });

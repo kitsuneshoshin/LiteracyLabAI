@@ -33,6 +33,8 @@
 <script src="pricing.js"></script>
 <!-- Translates the app's interface text into the family's language (see app-i18n.js). -->
 <script src="app-i18n.js"></script>
+<!-- Picks the sentence for "Now you try" (also used by the server). -->
+<script src="now-you-try.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <!-- Sentry is optional, so it loads async: the app must never wait on error
      reporting to start. The previous tag pointed at a jsdelivr path that
@@ -5638,10 +5640,48 @@ function TranslatedFeedback({ session, submissionId, feedback, backendLive, rend
 
 function FeedbackPanel(props){
   return <TranslatedFeedback session={props.session} submissionId={props.submissionId} feedback={props.feedback} backendLive={props.backendLive}
-    render={(fb) => <FeedbackPanelBody {...props} feedback={fb} />} />;
+    render={(fb) => <FeedbackPanelBody {...props} feedback={fb} original={props.feedback} />} />;
 }
 
-function FeedbackPanelBody({ tier, gradeLabel, country, interest, confidence, motivation, seed, feedback, submissionId, session, backendLive, submittedText, onSeePlans, onPractise, onBattle }){
+// Under the next step: rewrite one of your own sentences and hear straight away whether it worked. Uses no credit.
+function NowYouTry({ session, backendLive, submissionId, submittedText, feedback }){
+  const found = backendLive && submissionId && window.NowYouTryRules ? window.NowYouTryRules.target(submittedText, feedback) : null;
+  const [attempt, setAttempt] = useState("");
+  const [result, setResult] = useState(null); // { done, reply } or { error }
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setAttempt(""); setResult(null); setBusy(false); }, [submissionId]);
+  if (!found) return null;
+  async function check(){
+    if (busy || !attempt.trim()) return;
+    setBusy(true); setResult(null);
+    try { setResult(await authedFetch(session, "/api/history", { method: "POST", body: JSON.stringify({ action: "practice", submissionId, attempt, language: homeLanguage(session) }) })); }
+    catch (e) { setResult({ error: (e.payload && e.payload.error) || e.message }); }
+    setBusy(false);
+  }
+  return (
+    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--cyan)" }}>
+      <div className="label-mono mb-1" style={{ color: "var(--cyan-ink)", fontWeight: 700 }}>Now you try</div>
+      <p className="text-[14px] mb-3" style={{ color: "var(--ink-soft)" }}>Rewrite this sentence of yours using your next step.</p>
+      <p className="text-[16px] leading-[1.6] font-read rounded-xl px-3.5 py-2.5 mb-3" style={{ background: "var(--cyan-tint)", color: "var(--ink)" }} translate="no">{found.sentence}</p>
+      <textarea value={attempt} onChange={(e)=>setAttempt(e.target.value)} maxLength={400} rows={3} aria-label="Your new sentence" placeholder="Type your new sentence here"
+        className="focus-ring w-full rounded-xl px-3.5 py-2.5 text-[16px] leading-[1.6] font-read" style={{ border: "1px solid var(--border)", background: "transparent", color: "var(--ink)" }} />
+      <div className="mt-3 flex items-center gap-3 flex-wrap">
+        <button type="button" onClick={check} disabled={busy || !attempt.trim()} className="focus-ring rounded-full px-5 py-2 text-sm font-bold" style={{ background: "var(--cyan)", color: "var(--on-solid)", opacity: busy || !attempt.trim() ? 0.55 : 1 }}>{busy ? "Checking…" : "Check my sentence"}</button>
+        <span className="text-[12.5px]" style={{ color: "var(--ink-soft)" }}>Practising is free: it doesn't use up a piece.</span>
+      </div>
+      <div role="status" aria-live="polite">
+        {result && (
+          <div className="mt-3 rounded-xl px-3.5 py-2.5" style={{ border: "1px solid " + (result.done ? "var(--good)" : "var(--border)") }}>
+            {!result.error && <div className="font-display font-semibold text-sm mb-0.5" style={{ color: result.done ? "var(--good)" : "var(--ink)" }}>{result.done ? "You did it!" : "Not quite yet"}</div>}
+            <p className="text-[15px] leading-[1.6] font-read" style={{ color: "var(--ink)" }} dir="auto">{result.error || result.reply}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FeedbackPanelBody({ tier, gradeLabel, country, interest, confidence, motivation, seed, feedback, submissionId, session, backendLive, submittedText, onSeePlans, onPractise, onBattle, original }){
   // Real feedback from a plan without the spelling check / overall score
   // simply doesn't contain them (the server never generates them - see
   // api/_lib/plans.js), so their absence, on feedback that exists at all, is
@@ -5679,6 +5719,8 @@ function FeedbackPanelBody({ tier, gradeLabel, country, interest, confidence, mo
           </FeedbackNote>
         </div>
       </div>
+
+      <NowYouTry session={session} backendLive={backendLive} submissionId={submissionId} submittedText={submittedText} feedback={original || feedback} />
 
       {submittedText && feedback?.highlights && (
         <div className="card p-5 sm:p-6">
@@ -6686,6 +6728,11 @@ const FEATURE_GUIDES = [
   { id: "vocab-ready", tab: "vocab-ready", title: "Word practice is open", steps: [
     ["You have enough words", "You can now practise them with flashcards, a quiz or Word Dash."],
     ["Watch the bars fill", "Each word moves from New to Know it as you get it right."],
+  ] },
+  // Shown with feedback to everyone who has not seen it (a new learner gets "Your first feedback" first).
+  { id: "now-you-try", tab: "writing-feedback", title: "Now you try", released: "2026-12-27", steps: [
+    ["Practise your next step", "Find Now you try under your next step and rewrite one of your sentences."],
+    ["Hear straight away", "Press Check my sentence to see whether it worked. It doesn't use up a piece."],
   ] },
 ];
 // The guide to open by itself on this tab, or null. isNew marks a feature that arrived after the learner started.
