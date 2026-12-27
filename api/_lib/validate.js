@@ -25,6 +25,9 @@ const READING_FLOOR_FROM_AGE = 11;
 // tighter floor is rewritten once, and never turns a learner away (see api/reading-passage.js).
 const STRICT_FK_FLOOR = 2.5;
 const STRICT_FLOOR_FROM_AGE = 6;
+// From 14 the floor is closer still: stories and articles for these years were coming out at grade 6 to 8.
+const STRICT_FK_FLOOR_OLDER = 2;
+const OLDER_FROM_AGE = 14;
 const CEFR_LABEL = /^(A1|A2|B1|B2|C1|C2)\b/i;
 function gradeKnown(country, gradeLabel) {
   if (/Global ESL/.test(String(country || ""))) return CEFR_LABEL.test(String(gradeLabel || "").trim());
@@ -939,7 +942,7 @@ function validatePassage(parsed, { tier, template, textType, country, gradeLabel
       const band = level.reading;
       if (r.avg > band.avg + READING_SENTENCE_SLACK) issues.push(`sentences are too long for ${gradeLabel}: they average ${r.avg.toFixed(1)} words and should average about ${band.avg} or fewer (use shorter sentences and simpler words)`);
       else if (r.fk > band.fk + READING_FK_SLACK) issues.push(`the text reads too hard for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk} or lower): use shorter sentences and more familiar words`);
-      else if (((level.age != null && level.age >= (strictLevel ? STRICT_FLOOR_FROM_AGE : READING_FLOOR_FROM_AGE)) || (strictLevel && level.cefr && level.cefr !== "A1")) && !(textType && /speech/i.test(textType.name)) && r.fk < band.fk - (strictLevel ? STRICT_FK_FLOOR : READING_FK_FLOOR)) {
+      else if (((level.age != null && level.age >= (strictLevel ? STRICT_FLOOR_FROM_AGE : READING_FLOOR_FROM_AGE)) || (strictLevel && level.cefr && level.cefr !== "A1")) && !(textType && /speech/i.test(textType.name)) && r.fk < band.fk - (!strictLevel ? READING_FK_FLOOR : level.age >= OLDER_FROM_AGE ? STRICT_FK_FLOOR_OLDER : STRICT_FK_FLOOR)) {
         const how = level.age >= 11 || /^[BC]/.test(level.cefr || "") ? "use richer, more precise vocabulary and longer, more varied sentences with subordinate clauses" : "use a few more longer, richer words that context explains, and join some ideas with 'because', 'when' or 'although'";
         issues.push(`the text reads too easy for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk}): ${how}, averaging about ${band.avg} words`);
       }

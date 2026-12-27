@@ -82,10 +82,10 @@ test("the too-easy check leaves younger years, speeches and poems alone", () => 
 test("for ages 14 and over the stretch comes from vocabulary, ideas and inference, and half the questions need inference", () => {
   const base = { tier: "high", country: UK, textType: QT.TEXT_TYPES.high[0], template: QT.TEMPLATES.high[0] };
   const old = buildReadingPassagePrompt({ ...base, gradeLabel: "Year 10" });
-  assert.match(old, /precise vocabulary, layered ideas/);
+  assert.match(old, /mature and abstract vocabulary/);
   assert.match(old, /at least half of the \d+ questions must need inference/);
   const young = buildReadingPassagePrompt({ ...base, tier: "middle", gradeLabel: "Year 8", textType: QT.TEXT_TYPES.middle[0], template: QT.TEMPLATES.middle[0] });
-  assert.doesNotMatch(young, /precise vocabulary, layered ideas/);
+  assert.doesNotMatch(young, /mature and abstract vocabulary/);
   assert.match(young, /at least two of the \d+ questions must need inference/);
 });
 
