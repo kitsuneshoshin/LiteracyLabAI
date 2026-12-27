@@ -4,6 +4,13 @@
   "regions": [
     "syd1"
   ],
+  "redirects": [
+    { "source": "/api/_lib/(.*)", "destination": "/", "permanent": false },
+    { "source": "/api/(.*)\\.js", "destination": "/", "permanent": false },
+    { "source": "/tests/(.*)", "destination": "/", "permanent": false },
+    { "source": "/scripts/(.*)", "destination": "/", "permanent": false },
+    { "source": "/CHANGELOG.md", "destination": "/", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/unsubscribe",

@@ -19,3 +19,10 @@ test("the published app needs no Babel or Tailwind in the browser and loads noth
   for (const [, src] of html.matchAll(/<script[^>]* src="(vendor\/[^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, src)), src);
   assert.ok(fs.statSync(path.join(out, "app.bundle.js")).size > 100000);
 });
+
+test("publishing does not hand out the server code, tests or build scripts as files", () => {
+  const rules = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).redirects.map((r) => new RegExp("^" + r.source + "$"));
+  const hidden = (url) => rules.some((rule) => rule.test(url));
+  for (const url of ["/api/email.js", "/api/_lib/prompt.js", "/tests/plans.test.js", "/scripts/build-app.js", "/CHANGELOG.md"]) assert.ok(hidden(url), url);
+  for (const url of ["/api/email", "/api/usage", "/app.html", "/app.bundle.js", "/vendor/react-18.3.1.min.js", "/analytics.js"]) assert.ok(!hidden(url), url);
+});
