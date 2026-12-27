@@ -340,6 +340,36 @@ end;
 $$;
 revoke all on function public.record_ai_usage(date, text, integer, integer, numeric) from public, anon, authenticated;
 
+-- The same counts per account and day, so the owner can see what each customer costs. Holds no customer content.
+-- Rows go when the account is deleted.
+create table if not exists public.ai_usage_customer (
+  day date not null,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  calls integer not null default 0,
+  input_tokens bigint not null default 0,
+  output_tokens bigint not null default 0,
+  est_cost_usd numeric(12, 6) not null default 0,
+  primary key (day, profile_id)
+);
+alter table public.ai_usage_customer enable row level security;
+create index if not exists ai_usage_customer_profile_idx on public.ai_usage_customer (profile_id);
+
+create or replace function public.record_ai_usage_customer(p_day date, p_profile uuid, p_in integer, p_out integer, p_cost numeric)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  insert into public.ai_usage_customer as u (day, profile_id, calls, input_tokens, output_tokens, est_cost_usd)
+  values (p_day, p_profile, 1, p_in, p_out, p_cost)
+  on conflict (day, profile_id) do update
+    set calls = u.calls + 1,
+        input_tokens = u.input_tokens + excluded.input_tokens,
+        output_tokens = u.output_tokens + excluded.output_tokens,
+        est_cost_usd = u.est_cost_usd + excluded.est_cost_usd;
+$$;
+revoke all on function public.record_ai_usage_customer(date, uuid, integer, integer, numeric) from public, anon, authenticated;
+
 -- ---------------------------------------------------------------------------
 -- How well each learner knows each vocabulary word (api/_lib/vocabProgress.js, read and written through
 -- api/history.js), so flashcard progress follows a learner between devices. One row per learner and

@@ -1,6 +1,13 @@
+const { AsyncLocalStorage } = require("node:async_hooks");
+
 // Counts every OpenAI call (model, tokens, estimated cost) per day, and emails the owner once
 // if one day's estimated spend crosses a threshold. Nothing here may ever break feedback: every
 // failure is logged and swallowed. Days are UTC, matching OpenAI's own usage page.
+
+// Which signed-in account the calls made while handling this request belong to. A handler says so once, after it has
+// checked who is asking; every AI call it then makes (retries included) is counted against that account too.
+const customer = new AsyncLocalStorage();
+const forCustomer = (profileId) => customer.enterWith(profileId || null);
 
 // US dollars per million tokens: [input, output]. Prices were taken from published price lists
 // in October 2026 and are estimates; OpenAI's own Usage page is the source of truth for billing.
@@ -11,6 +18,7 @@ const PRICES = {
   "gpt-5-mini": [0.25, 2.0],
   "gpt-5.4-mini": [0.75, 4.5],
   "gpt-5.6-luna": [1.0, 6.0],
+  "gpt-6-luna": [0.1, 0.5],
 };
 const FALLBACK_PRICE = PRICES["gpt-5.4-mini"]; // an unknown model is estimated at the current one's rate
 
@@ -51,12 +59,45 @@ function alertEmail({ day, cost, threshold, calls, inTokens, outTokens, perModel
   return { subject, text, html };
 }
 
+// Adds the call to the account's own daily total. Separate from the site total so that a failure here loses neither
+// that total nor the spend alert.
+async function recordForCustomer(supabase, profileId, day, inputTokens, outputTokens, cost) {
+  try {
+    const { error } = await supabase.rpc("record_ai_usage_customer", {
+      p_day: day, p_profile: profileId, p_in: inputTokens || 0, p_out: outputTokens || 0, p_cost: cost,
+    });
+    if (error) throw new Error(error.message);
+  } catch (e) {
+    console.error("Per-customer AI usage recording failed (feedback is unaffected):", e && e.message);
+  }
+}
+
+// Each account's AI calls and estimated cost from a given UTC day on, keyed by account id. Read a page at a time,
+// because the database hands back at most 1000 rows a request.
+async function usageByCustomer(supabase, sinceDay) {
+  const PAGE = 1000, totals = {};
+  for (let i = 0; i < 50; i++) {
+    const { data, error } = await supabase.from("ai_usage_customer").select("profile_id, calls, est_cost_usd").gte("day", sinceDay)
+      .order("day").order("profile_id").range(i * PAGE, i * PAGE + PAGE - 1);
+    if (error) throw new Error(error.message);
+    for (const r of data || []) {
+      const t = totals[r.profile_id] || (totals[r.profile_id] = { calls: 0, cost: 0 });
+      t.calls += Number(r.calls);
+      t.cost += Number(r.est_cost_usd);
+    }
+    if (!data || data.length < PAGE) break;
+  }
+  return totals;
+}
+
 // Records one call. Returns { cost } for today when the totals were read, else null.
 async function recordUsage({ model, inputTokens, outputTokens }, deps = {}) {
   try {
     const supabase = (deps.getSupabase || require("./supabaseAdmin").getSupabaseAdmin)();
     const day = utcDay(deps.now);
     const cost = costUsd(model, inputTokens, outputTokens);
+    const profileId = customer.getStore();
+    if (profileId) await recordForCustomer(supabase, profileId, day, inputTokens, outputTokens, cost);
     const { data, error } = await supabase.rpc("record_ai_usage", {
       p_day: day, p_model: String(model || "unknown"), p_in: inputTokens || 0, p_out: outputTokens || 0, p_cost: cost,
     });
@@ -84,4 +125,4 @@ async function recordUsage({ model, inputTokens, outputTokens }, deps = {}) {
   }
 }
 
-module.exports = { recordUsage, costUsd, priceFor, PRICES, alertThreshold, alertEmail, utcDay, DEFAULT_ALERT_USD };
+module.exports = { recordUsage, forCustomer, usageByCustomer, costUsd, priceFor, PRICES, alertThreshold, alertEmail, utcDay, DEFAULT_ALERT_USD };

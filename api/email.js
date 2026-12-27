@@ -579,7 +579,17 @@ async function handleActivity(req, res) {
   if (failed) throw new Error(`Activity report query failed: ${failed.error.message}`);
   const leagueRows = leagueQ.error ? [] : (leagueQ.data || []).map((r) => ({ league: r.league, country: r.child_profiles && r.child_profiles.country, grade_idx: r.child_profiles && r.child_profiles.grade_idx }));
   const translationRows = transQ.error ? [] : (transQ.data || []);
-  return res.status(200).json(buildActivity({ events: events.data || [], submissions: submissions.data || [], profiles: profiles.data || [], children: children.data || [], cancellations: cancellations.data || [], leagueRows, translationRows, truncated: events.truncated, days }));
+  const report = buildActivity({ events: events.data || [], submissions: submissions.data || [], profiles: profiles.data || [], children: children.data || [], cancellations: cancellations.data || [], leagueRows, translationRows, truncated: events.truncated, days });
+  // What each account's AI use cost in the same window. An extra: if it cannot be read, the page says so.
+  try {
+    const { usageByCustomer, utcDay } = require("./_lib/aiUsage");
+    const ai = await usageByCustomer(supabase, utcDay(new Date(since)));
+    report.users.forEach((u) => { const t = ai[u.userId]; u.aiCalls = t ? t.calls : 0; u.aiCost = t ? t.cost : 0; });
+    report.aiByCustomer = true;
+  } catch (e) {
+    console.error("Reading per-customer AI usage failed:", e && e.message);
+  }
+  return res.status(200).json(report);
 }
 
 // The homepage try box as the owner sees it: tries served in the last few days, and the accounts that came from it.

@@ -4,6 +4,7 @@ const { getMonthlyUsage } = require("./_lib/usage");
 const { assertLearnerCanStartWork } = require("./_lib/learnerAccess");
 const { checkRateLimit } = require("./_lib/rateLimit");
 const { generateFeedbackJSON } = require("./_lib/openai");
+const { forCustomer } = require("./_lib/aiUsage");
 const { buildReadingPassagePrompt, correctiveAddendum } = require("./_lib/prompt");
 const { validatePassage } = require("./_lib/validate");
 const { paragraphise } = require("./_lib/passageFormat");
@@ -88,6 +89,7 @@ module.exports = async function handler(req, res) {
     }
 
     const user = await requireUser(req);
+    forCustomer(user.id); // AI calls made for this request count towards this account
     const supabase = getSupabaseAdmin();
 
     // Separate from the monthly cap check below - see the matching comment

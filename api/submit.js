@@ -3,6 +3,7 @@ const { requireUser, sendError } = require("./_lib/auth");
 const { getMonthlyUsage } = require("./_lib/usage");
 const { settleReferralSafe } = require("./_lib/referrals");
 const { generateFeedbackJSON } = require("./_lib/openai");
+const { forCustomer } = require("./_lib/aiUsage");
 const { buildWritingPrompt, buildReadingPrompt, correctiveAddendum, examTechniqueSupported, splitPrompts } = require("./_lib/prompt");
 const { standardsFor } = require("./_lib/curriculum");
 const { targetsForGrade, examTargetsFor } = require("./_lib/masteryTargets");
@@ -172,6 +173,7 @@ module.exports = async function handler(req, res) {
     }
 
     const user = await requireUser(req);
+    forCustomer(user.id); // AI calls made for this request count towards this account
     const supabase = getSupabaseAdmin();
 
     // Grading a submission calls the AI too (see generateAndValidate below),

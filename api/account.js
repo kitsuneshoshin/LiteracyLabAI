@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
       // JSON file the browser downloads. privacy.html promises this as a
       // self-service right ("export a copy... in a portable format, on
       // request"); this is the endpoint that actually backs that promise.
-      const [{ data: profile }, { data: children }, { data: submissions }, { data: commitments }, { data: referrals }, { data: sharedCards }, { data: vocabProgress }, { data: gameProgress }] = await Promise.all([
+      const [{ data: profile }, { data: children }, { data: submissions }, { data: commitments }, { data: referrals }, { data: sharedCards }, { data: vocabProgress }, { data: gameProgress }, { data: aiUsage }] = await Promise.all([
         supabase.from("profiles").select("id, email, plan, created_at").eq("id", user.id).maybeSingle(),
         supabase.from("child_profiles").select("*").eq("profile_id", user.id),
         supabase.from("submissions").select("*").eq("profile_id", user.id),
@@ -56,6 +56,7 @@ module.exports = async function handler(req, res) {
         // Flashcard progress and game state (coins, Word Pals, streak, Fix It skills) are learner data too.
         supabase.from("vocab_progress").select("*").eq("profile_id", user.id),
         supabase.from("vocab_game").select("*").eq("profile_id", user.id),
+        supabase.from("ai_usage_customer").select("day, calls, input_tokens, output_tokens").eq("profile_id", user.id),
       ]);
 
       const exportData = {
@@ -68,6 +69,7 @@ module.exports = async function handler(req, res) {
         sharedCards: sharedCards || [],
         vocabularyProgress: vocabProgress || [],
         gameProgress: gameProgress || [],
+        aiUsage: aiUsage || [],
       };
 
       res.setHeader("Content-Type", "application/json");

@@ -4,6 +4,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-27
 
+- AI use is now counted per account (calls, tokens, estimated cost) and shown on the owner's People tab; gpt-6-luna added to the price list so cost estimates are right. Privacy policy and data export updated to match.
+
 - Reading passages for ages 14 and up are more demanding (mature vocabulary, subordinate clauses, literary or argued writing), and one more than two grades under the year aim is rewritten once.
 - Writing feedback: "Your next step" and "What you did well" now share the width equally.
 - Reading passages are about twice as long from age 8 (for example 200-280 words at 8, 500-640 at 14, 600-800 at 17). Ages 5-7, poems, chart and table texts and English-learner levels are unchanged.

@@ -303,6 +303,7 @@
         <span class="muted" id="billingNote">Asks Stripe who is really subscribed and compares it with the plans shown here. Changes nothing.</span>
       </div>
       <div id="billingOut"></div>
+      <p class="sub" id="aiNote"></p>
       <div class="card">
         <div class="scroll"><table id="users"></table></div>
       </div>
@@ -719,7 +720,16 @@ function renderList(){
 }
 
 var PLAN_TAG = { free: "plain", core: "blue", premium: "warn" };
+function money(n){ return n > 0 && n < 0.01 ? "under $0.01" : "$" + (n || 0).toFixed(2); }
+// Paying against free: what the AI cost for each, in the chosen window (US dollars, estimated).
+function renderAiNote(){
+  if (!DATA.aiByCustomer) { $("aiNote").textContent = "AI cost per customer could not be loaded."; return; }
+  var paid = 0, free = 0;
+  DATA.users.forEach(function(u){ if (u.plan === "core" || u.plan === "premium") paid += u.aiCost; else free += u.aiCost; });
+  $("aiNote").textContent = "AI cost in this window (estimated, US dollars): Core and Premium " + money(paid) + ", other accounts " + money(free) + ". Counted per account from 27 Dec 2026.";
+}
 function renderUsers(){
+  renderAiNote();
   var q = ($("uSearch").value || "").trim().toLowerCase(), plan = $("uPlan").value, state = $("uState").value;
   var list = DATA.users.filter(function(u){
     var used = (u.writing + u.reading + u.events) > 0;
@@ -734,7 +744,7 @@ function renderUsers(){
   });
   $("uCount").textContent = list.length + " of " + DATA.users.length + " people";
   var tb = $("users"); tb.textContent = "";
-  var head = el("tr"); ["Person", "Plan", "Joined", "Writing", "Reading", "Stopped", "Word Dash", "Fix It", "Boss", "Language", "Events", "Last seen", "Cancelled"].forEach(function(h){ head.appendChild(el("th", null, h)); });
+  var head = el("tr"); ["Person", "Plan", "Joined", "Writing", "Reading", "Stopped", "Word Dash", "Fix It", "Boss", "Language", "Events", "AI calls", "AI cost (est.)", "Last seen", "Cancelled"].forEach(function(h){ head.appendChild(el("th", null, h)); });
   tb.appendChild(head);
   list.forEach(function(u){
     var r = el("tr", "click"); r.title = "Open this person's learner dashboard";
@@ -746,13 +756,13 @@ function renderUsers(){
       td.appendChild(el("span", "muted", " → "));
       td.appendChild(u.plan === u.cancelled.plan ? tag("cancelled", "bad") : tag(u.plan, PLAN_TAG[u.plan] || "plain"));
     } else td.appendChild(tag(u.plan, PLAN_TAG[u.plan] || "plain"));
-    [u.email || u.userId.slice(0, 8), null, when(u.joined), u.writing, u.reading, u.stopped, u.dash, u.fixit, u.boss, (u.languages && u.languages.length ? u.languages.join(", ") : "-"), u.events, when(u.lastSeen), u.cancelled ? when(u.cancelled.when) + " - " + u.cancelled.reason : (BILLING_CANCELLING[String(u.email || "").toLowerCase()] ? "Ends " + (BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt ? new Date(BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "soon") + " (Stripe)" : "-")].forEach(function(v){
+    [u.email || u.userId.slice(0, 8), null, when(u.joined), u.writing, u.reading, u.stopped, u.dash, u.fixit, u.boss, (u.languages && u.languages.length ? u.languages.join(", ") : "-"), u.events, DATA.aiByCustomer ? u.aiCalls : "-", DATA.aiByCustomer ? money(u.aiCost) : "-", when(u.lastSeen), u.cancelled ? when(u.cancelled.when) + " - " + u.cancelled.reason : (BILLING_CANCELLING[String(u.email || "").toLowerCase()] ? "Ends " + (BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt ? new Date(BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "soon") + " (Stripe)" : "-")].forEach(function(v){
       if (v === null) { r.appendChild(td); return; }
       r.appendChild(el("td", null, String(v)));
     });
     tb.appendChild(r);
   });
-  if (!list.length) { var er = el("tr"); var ec = el("td", "muted", "No one matches these filters."); ec.colSpan = 13; er.appendChild(ec); tb.appendChild(er); }
+  if (!list.length) { var er = el("tr"); var ec = el("td", "muted", "No one matches these filters."); ec.colSpan = 15; er.appendChild(ec); tb.appendChild(er); }
 }
 ["uSearch", "uPlan", "uState"].forEach(function(id){ $(id).addEventListener("input", function(){ if (DATA) renderUsers(); }); });
 

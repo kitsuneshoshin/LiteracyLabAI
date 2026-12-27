@@ -12,6 +12,7 @@ const { checkRateLimit } = require("./_lib/rateLimit");
 const { translatableLanguage } = require("./_lib/languages");
 const { translateFeedback } = require("./_lib/translateFeedback");
 const { generateFeedbackJSON } = require("./_lib/openai");
+const { forCustomer } = require("./_lib/aiUsage");
 const { checkPractice } = require("./_lib/practice");
 
 // Real progress data for the dashboard — replaces the hardcoded "12 days" /
@@ -25,6 +26,7 @@ module.exports = async function handler(req, res) {
     }
     const startedAt = Date.now();
     const user = await requireUser(req, { local: true });
+    forCustomer(user.id); // AI calls made for this request count towards this account
     const authMs = Date.now() - startedAt;
     const supabase = getSupabaseAdmin();
 

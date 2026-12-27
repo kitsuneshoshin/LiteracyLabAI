@@ -140,3 +140,35 @@ test("the schema defines the usage tables with row security on and no public acc
   assert.match(sql, /revoke all on function public\.record_ai_usage\(date, text, integer, integer, numeric\) from public, anon, authenticated/);
   assert.match(sql, /primary key \(day, model\)/);
 });
+
+test("a call is counted against the account that made the request, and requests running together do not mix", async () => {
+  const { forCustomer } = require("../api/_lib/aiUsage");
+  const seen = [];
+  const supabase = { rpc: async (name, args) => { if (name === "record_ai_usage_customer") seen.push([args.p_profile, args.p_in]); return { data: [], error: null }; } };
+  const call = (n) => recordUsage({ model: "gpt-6-luna", inputTokens: n, outputTokens: 1 }, { getSupabase: () => supabase });
+  const request = async (id, n) => { await null; forCustomer(id); await new Promise((r) => setTimeout(r, 5)); await call(n); await call(n); };
+  await Promise.all([request("alice", 1), request("bob", 2)]);
+  await call(3); // nobody signed in (the homepage try box, a quality check): the site total only
+  assert.deepEqual(seen.sort(), [["alice", 1], ["alice", 1], ["bob", 2], ["bob", 2]]);
+});
+
+test("a failure saving the account's count still saves the site total", async () => {
+  const { forCustomer } = require("../api/_lib/aiUsage");
+  const quiet = console.error; console.error = () => {};
+  try {
+    const names = [];
+    const supabase = { rpc: async (name) => { names.push(name); return name === "record_ai_usage_customer" ? { error: { message: "no such function" } } : { data: [], error: null }; } };
+    await (async () => { await null; forCustomer("alice"); assert.ok(await recordUsage({ model: "m", inputTokens: 1, outputTokens: 1 }, { getSupabase: () => supabase })); })();
+    assert.deepEqual(names, ["record_ai_usage_customer", "record_ai_usage"]);
+  } finally { console.error = quiet; }
+});
+
+test("usage is added up per account across days", async () => {
+  const { usageByCustomer } = require("../api/_lib/aiUsage");
+  const rows = [{ profile_id: "a", calls: 2, est_cost_usd: "0.010000" }, { profile_id: "a", calls: 1, est_cost_usd: "0.005000" }, { profile_id: "b", calls: 4, est_cost_usd: "0.020000" }];
+  const q = { select: () => q, gte: () => q, order: () => q, range: async () => ({ data: rows, error: null }) };
+  const out = await usageByCustomer({ from: () => q }, "2026-12-01");
+  assert.equal(out.a.calls, 3);
+  assert.ok(Math.abs(out.a.cost - 0.015) < 1e-9);
+  assert.equal(out.b.calls, 4);
+});
