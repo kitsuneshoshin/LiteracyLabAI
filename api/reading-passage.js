@@ -14,6 +14,11 @@ const { readingFocusFor, examTextTypes } = require("./_lib/focus");
 const { readingTopic } = require("./_lib/topics");
 
 const VALID_TIERS = ["early", "elementary", "middle", "high"];
+// The function is limited to 60s (vercel.json) and long passages take a while to write: another try is only
+// started if one as slow as the last would still finish inside this budget.
+const TIME_BUDGET_MS = 50000;
+// Room for a passage of several hundred words and its questions.
+const PASSAGE_MAX_TOKENS = 3500;
 
 // Generates a brand-new, original reading passage + comprehension questions
 // instead of picking from a small fixed bank, so no student sees the same
@@ -30,8 +35,13 @@ async function generateAndValidate(prompt, tier, opts = {}) {
   const { template, textType, fallbackPrompt, country, gradeLabel } = opts;
   const fallbackTemplate = opts.fallbackTemplate || QT.MC_FOUR;
   const rng = opts.rng || Math.random;
+  const startedAt = Date.now();
+  let lastDuration = 0;
+  const timeForAnother = () => Date.now() - startedAt + lastDuration * 1.2 <= TIME_BUDGET_MS;
   const attemptWith = async (p, tpl, strictLevel) => {
-    const attempt = await generateFeedbackJSON(p);
+    const attemptStarted = Date.now();
+    const attempt = await generateFeedbackJSON(p, { maxTokens: PASSAGE_MAX_TOKENS });
+    lastDuration = Date.now() - attemptStarted;
     if (attempt.parsed && textType && textType.visual && attempt.parsed.visual) attempt.parsed.visual = normalizeVisual(attempt.parsed.visual);
     if (attempt.parsed && Array.isArray(attempt.parsed.questions)) attempt.parsed.questions = QT.normalizeQuestions(attempt.parsed.questions, tpl, rng, tier);
     const check = validatePassage(attempt.parsed, { tier, template: tpl, textType, country, gradeLabel, strictLevel });
@@ -45,7 +55,10 @@ async function generateAndValidate(prompt, tier, opts = {}) {
   if (first.check.ok) return first.attempt;
   console.warn("Passage validation failed on attempt 1:", first.check.issues);
 
-  let r = await attemptWith(prompt + correctiveAddendum(first.check.issues), template, true);
+  // No time to rewrite: a sound passage that is only easier than we would like is served as it is.
+  if (first.usable && !timeForAnother()) return first.attempt;
+
+  const r = timeForAnother() ? await attemptWith(prompt + correctiveAddendum(first.check.issues), template, true) : first;
   if (r.check.ok) return r.attempt;
   console.warn("Passage validation failed on attempt 2:", r.check.issues);
   // Neither reached the level we aim for: serve the harder of those that are otherwise sound.
@@ -53,7 +66,7 @@ async function generateAndValidate(prompt, tier, opts = {}) {
   if (usable.length) return usable[0].attempt;
 
   const lastIssues = r.check.issues;
-  if (fallbackPrompt) {
+  if (fallbackPrompt && timeForAnother()) {
     const plain = await attemptWith(fallbackPrompt, fallbackTemplate);
     if (plain.check.ok) { plain.attempt.parsed.questionStyles = fallbackTemplate; return plain.attempt; }
     console.warn("Passage validation failed on the plain fallback:", plain.check.issues);

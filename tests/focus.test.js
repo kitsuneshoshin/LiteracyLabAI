@@ -245,8 +245,8 @@ const answerFor = (prompt, tier) => {
   const table = /"visual", a table/.test(prompt);
   const chart = /"visual", a bar chart/.test(prompt);
   const two = /"Text A: <a short title>"/.test(prompt);
-  let passage = poem ? "Mia set up her stall\nby the gate at nine.\nBy ten, only two people had stopped,\nand both only looked.\n\nShe moved the sign closer to the road\nand wrote the price in bigger letters.\nSoon a queue had formed,\nand by noon every cake was gone." : CORE + " " + filler({ elementary: 160, middle: 240, high: 300 }[tier]);
-  if (two) passage = "Text A: The seller\n" + CORE + "\n\nText B: The customer\n" + filler(170);
+  let passage = poem ? "Mia set up her stall\nby the gate at nine.\nBy ten, only two people had stopped,\nand both only looked.\n\nShe moved the sign closer to the road\nand wrote the price in bigger letters.\nSoon a queue had formed,\nand by noon every cake was gone." : CORE + " " + filler({ elementary: 170, middle: 450, high: 600 }[tier]);
+  if (two) passage = "Text A: The seller\n" + CORE + "\n\nText B: The customer\n" + filler(300);
   return { title: "At the stall", skill: "Reading", passage, ...(table ? { visual: TABLE } : chart ? { visual: { type: "chart", title: "Pets", unit: "pupils", items: [{ label: "Dog", value: 12 }, { label: "Cat", value: 9 }, { label: "Fish", value: 5 }] } } : {}), questions: styleOf(prompt).map((s) => RAWQ[s](tier)) };
 };
 

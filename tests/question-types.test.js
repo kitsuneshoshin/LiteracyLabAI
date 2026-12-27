@@ -27,7 +27,7 @@ const poemPassage = [
 ].join("\n");
 function proseOf(words) {
   // Older passages are checked for being too easy as well as too hard, so the filler for long texts uses longer words.
-  const W = words >= 160 ? ["so", "we", "considerable", "and", "atmosphere", "it", "idea", "all"] : ["so", "we", "go", "on", "and", "see", "it", "all"];
+  const W = words >= 400 ? ["so", "we", "considerable", "and", "atmosphere", "it", "idea", "all"] : words >= 160 ? ["so", "we", "considerable", "and", "today", "it", "idea", "all"] : ["so", "we", "go", "on", "and", "see", "it", "all"];
   const filler = Array.from({ length: Math.max(0, words - 46) }, (_, i) => W[i % 8] + ((i + 1) % 8 === 0 ? "." : "")).join(" ");
   return PASSAGE_CORE + (filler ? " " + filler + "." : "");
 }
@@ -236,7 +236,7 @@ function fakeModel(prompt, { passage } = {}) {
   const style = (label) => Object.keys(QT.STYLE_LABEL).find((k) => QT.STYLE_LABEL[k] === label);
   const tier = /Early Years/.test(prompt) ? "early" : /Elementary/.test(prompt) ? "elementary" : /Middle School/.test(prompt) ? "middle" : "high";
   const isPoem = /wholly original (simple )?poem\b/.test(prompt);
-  return adaptToPrompt({ title: "The Cake Stall", skill: "Inference", passage: passage || (isPoem ? poemPassage : proseOf({ early: 70, elementary: 160, middle: 260, high: 340 }[tier])), questions: labels.map((l) => RAW[style(l)](tier)) }, prompt);
+  return adaptToPrompt({ title: "The Cake Stall", skill: "Inference", passage: passage || (isPoem ? poemPassage : proseOf({ early: 70, elementary: 210, middle: 480, high: 640 }[tier])), questions: labels.map((l) => RAW[style(l)](tier)) }, prompt);
 }
 
 async function runGenerator(tier, generate) {
@@ -333,7 +333,7 @@ function standardToken(tier) {
 }
 
 async function submitMixed(tier, template, answerFor) {
-  const passage = proseOf({ early: 70, elementary: 160, middle: 260, high: 340 }[tier]);
+  const passage = proseOf({ early: 70, elementary: 210, middle: 480, high: 640 }[tier]);
   const questions = QT.normalizeQuestions(rawFor(template, tier), template, seeded(11));
   const answers = questions.map(answerFor);
   const row = { id: "sub1", child_id: "c1", tier, country: COUNTRY, grade_label: GRADE[tier], interest: "football", content: { generatedPassage: { title: "The Cake Stall", skill: "Inference", passage, questions } }, feedback: null };

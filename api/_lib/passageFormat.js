@@ -24,7 +24,7 @@ function paragraphise(passage) {
   const sentences = flat.split(/(?<=[.!?]["'”’]?)\s+(?=["'“‘]?[A-Z])/).filter(Boolean);
   if (sentences.length < 4) return flat;
 
-  const paragraphs = Math.min(5, Math.max(2, Math.round(total / WORDS_PER_PARAGRAPH)));
+  const paragraphs = Math.min(9, Math.max(2, Math.round(total / WORDS_PER_PARAGRAPH)));
   const target = total / paragraphs;
   const out = [];
   let current = [];

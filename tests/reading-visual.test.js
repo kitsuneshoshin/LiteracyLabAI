@@ -212,13 +212,13 @@ test("data that is wrong the first time is asked for again, and a broken run sti
 });
 
 test("two texts are generated as one passage that holds both, and an ordinary passage carries no data", async () => {
-  const two = `Text A: The stall\n${CORE}\n\nText B: The customer\n${filler(90)}`;
+  const two = `Text A: The stall\n${CORE}\n\nText B: The customer\n${filler(80)} ${CORE} ${CORE}`;
   const { res } = await generate("elementary", (t) => t.two, fakeAnswer({ passage: two }));
   assert.equal(res.statusCode, 200, JSON.stringify(res.body));
   assert.equal(res.body.textType, "two short texts");
   assert.match(res.body.passage, /^Text A: The stall\n/m); assert.match(res.body.passage, /\nText B: The customer\n/);
   assert.equal(res.body.visual, null);
-  const ordinary = await generate("middle", (t) => t.name === "short story", fakeAnswer({ passage: CORE + " " + filler(200) }));
+  const ordinary = await generate("middle", (t) => t.name === "short story", fakeAnswer({ passage: CORE + " " + filler(420) }));
   assert.equal(ordinary.res.statusCode, 200, JSON.stringify(ordinary.res.body));
   assert.equal(ordinary.res.body.visual, null);
 });

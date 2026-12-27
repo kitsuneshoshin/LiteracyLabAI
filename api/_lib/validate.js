@@ -901,7 +901,7 @@ function validateFeedback(parsed, { tier, standardsList, targetNames, submittedT
 // Approximate word-count bounds per tier for an AI-generated reading
 // passage — wide enough to allow natural variation, tight enough to catch
 // the model producing something wildly too short/long for the age group.
-const PASSAGE_WORD_BOUNDS = { early: [40, 160], elementary: [100, 290], middle: [160, 400], high: [220, 520] };
+const PASSAGE_WORD_BOUNDS = { early: [40, 160], elementary: [100, 450], middle: [160, 750], high: [220, 1100] };
 
 function wordCount(text) {
   return text.trim().split(/\s+/).filter(Boolean).length;
@@ -919,7 +919,7 @@ function validatePassage(parsed, { tier, template, textType, country, gradeLabel
 
   if (!checkString(parsed?.title, 2, 100)) issues.push("title is missing or an unreasonable length");
   if (!checkString(parsed?.skill, 2, 100)) issues.push("skill is missing or an unreasonable length");
-  if (!checkString(parsed?.passage, 20, 3000)) {
+  if (!checkString(parsed?.passage, 20, 7500)) {
     issues.push("passage is missing or an unreasonable length");
   } else {
     // Bounds come from the learner's own year (gradeLevel.js) when it is known, with room either side of the aim;
