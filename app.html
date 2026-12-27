@@ -3656,7 +3656,9 @@ function LeagueCard({ childId, session, online, canSync, tick }){
   const [st, setSt] = useState(null); // null = loading, false = not available (demo, signed out, offline, error)
   const [busy, setBusy] = useState(false);
   const [again, setAgain] = useState(0);
+  const [asking, setAsking] = useState(false); // leaving wipes the week's score, so it is asked about first
   useEffect(()=>{
+    setAsking(false);
     if (!online) { setSt(false); return; }
     if (!canSync) { setSt({ state: "locked" }); return; }
     let cancelled = false;
@@ -3667,6 +3669,7 @@ function LeagueCard({ childId, session, online, canSync, tick }){
   }, [childId, online, canSync, tick, again]);
   function choose(out){
     setBusy(true);
+    setAsking(false);
     setSt((s) => (s ? { ...s, state: out ? "out" : "start" } : s)); // shown at once; the server's answer follows
     authedFetch(session, "/api/history", { method: "POST", body: JSON.stringify({ childId, league: { out } }) })
       .then(() => setAgain((n) => n + 1)).catch(() => {}).finally(() => setBusy(false));
@@ -3718,7 +3721,17 @@ function LeagueCard({ childId, session, online, canSync, tick }){
       {st && st.state === "out" && <p className="text-[13px] mt-3" style={{ color: "var(--ink-soft)" }}>You have left the league. Your scores are hidden and you are not on anyone's board.</p>}
       {st && st.state !== "locked" && (
         <div className="mt-4">
-          <button type="button" disabled={busy} onClick={()=>choose(st.state !== "out")} className={btn} style={{ background: "var(--surface-2)", color: "var(--ink)" }}>{st.state === "out" ? "Join the league" : "Leave the league"}</button>
+          {asking && st.state !== "out" ? (
+            <div className="rounded-xl p-3" style={{ background: "var(--bad-tint)" }} role="alert">
+              <p className="text-[13.5px] font-semibold" style={{ color: "var(--ink)" }}>Leave the league? This week's score will be lost.</p>
+              <div className="flex flex-col sm:flex-row gap-2 mt-2">
+                <button type="button" autoFocus onClick={()=>setAsking(false)} className={btn} style={{ background: "var(--gold)", color: "var(--on-solid)" }}>Stay in the league</button>
+                <button type="button" disabled={busy} onClick={()=>choose(true)} className={btn} style={{ background: "var(--surface)", color: "var(--bad)" }}>Yes, leave</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" disabled={busy} onClick={()=>(st.state === "out" ? choose(false) : setAsking(true))} className={btn} style={{ background: "var(--surface-2)", color: "var(--ink)" }}>{st.state === "out" ? "Join the league" : "Leave the league"}</button>
+          )}
         </div>
       )}
     </div>
