@@ -3297,34 +3297,34 @@ function DashHome({ dash, today, canPlay, onPlay, onPals }){
     : sh.days > 0 ? (sh.saved ? "A streak freeze will cover yesterday. Play today to keep your streak." : "Play today to keep your streak going.")
     : "Play a quick round to start your streak.";
   return (
-    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Word Dash">
+    <div className="card p-5 sm:p-6" aria-label="Word Dash">
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-display text-2xl" style={{ color: "var(--ink)" }}>Word Dash</h3>
+            <h3 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Word Dash</h3>
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold" style={{ background: sh.days > 0 ? "var(--gold-tint)" : "var(--surface-2)", color: sh.days > 0 ? "var(--gold-ink)" : "var(--ink-faint)" }} title="Days in a row with a round played">
               <IconFlame size={13} /> {sh.days > 0 ? "Day streak: " + sh.days : "No streak yet"}
             </span>
             {dash.freezes > 0 && <span className="text-[12px] font-semibold" style={{ color: "var(--cyan-ink)" }} title="Covers one missed day"><span aria-hidden="true">❄</span> {"Streak freezes: " + dash.freezes}</span>}
           </div>
-          <p className="text-[13px] mt-1" style={{ color: "var(--ink-soft)" }}>{line}</p>
-          <div className="mt-3 max-w-md">
-            <div className="flex items-center justify-between text-[12px] mb-1" style={{ color: "var(--ink-soft)" }}>
-              <span>{full ? "Every Word Pal collected!" : <><span aria-hidden="true">🥚</span> {"Next Word Pal"}</>}</span>
-              {!full && <span className="tabular" dir="ltr">{dash.egg + " / " + DASH_EGG + " coins"}</span>}
-            </div>
-            <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }} role="progressbar" aria-valuemin={0} aria-valuemax={DASH_EGG} aria-valuenow={full ? DASH_EGG : dash.egg} aria-label="Coins towards the next Word Pal">
-              <div className="h-full rounded-full" style={{ width: pct + "%", background: "var(--gold)", transition: "width 300ms" }} />
-            </div>
-          </div>
+          <p className="text-[13px] mt-0.5" style={{ color: "var(--ink-soft)" }}>{line}</p>
         </div>
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:shrink-0">
-          <button onClick={onPlay} disabled={!canPlay} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-3 text-sm font-bold w-full sm:w-auto disabled:opacity-40" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
+          <button onClick={onPlay} disabled={!canPlay} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-4 min-h-[44px] text-sm font-bold w-full sm:w-auto disabled:opacity-40" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>
             <IconSparkle size={14} /> {played ? "Play again" : "Play Word Dash"}
           </button>
-          <button onClick={onPals} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-3 text-sm font-bold w-full sm:w-auto" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>
+          <button onClick={onPals} className="focus-ring touch-manipulation inline-flex items-center justify-center gap-1.5 rounded-full px-4 min-h-[44px] text-sm font-bold w-full sm:w-auto" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>
             {"My Word Pals (" + dash.pals.length + "/" + DASH_PALS.length + ")"}
           </button>
+        </div>
+      </div>
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-xs mb-1.5" style={{ color: "var(--ink-soft)" }}>
+          <span>{full ? "Every Word Pal collected!" : <><span aria-hidden="true">🥚</span> {"Next Word Pal"}</>}</span>
+          {!full && <span className="tabular" dir="ltr">{dash.egg + " / " + DASH_EGG + " coins"}</span>}
+        </div>
+        <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--border)" }} role="progressbar" aria-valuemin={0} aria-valuemax={DASH_EGG} aria-valuenow={full ? DASH_EGG : dash.egg} aria-label="Coins towards the next Word Pal">
+          <div className="h-full rounded-full" style={{ width: pct + "%", background: "var(--gold)", transition: "width 300ms" }} />
         </div>
       </div>
     </div>
