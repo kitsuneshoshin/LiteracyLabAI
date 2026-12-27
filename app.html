@@ -5643,6 +5643,19 @@ function FeedbackPanel(props){
     render={(fb) => <FeedbackPanelBody {...props} feedback={fb} original={props.feedback} />} />;
 }
 
+// How this piece did on the tip taken from the last one.
+function LastTimeCard({ lastTime }){
+  if (!lastTime || !lastTime.tip || !lastTime.note) return null;
+  return (
+    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid " + (lastTime.done ? "var(--good)" : "var(--cyan)") }}>
+      <div className="label-mono mb-1" style={{ color: "var(--ink-soft)", fontWeight: 700 }}>Last time you were working on</div>
+      <p className="text-[16px] leading-[1.6] font-read mb-2" style={{ color: "var(--ink)" }}>{lastTime.tip}</p>
+      <div className="font-display font-semibold text-sm mb-0.5" style={{ color: lastTime.done ? "var(--good)" : "var(--cyan-ink)" }}>{lastTime.done ? "You did it this time!" : "Keep this one going"}</div>
+      <p className="text-[15px] leading-[1.6] font-read" style={{ color: "var(--ink)" }} dir="auto">{lastTime.note}</p>
+    </div>
+  );
+}
+
 // Under the next step: rewrite one of your own sentences and hear straight away whether it worked. Uses no credit.
 function NowYouTry({ session, backendLive, submissionId, submittedText, feedback }){
   const found = backendLive && submissionId && window.NowYouTryRules ? window.NowYouTryRules.target(submittedText, feedback) : null;
@@ -5704,6 +5717,8 @@ function FeedbackPanelBody({ tier, gradeLabel, country, interest, confidence, mo
   return (
     <div className="animate-float-in flex flex-col gap-4 min-w-0">
       <OverallScorePanel feedback={feedback} />
+
+      <LastTimeCard lastTime={feedback?.lastTime} />
 
       {/* Side by side from tablet width up (next step gets the larger share); stacked on a phone. */}
       <div className="grid md:grid-cols-5 gap-4 items-stretch">
@@ -6733,6 +6748,7 @@ const FEATURE_GUIDES = [
   { id: "now-you-try", tab: "writing-feedback", title: "Now you try", released: "2026-12-27", steps: [
     ["Practise your next step", "Find Now you try under your next step and rewrite one of your sentences."],
     ["Hear straight away", "Press Check my sentence to see whether it worked. It doesn't use up a piece."],
+    ["Next time you write", "We remind you what you were working on, then tell you if you used it."],
   ] },
 ];
 // The guide to open by itself on this tab, or null. isNew marks a feature that arrived after the learner started.
@@ -7051,7 +7067,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
         method: "POST",
         body: JSON.stringify({ tier, country, gradeLabel, interest: interestForPiece, childId, focus: cleanFocus("writing", tier, writingFocus) }),
       });
-      const fresh = { submissionId: result.submissionId, title: result.title, prompt: result.prompt, interest: interestForPiece, quick: !!result.quick };
+      const fresh = { submissionId: result.submissionId, title: result.title, prompt: result.prompt, interest: interestForPiece, quick: !!result.quick, lastTip: result.lastTip || null };
       pendingWritingRef.current[cacheKey] = fresh;
       setWritingPrompt(fresh);
       onSubmit(result.usage);
@@ -7386,11 +7402,20 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
                 )}
               </div>
             ) : exerciseType === "writing" ? (
-              <div className="w-full min-w-0"><TierEditor
-                tier={tier} meta={meta} text={text} setText={setText} words={words}
-                phase={phase} onSubmit={handleSubmit} onNew={handleNew} locked={locked} onSeePlans={onSeePlans}
-                interests={interests} activeInterest={activeInterest} setActiveInterest={setActiveInterest}
-              /></div>
+              <div className="w-full min-w-0 flex flex-col gap-4">
+                {backendLive && phase !== "done" && writingPrompt?.lastTip && (
+                  <div className="card px-4 py-3" style={{ borderInlineStart: "4px solid var(--cyan)" }}>
+                    <div className="label-mono mb-1" style={{ color: "var(--cyan-ink)", fontWeight: 700 }}>Last time you were working on</div>
+                    <p className="text-[16px] leading-[1.5] font-read" style={{ color: "var(--ink)" }}>{writingPrompt.lastTip}</p>
+                    <p className="text-[13px] mt-0.5" style={{ color: "var(--ink-soft)" }}>Try it in this piece.</p>
+                  </div>
+                )}
+                <TierEditor
+                  tier={tier} meta={meta} text={text} setText={setText} words={words}
+                  phase={phase} onSubmit={handleSubmit} onNew={handleNew} locked={locked} onSeePlans={onSeePlans}
+                  interests={interests} activeInterest={activeInterest} setActiveInterest={setActiveInterest}
+                />
+              </div>
             ) : (backendLive && (readingLoading || !readingBankEntry)) ? (
               <div className="card p-10 flex flex-col items-center justify-center text-center gap-3 min-h-[300px]">
                 {locked ? (

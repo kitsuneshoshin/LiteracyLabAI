@@ -16,6 +16,7 @@ const { coerceOverallScore, dropNonVerbatimHighlights, dropRestatingHighlights, 
 const { checkRateLimit } = require("./_lib/rateLimit");
 const { writingLimitsForGrade } = require("./_lib/writingLimits");
 const { assessLength, calibrateWriting, applyCorrections, repairExamEvidence, tooLittleToMark } = require("./_lib/calibrate");
+const { checkAgainstTip } = require("./_lib/lastTime");
 
 // Server-side character caps, derived per country+grade from real syllabus
 // word-count guidance - mirrors GRADE_WORD_TARGETS in app.html. Enforced
@@ -238,6 +239,8 @@ module.exports = async function handler(req, res) {
       // A quick piece (chosen when the prompt was made) is marked against a shorter expected length.
       const quick = !!(existing.content && existing.content.quick);
       let result;
+      // Did they use the tip from last time? Checked beside the marking, so it adds no wait; null shows nothing.
+      const lastTimePromise = checkAgainstTip({ tip: existing.content && existing.content.lastTip, text, gradeLabel: existing.grade_label, generate: generateFeedbackJSON });
       try {
         const llmPrompt = buildWritingPrompt({
           tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, interest: existing.interest,
@@ -260,6 +263,9 @@ module.exports = async function handler(req, res) {
       }
 
       stripUngrantedSections(result.parsed, { capabilities: caps, kind: "writing" });
+      delete result.parsed.lastTime; // only ever ours, never the marking model's
+      const lastTime = await lastTimePromise;
+      if (lastTime) result.parsed.lastTime = lastTime;
       // Score and band caps from the real length against this grade's expected length.
       calibrateWriting(result.parsed, { text, tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, capabilities: caps, quick });
       if (Array.isArray(result.parsed.examTechnique)) Object.assign(result.parsed, examNotes(existing.country, existing.grade_label, existing.tier, "writing"));

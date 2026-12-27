@@ -8,6 +8,7 @@ const { buildWritingPromptGenerator, correctiveAddendum } = require("./_lib/prom
 const { writingFocusFor } = require("./_lib/focus");
 const { writingTopic } = require("./_lib/topics");
 const { validateWritingPrompt } = require("./_lib/validate");
+const { tipForNewPiece } = require("./_lib/lastTime");
 
 const VALID_TIERS = ["early", "elementary", "middle", "high"];
 
@@ -102,6 +103,9 @@ module.exports = async function handler(req, res) {
     // usage charge for a prompt the student never actually received.
     let parsed;
     let quickPiece = false;
+    // The next step from their last piece, as one tip to use while writing this one. Runs beside the prompt; never fails it.
+    const tipPromise = tipForNewPiece({ supabase, userId: user.id, childId: childProfile.id, gradeLabel, generate: generateFeedbackJSON });
+    let lastTip = null;
     try {
       // What the learner chose to practise (checked against fixed lists; the exam style is Premium only).
       const focus = writingFocusFor({ tier, country, gradeLabel, capabilities: usage.capabilities }, body.focus);
@@ -116,9 +120,12 @@ module.exports = async function handler(req, res) {
       throw genErr;
     }
 
+    lastTip = await tipPromise;
+    const content = { generatedPrompt: parsed, ...(quickPiece ? { quick: true } : {}), ...(lastTip ? { lastTip } : {}) };
+
     const { error: updateErr } = await supabase
       .from("submissions")
-      .update({ content: quickPiece ? { generatedPrompt: parsed, quick: true } : { generatedPrompt: parsed } })
+      .update({ content })
       .eq("id", reserved.id);
     if (updateErr) throw updateErr;
 
@@ -130,6 +137,7 @@ module.exports = async function handler(req, res) {
       genre: parsed.genre,
       examStyle: parsed.examStyle || null,
       quick: quickPiece,
+      lastTip,
       usage: updatedUsage,
     });
   } catch (err) {

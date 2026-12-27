@@ -7,6 +7,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - Writing feedback: suggested rewrites now keep the child's own voice and facts (a story told as "I" stays "I"; numbers and times are not changed). A curriculum skill is named only when the writing shows it, game-style comparisons and closing lines about examiners or teachers are gone, and a few-word or keyboard-mash entry is asked for more before marking, without using another go.
 - Rewrites of short stories and personal writing no longer add made-up reasons, feelings or events; only short formal essays are developed.
 - New "Now you try" on writing feedback: the learner rewrites one of their own sentences using the next step and is told straight away whether it worked. Free (uses no piece), up to 10 checks per piece, in all 10 languages, with a short first-time guide.
+- "Last time you were working on": the next step from the learner's previous piece is turned into one short tip, shown while they write; the new feedback says whether they used it (nothing is shown if the piece gave no chance to). Free, in all 10 languages.
 
 ## 2026-12-22
 
