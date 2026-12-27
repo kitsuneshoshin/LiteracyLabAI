@@ -51,7 +51,7 @@ test("no AI call for an unchanged or one-word answer, too many tries, or a missi
 
 test("the card sits under the next step and every language has its wording", () => {
   const app = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
-  assert.match(app, /<script src="now-you-try\.js"><\/script>/);
+  assert.match(app, /<script defer src="now-you-try\.js"><\/script>/);
   assert.match(app, /<NowYouTry /);
   const keys = ["Now you try", "Check my sentence", "You did it!", "Not quite yet", "Type your new sentence here", "Practising is free: it doesn't use up a piece."];
   for (const l of I18N.LANGUAGES.filter((x) => x.code !== "en")) {

@@ -24,18 +24,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Lexend:wght@400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script defer src="vendor/react-18.3.1.min.js"></script>
+<script defer src="vendor/react-dom-18.3.1.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
 <!-- Shared with index.html: the one definition of display prices and of
      which currency a visitor sees. Served from this site, so it can't be
      held up by a third-party CDN. -->
-<script src="pricing.js"></script>
+<script defer src="pricing.js"></script>
 <!-- Translates the app's interface text into the family's language (see app-i18n.js). -->
-<script src="app-i18n.js"></script>
+<script defer src="app-i18n.js"></script>
 <!-- Picks the sentence for "Now you try" (also used by the server). -->
-<script src="now-you-try.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="now-you-try.js"></script>
+<script defer src="vendor/supabase-2.121.0.min.js"></script>
 <!-- Sentry is optional, so it loads async: the app must never wait on error
      reporting to start. The previous tag pointed at a jsdelivr path that
      returns 404 (Sentry doesn't publish a bundle there), and as a blocking
@@ -198,7 +198,13 @@
 </head>
 <body>
 
-<div id="root"></div>
+<!-- Shown until the app draws over it, so the page is never blank while files are still arriving. -->
+<div id="root">
+  <div role="status" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--ink-soft);font-size:15px">
+    <div class="animate-spin-slow" style="width:38px;height:38px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--cyan)"></div>
+    <div>Loading LiteracyLab…</div>
+  </div>
+</div>
 
 <script type="text/babel" data-presets="react">
 const { useState, useMemo, useEffect, useRef } = React;

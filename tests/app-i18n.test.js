@@ -79,7 +79,7 @@ test("each translated language has a dictionary file, and is also a language the
 });
 
 test("the app loads the translation layer before its own script, and hands it the account's language", () => {
-  const at = APP.indexOf('<script src="app-i18n.js"></script>');
+  const at = APP.indexOf('<script defer src="app-i18n.js"></script>');
   assert.ok(at > 0 && at < APP.indexOf('<script type="text/babel"'), "app-i18n.js loads before the app");
   assert.match(APP, /LLI18N\.accountLanguage\(homeLanguage\(session\)\)/, "signed in: the account's language is offered");
   assert.match(APP, /LLI18N\.remember\(e\.target\.value\)/, "sign-up remembers the language for the next visit");

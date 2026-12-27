@@ -67,6 +67,7 @@
   .adminTitle .ai{ color:var(--accent,var(--cyan)); }
   .bar .sub{ margin-bottom:0; }
   .tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .tools.hidden{ display:none; }
   .tools button{ padding:7px 14px; }
 
   /* ---- section tabs: one sticky row, scrolls sideways on a phone ---- */
@@ -212,6 +213,7 @@
     </form>
   </div>
 
+  <p id="loading" class="muted" role="status">Loading your admin report…</p>
   <div id="msg" class="msg hidden"></div>
   <div id="app" class="hidden">
     <nav class="tabs" role="tablist" aria-label="Admin sections">
@@ -343,7 +345,7 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase-2.121.0.min.js"></script>
 <script>
 function ordinal(n){ var v = Math.abs(Math.round(Number(n) || 0)), l2 = v % 100, l = v % 10; return v + (l2 >= 11 && l2 <= 13 ? "th" : l === 1 ? "st" : l === 2 ? "nd" : l === 3 ? "rd" : "th"); }
 // Same public Supabase project and anon key as app.html. The owner check happens on the server
@@ -1168,6 +1170,13 @@ function render(){
 }
 
 async function load(){
+  showMsg("");
+  if (!DATA) $("loading").classList.remove("hidden");
+  try { await loadReport(); }
+  catch (e) { showMsg("Could not load activity. Check your connection and press Refresh, or reload the page."); }
+  $("loading").classList.add("hidden");
+}
+async function loadReport(){
   showMsg("");
   var res = await sb.auth.getSession();
   var session = res.data && res.data.session;
