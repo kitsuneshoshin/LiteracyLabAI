@@ -10,6 +10,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-27
 
+- `0628f0d` Games: Year Group League heading capitalised
 - `a988d55` Games: Word Pal buddy and skill pals, started skills shown, full-collection wording fixed
 - `43e081b` Vocabulary Bank heading: capital B
 - Boss Battle: a finished piece now shows Beaten in place of its Battle button, on the Games tab and on its feedback, so it cannot be replayed for more coins. Unbeaten pieces are listed first.
