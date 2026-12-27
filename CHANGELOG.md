@@ -4,6 +4,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 ## 2026-12-27
 
+- Writing feedback: "Your next step" and "What you did well" now share the width equally.
 - Reading passages are about twice as long from age 8 (for example 200-280 words at 8, 500-640 at 14, 600-800 at 17). Ages 5-7, poems, chart and table texts and English-learner levels are unchanged.
 - Fixed: the page could stop scrolling after a first-time guide appeared over the feedback pop-up, leaving the Submit button out of reach until a reload.
 - Reading passages are held closer to the year's reading level: the prompt states a reading grade and sentence length, and a passage well under level is rewritten once.

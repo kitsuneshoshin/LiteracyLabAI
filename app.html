@@ -5731,15 +5731,15 @@ function FeedbackPanelBody({ tier, gradeLabel, country, interest, confidence, mo
 
       <LastTimeCard lastTime={feedback?.lastTime} />
 
-      {/* Side by side from tablet width up (next step gets the larger share); stacked on a phone. */}
-      <div className="grid md:grid-cols-5 gap-4 items-stretch">
-        <div className="md:col-span-3 min-w-0 [&>.card]:h-full">
+      {/* Side by side from tablet width up as two equal halves; stacked on a phone. */}
+      <div className="grid md:grid-cols-2 gap-4 items-stretch">
+        <div className="min-w-0 [&>.card]:h-full">
           <FeedbackNote tone="grow" kicker="Your next step" tag={"explained through " + interestLabel}>
             <p className="text-[16px] sm:text-[17px] leading-[1.6] font-read" style={{ color: "var(--ink)" }}>{grow}</p>
             <GrowNextBlock feedback={feedback} />
           </FeedbackNote>
         </div>
-        <div className="md:col-span-2 min-w-0 [&>.card]:h-full">
+        <div className="min-w-0 [&>.card]:h-full">
           <FeedbackNote tone="glow" kicker="What you did well">
             <p className="text-[16px] leading-[1.6] font-read" style={{ color: "var(--ink)" }}>{glow}</p>
           </FeedbackNote>
