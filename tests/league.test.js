@@ -126,7 +126,7 @@ test("wiring: the league is read on the Core and Premium plans only, the choice 
 });
 
 test("every language has the lines the league shows", () => {
-  const KEYS = ["Year group league", "Earn coins this week to climb the board. It only shows scores, never names.",
+  const KEYS = ["Year Group League", "Earn coins this week to climb the board. It only shows scores, never names.",
     "The weekly league is part of Core and Premium, where your game is saved to your account.", "Play a round to join this week's league.",
     "{n0} of {n1} learners in your year have played this week. The board opens when enough have joined.", "Coins this week: {n0}",
     "Rank {n0} of {n1} learners in your year", "You are top of the league!", "{n0} coins to move up a place", "You", "{n0} coins",
