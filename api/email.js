@@ -167,10 +167,17 @@ async function handleQaContent(req, res) {
   const QC = require("./_lib/qaContent");
   const plan = QC.samplePlan();
   if (req.query && req.query.plan === "1") return res.status(200).json({ count: plan.length, plan });
+  // &country=..&grade=.. measures any year's reading passage, not just the fixed list.
+  let s = null;
+  const { country, grade } = req.query || {};
+  if (country || grade) {
+    s = QC.readingSample(country, grade);
+    if (!s) return res.status(400).json({ error: "Unknown country or grade." });
+  }
   const i = Number(req.query && req.query.i);
-  if (!Number.isInteger(i) || i < 0 || i >= plan.length) return res.status(400).json({ error: "i is out of range." });
+  if (!s && (!Number.isInteger(i) || i < 0 || i >= plan.length)) return res.status(400).json({ error: "i is out of range." });
   const { generateFeedbackJSON } = require("./_lib/openai");
-  const s = plan[i];
+  s = s || plan[i];
   const result = await QC.runSample({ ...s, generate: (prompt, o = {}) => generateFeedbackJSON(prompt, { maxTokens: o.maxTokens || 3800 }) });
   return res.status(200).json({ i, ...result });
 }

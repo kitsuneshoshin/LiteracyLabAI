@@ -32,6 +32,13 @@ function samplePlan() {
   return out;
 }
 
+// One reading sample for any country and year (or CEFR level for Global ESL), outside the fixed plan.
+function readingSample(country, gradeLabel) {
+  const level = levelFor(country, gradeLabel, "elementary");
+  const age = level.cefr ? { A1: 7, A2: 9, B1: 12, B2: 15, C1: 17, C2: 17 }[level.cefr] : (GRADE_AGE[country] || {})[gradeLabel];
+  return age ? { kind: "reading", country, gradeLabel, tier: tierForAge(age) } : null;
+}
+
 async function runSample({ kind, country, gradeLabel, tier, exam, generate, rng = Math.random }) {
   const level = levelFor(country, gradeLabel, tier);
   const t0 = Date.now();
@@ -69,4 +76,4 @@ async function runSample({ kind, country, gradeLabel, tier, exam, generate, rng 
   };
 }
 
-module.exports = { samplePlan, runSample, tierForAge };
+module.exports = { samplePlan, readingSample, runSample, tierForAge };
