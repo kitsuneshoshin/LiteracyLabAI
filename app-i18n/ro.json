@@ -799,6 +799,18 @@
   "You did it this time!": "De data asta ai reușit!",
   "Keep this one going": "Continuă să exersezi asta",
   "Next time you write": "Data viitoare când scrii",
-  "We remind you what you were working on, then tell you if you used it.": "Îți amintim la ce lucrai, apoi îți spunem dacă ai folosit."
+  "We remind you what you were working on, then tell you if you used it.": "Îți amintim la ce lucrai, apoi îți spunem dacă ai folosit.",
+  "Started": "Început",
+  "Play Fix It to fill these bars. Reach “Know it” in a skill to win its skill pal.": "Joacă Fix It ca să umpli barele. Ajungi la „Știu” la o abilitate și câștigi prietenul ei.",
+  "You have collected every Word Pal. Keep your streak going.": "Ai strâns toți Prietenii cuvintelor. Păstrează-ți seria.",
+  "Make buddy": "Alege-l partener",
+  "Your buddy": "Partenerul tău",
+  "Tap a pal you own to make it your buddy.": "Atinge un prieten pe care îl ai ca să devină partenerul tău.",
+  "Skill pals": "Prietenii abilităților",
+  "Reach “Know it” in a skill to win its skill pal.": "Ajungi la „Știu” la o abilitate și câștigi prietenul ei.",
+  "You won a skill pal: {0}!": "Ai câștigat un prieten de abilitate: {0}!",
+  "{0} is ready to play.": "{0} e gata de joacă.",
+  "{0} is cheering for you!": "{0} te încurajează!",
+  "{0} says: you can get the next one.": "{0} spune: pe următoarea o reușești."
  }
 }

@@ -17,16 +17,31 @@ const count = (v) => (Number.isFinite(v) && v > 0 ? Math.min(MAX_COUNT, Math.flo
 const beatenList = (v) => Array.from(new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x && x.length <= 64))).sort().slice(-500);
 const withBeaten = (game, list) => (list.length ? { ...game, beaten: list } : game);
 
+// Skill pals (won in Fix It) and the chosen buddy. Must match the same rules in app.html.
+const SKILL_PAL_IDS = ["caps", "stop", "question", "comma", "apos", "speech", "homophone", "tense", "agree", "pronoun", "spell", "endings", "splice", "semi", "tone"];
+const skillList = (v) => SKILL_PAL_IDS.filter((id) => Array.isArray(v) && v.includes(id));
+const buddyId = (v) => (typeof v === "string" && (PAL_IDS.includes(v) || (v.startsWith("skill:") && SKILL_PAL_IDS.includes(v.slice(6)))) ? v : "");
+const buddyAt = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+function withExtras(game, from) {
+  const out = withBeaten(game, beatenList(from.beaten));
+  const skills = skillList(from.skillPals), buddy = buddyId(from.buddy);
+  return { ...out, ...(skills.length ? { skillPals: skills } : {}), ...(buddy ? { buddy, buddyAt: buddyAt(from.buddyAt) } : {}) };
+}
+function newerBuddy(a, b) {
+  const at = (x) => (x.buddy ? x.buddyAt || 0 : -1);
+  return at(b) > at(a) || (at(b) === at(a) && String(b.buddy || "") > String(a.buddy || "")) ? b : a;
+}
+
 // Whatever arrives (or is stored) is cleaned into the one shape, so a bad client can never store junk.
 function sanitizeGame(v) {
   const s = v && typeof v === "object" && !Array.isArray(v) ? v : {};
   const pals = Array.isArray(s.pals) ? PAL_IDS.filter((id) => s.pals.includes(id)) : [];
-  return withBeaten({
+  return withExtras({
     coins: count(s.coins), egg: Math.min(DASH_EGG - 1, count(s.egg)), pals,
     streak: count(s.streak), lastDay: Number.isFinite(s.lastDay) ? Math.min(MAX_COUNT, Math.floor(s.lastDay)) : -1,
     freezes: Math.min(2, count(s.freezes)), rounds: count(s.rounds), right: count(s.right),
     bestCombo: count(s.bestCombo), perfect: count(s.perfect),
-  }, beatenList(s.beaten));
+  }, s);
 }
 
 // Joins two copies of one learner's game. The copy with more rounds played is the base; pals from both are kept;
@@ -37,12 +52,12 @@ function mergeGame(a, b) {
   const base = B.rounds > A.rounds || (B.rounds === A.rounds && B.lastDay > A.lastDay) ? B : A;
   const live = B.lastDay > A.lastDay || (B.lastDay === A.lastDay && B.streak > A.streak) ? B : A;
   const pals = PAL_IDS.filter((id) => A.pals.includes(id) || B.pals.includes(id));
-  const m = Math.max;
-  return withBeaten({
+  const m = Math.max, chosen = newerBuddy(A, B);
+  return withExtras({
     coins: m(A.coins, B.coins), egg: pals.length >= PAL_IDS.length ? 0 : tie ? m(A.egg, B.egg) : base.egg, pals,
     streak: live.streak, lastDay: live.lastDay, freezes: live.freezes,
     rounds: m(A.rounds, B.rounds), right: m(A.right, B.right), bestCombo: m(A.bestCombo, B.bestCombo), perfect: m(A.perfect, B.perfect),
-  }, beatenList([...(A.beaten || []), ...(B.beaten || [])]));
+  }, { beaten: [...(A.beaten || []), ...(B.beaten || [])], skillPals: [...(A.skillPals || []), ...(B.skillPals || [])], buddy: chosen.buddy, buddyAt: chosen.buddyAt });
 }
 
 // Fix It (the writing game) keeps how each skill is going alongside the game, in the same row: for every skill how many

@@ -795,6 +795,18 @@
   "You did it this time!": "اس بار آپ نے کر دکھایا!",
   "Keep this one going": "اس کی مشق جاری رکھیں",
   "Next time you write": "اگلی بار جب لکھیں",
-  "We remind you what you were working on, then tell you if you used it.": "ہم یاد دلائیں گے کہ آپ کس پر کام کر رہے تھے، پھر بتائیں گے کہ آپ نے اسے استعمال کیا یا نہیں۔"
+  "We remind you what you were working on, then tell you if you used it.": "ہم یاد دلائیں گے کہ آپ کس پر کام کر رہے تھے، پھر بتائیں گے کہ آپ نے اسے استعمال کیا یا نہیں۔",
+  "Started": "شروع ہو گیا",
+  "Play Fix It to fill these bars. Reach “Know it” in a skill to win its skill pal.": "یہ خانے بھرنے کے لیے Fix It کھیلیں۔ کسی مہارت میں «آتا ہے» تک پہنچیں اور اس کا دوست جیتیں۔",
+  "You have collected every Word Pal. Keep your streak going.": "آپ نے تمام لفظی دوست جمع کر لیے۔ اپنا سلسلہ جاری رکھیں۔",
+  "Make buddy": "ساتھی بنائیں",
+  "Your buddy": "آپ کا ساتھی",
+  "Tap a pal you own to make it your buddy.": "اپنے کسی دوست کو ساتھی بنانے کے لیے اسے دبائیں۔",
+  "Skill pals": "مہارت کے دوست",
+  "Reach “Know it” in a skill to win its skill pal.": "کسی مہارت میں «آتا ہے» تک پہنچیں اور اس کا دوست جیتیں۔",
+  "You won a skill pal: {0}!": "آپ نے مہارت کا دوست جیت لیا: {0}!",
+  "{0} is ready to play.": "{0} کھیلنے کے لیے تیار ہے۔",
+  "{0} is cheering for you!": "{0} آپ کا حوصلہ بڑھا رہا ہے!",
+  "{0} says: you can get the next one.": "{0} کہتا ہے: اگلا آپ کر لیں گے۔"
  }
 }

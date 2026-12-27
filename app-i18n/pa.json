@@ -795,6 +795,18 @@
   "You did it this time!": "ਇਸ ਵਾਰ ਤੁਸੀਂ ਕਰ ਦਿਖਾਇਆ!",
   "Keep this one going": "ਇਸ ਦਾ ਅਭਿਆਸ ਜਾਰੀ ਰੱਖੋ",
   "Next time you write": "ਅਗਲੀ ਵਾਰ ਜਦੋਂ ਲਿਖੋ",
-  "We remind you what you were working on, then tell you if you used it.": "ਅਸੀਂ ਯਾਦ ਕਰਵਾਵਾਂਗੇ ਕਿ ਤੁਸੀਂ ਕਿਸ 'ਤੇ ਕੰਮ ਕਰ ਰਹੇ ਸੀ, ਫਿਰ ਦੱਸਾਂਗੇ ਕਿ ਤੁਸੀਂ ਉਸਨੂੰ ਵਰਤਿਆ ਜਾਂ ਨਹੀਂ।"
+  "We remind you what you were working on, then tell you if you used it.": "ਅਸੀਂ ਯਾਦ ਕਰਵਾਵਾਂਗੇ ਕਿ ਤੁਸੀਂ ਕਿਸ 'ਤੇ ਕੰਮ ਕਰ ਰਹੇ ਸੀ, ਫਿਰ ਦੱਸਾਂਗੇ ਕਿ ਤੁਸੀਂ ਉਸਨੂੰ ਵਰਤਿਆ ਜਾਂ ਨਹੀਂ।",
+  "Started": "ਸ਼ੁਰੂ ਕੀਤਾ",
+  "Play Fix It to fill these bars. Reach “Know it” in a skill to win its skill pal.": "ਇਹ ਪੱਟੀਆਂ ਭਰਨ ਲਈ Fix It ਖੇਡੋ। ਕਿਸੇ ਹੁਨਰ ਵਿੱਚ «ਆਉਂਦਾ ਹੈ» ਤੱਕ ਪਹੁੰਚੋ ਅਤੇ ਉਸਦਾ ਦੋਸਤ ਜਿੱਤੋ।",
+  "You have collected every Word Pal. Keep your streak going.": "ਤੁਸੀਂ ਸਾਰੇ ਸ਼ਬਦ-ਦੋਸਤ ਇਕੱਠੇ ਕਰ ਲਏ ਹਨ। ਆਪਣੀ ਲੜੀ ਜਾਰੀ ਰੱਖੋ।",
+  "Make buddy": "ਸਾਥੀ ਬਣਾਓ",
+  "Your buddy": "ਤੁਹਾਡਾ ਸਾਥੀ",
+  "Tap a pal you own to make it your buddy.": "ਆਪਣੇ ਕਿਸੇ ਦੋਸਤ ਨੂੰ ਸਾਥੀ ਬਣਾਉਣ ਲਈ ਉਸ 'ਤੇ ਟੈਪ ਕਰੋ।",
+  "Skill pals": "ਹੁਨਰ ਦੋਸਤ",
+  "Reach “Know it” in a skill to win its skill pal.": "ਕਿਸੇ ਹੁਨਰ ਵਿੱਚ «ਆਉਂਦਾ ਹੈ» ਤੱਕ ਪਹੁੰਚੋ ਅਤੇ ਉਸਦਾ ਦੋਸਤ ਜਿੱਤੋ।",
+  "You won a skill pal: {0}!": "ਤੁਸੀਂ ਇੱਕ ਹੁਨਰ ਦੋਸਤ ਜਿੱਤਿਆ: {0}!",
+  "{0} is ready to play.": "{0} ਖੇਡਣ ਲਈ ਤਿਆਰ ਹੈ।",
+  "{0} is cheering for you!": "{0} ਤੁਹਾਡਾ ਹੌਸਲਾ ਵਧਾ ਰਿਹਾ ਹੈ!",
+  "{0} says: you can get the next one.": "{0} ਕਹਿੰਦਾ ਹੈ: ਅਗਲਾ ਤੁਸੀਂ ਕਰ ਲਵੋਗੇ।"
  }
 }

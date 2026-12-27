@@ -13,6 +13,7 @@ const c0 = APP.indexOf("// ---- Fix It rules (start)"), c1 = APP.indexOf("// ---
 const SKILLS = new Function(APP.slice(c0, c1).replace(/const fixitShuffle[^\n]*\n/, "") + "\nreturn FIXIT_SKILLS;")();
 const LABELS = [...new Set(Object.values(SKILLS).flatMap((s) => [s.label, s.labelUs].filter(Boolean)))];
 const KEYS = [
+  ...["Started", "Play Fix It to fill these bars. Reach “Know it” in a skill to win its skill pal.", "You have collected every Word Pal. Keep your streak going.", "Make buddy", "Your buddy", "Tap a pal you own to make it your buddy.", "Skill pals", "Reach “Know it” in a skill to win its skill pal.", "You won a skill pal: {0}!", "{0} is ready to play.", "{0} is cheering for you!", "{0} says: you can get the next one."],
   "Games", "Spot the mistake, then fix it. Every right answer earns coins for your Word Pals.", "Play Fix It", "Your skills",
   "Tap the word with the mistake", "Now choose the fix", "Read aloud", "Not quite. Here is the fixed sentence.",
   "This sentence will come back for a second chance.", "Next sentence", "Sentences to revisit", "Keep going!", ...LABELS,

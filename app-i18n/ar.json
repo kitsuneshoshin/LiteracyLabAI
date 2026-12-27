@@ -811,6 +811,18 @@
   "You did it this time!": "نجحت هذه المرة!",
   "Keep this one going": "واصل التدرّب عليها",
   "Next time you write": "في المرة القادمة التي تكتب فيها",
-  "We remind you what you were working on, then tell you if you used it.": "نذكّرك بما كنت تعمل عليه، ثم نخبرك إن كنت قد استخدمته."
+  "We remind you what you were working on, then tell you if you used it.": "نذكّرك بما كنت تعمل عليه، ثم نخبرك إن كنت قد استخدمته.",
+  "Started": "بدأت",
+  "Play Fix It to fill these bars. Reach “Know it” in a skill to win its skill pal.": "العب Fix It لملء هذه الأشرطة. ابلغ «أعرفها» في مهارة لتفوز بصديقها.",
+  "You have collected every Word Pal. Keep your streak going.": "لقد جمعت كل أصدقاء الكلمات. حافظ على سلسلتك.",
+  "Make buddy": "اجعله رفيقي",
+  "Your buddy": "رفيقك",
+  "Tap a pal you own to make it your buddy.": "اضغط على صديق تملكه لتجعله رفيقك.",
+  "Skill pals": "أصدقاء المهارات",
+  "Reach “Know it” in a skill to win its skill pal.": "ابلغ «أعرفها» في مهارة لتفوز بصديقها.",
+  "You won a skill pal: {0}!": "فزت بصديق مهارة: {0}!",
+  "{0} is ready to play.": "{0} مستعد للعب.",
+  "{0} is cheering for you!": "{0} يشجعك!",
+  "{0} says: you can get the next one.": "{0} يقول: ستنجح في التالية."
  }
 }

@@ -795,6 +795,18 @@
   "You did it this time!": "¡Esta vez lo has conseguido!",
   "Keep this one going": "Sigue con esto",
   "Next time you write": "La próxima vez que escribas",
-  "We remind you what you were working on, then tell you if you used it.": "Te recordamos en qué estabas trabajando y luego te decimos si lo has usado."
+  "We remind you what you were working on, then tell you if you used it.": "Te recordamos en qué estabas trabajando y luego te decimos si lo has usado.",
+  "Started": "Empezado",
+  "Play Fix It to fill these bars. Reach “Know it” in a skill to win its skill pal.": "Juega a Fix It para llenar estas barras. Llega a «La sé» en una habilidad para ganar su amigo especial.",
+  "You have collected every Word Pal. Keep your streak going.": "Tienes todos los Amigos de palabras. Mantén tu racha.",
+  "Make buddy": "Elegir compañero",
+  "Your buddy": "Tu compañero",
+  "Tap a pal you own to make it your buddy.": "Toca un amigo que tengas para hacerlo tu compañero.",
+  "Skill pals": "Amigos de habilidad",
+  "Reach “Know it” in a skill to win its skill pal.": "Llega a «La sé» en una habilidad para ganar su amigo especial.",
+  "You won a skill pal: {0}!": "Has ganado un amigo de habilidad: {0}",
+  "{0} is ready to play.": "{0} está listo para jugar.",
+  "{0} is cheering for you!": "¡{0} te está animando!",
+  "{0} says: you can get the next one.": "{0} dice: la siguiente la consigues."
  }
 }

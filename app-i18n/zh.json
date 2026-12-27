@@ -791,6 +791,18 @@
   "You did it this time!": "这次你做到了！",
   "Keep this one going": "继续练这一点",
   "Next time you write": "下次写作时",
-  "We remind you what you were working on, then tell you if you used it.": "我们会提醒你上次在练什么，然后告诉你是否用上了。"
+  "We remind you what you were working on, then tell you if you used it.": "我们会提醒你上次在练什么，然后告诉你是否用上了。",
+  "Started": "已开始",
+  "Play Fix It to fill these bars. Reach “Know it” in a skill to win its skill pal.": "玩 Fix It 来填满这些进度条。某项技能达到“已掌握”即可赢得它的伙伴。",
+  "You have collected every Word Pal. Keep your streak going.": "你已集齐所有单词伙伴。继续保持连续记录。",
+  "Make buddy": "设为搭档",
+  "Your buddy": "你的搭档",
+  "Tap a pal you own to make it your buddy.": "点按你拥有的伙伴，让它成为你的搭档。",
+  "Skill pals": "技能伙伴",
+  "Reach “Know it” in a skill to win its skill pal.": "某项技能达到“已掌握”即可赢得它的伙伴。",
+  "You won a skill pal: {0}!": "你赢得了一个技能伙伴：{0}！",
+  "{0} is ready to play.": "{0} 准备好开始了。",
+  "{0} is cheering for you!": "{0} 正在为你加油！",
+  "{0} says: you can get the next one.": "{0} 说：下一个你能行。"
  }
 }
