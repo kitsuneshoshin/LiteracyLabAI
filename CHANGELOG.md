@@ -1,5 +1,6 @@
 # LiteracyLab AI — Change Log
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `43e081b` Vocabulary Bank heading: capital B
 - `4b3583d` Vocabulary bank heading: capital V
@@ -12,10 +13,12 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `43e081b` Vocabulary Bank heading: capital B
 - Boss Battle: a finished piece now shows Beaten in place of its Battle button, on the Games tab and on its feedback, so it cannot be replayed for more coins. Unbeaten pieces are listed first.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `4b3583d` Vocabulary bank heading: capital V
 - AI use is now counted per account (calls, tokens, estimated cost) and shown on the owner's People tab; gpt-6-luna added to the price list so cost estimates are right. Privacy policy and data export updated to match.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - The app and admin pages load faster and are no longer blank while loading: code and styles are now built once at publish instead of in each browser, the main libraries are served from our own site, and both pages show a loading message.
 - Reading passages for ages 14 and up are more demanding (mature vocabulary, subordinate clauses, literary or argued writing), and one more than two grades under the year aim is rewritten once.
 - Writing feedback: "Your next step" and "What you did well" now share the width equally.
@@ -30,82 +33,118 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-12-22
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - Three more first-time guides: one over the first writing feedback, one over the first reading results, and one when word practice unlocks (4 words). Escape closes only the guide, not the feedback behind it. The "View feedback" button is now translated too.
 - Set-up wizards: a new learner is now walked through setup in five short steps (name, avatar and language; country and year; interests; confidence and goal; what is in the workspace). Each workspace tab (Writing, Reading, Vocabulary, Games) shows a short guide the first time it is opened, with a "How this works" link to see it again. Learners from before today are not interrupted. New features can be announced by adding one entry to FEATURE_GUIDES in app.html with a release date. Translated into all 10 languages. Tests: tests/guides.test.js.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-19
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Reading: feedback after submitting now opens in the same large ~90% pop-up as writing, with a "View feedback" button to reopen it.
 - Writing: feedback now opens as a large pop-up (about 90% of the screen on phones, tablets and desktops) as soon as a piece is submitted, with a "View feedback" button to reopen it. The History pop-up uses the same wide size.
 - Admin: new "Reconcile with Stripe" button on the People tab. It asks Stripe who is really subscribed and compares that with the plans in the database, listing anyone paying but not upgraded, anyone upgraded but not paying, unknown prices, and Stripe subscribers with no account. Read-only, owner only.
 - Daily billing alert: the existing daily job now runs the same Stripe check and emails the owner (from support@, signed LiteracyLab AI Team) only when Stripe and the database disagree. A good day sends nothing.
 - Admin: the Reconcile with Stripe result now names anyone who has cancelled but is still paid up, with the date it ends, and the People table shows "Ends <date> (Stripe)" in the Cancelled column for them after you click the button.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-16
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Admin: new "Homepage try box" section on the Overview tab. Tiles show tries and visitors today against the 50 a day cap, and how many accounts came from the box (28 days), how many of those finished a piece and how many are on a paid plan. A chart shows the box's steps from Google Analytics (sent writing, saw feedback, clicked to sign up, hit the limit), and tries served per day for the last three days. Owner only.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-15
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Homepage: the "I'm a parent" and "I'm a learner" buttons are now the same width as each other, and on screens 1536px and wider they line up exactly over the two buttons below (all four are the same width). Full width on phones.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Homepage top, desktop layout: the Try it box is now as tall as the copy beside it (its writing area stretches), so there is no empty space under it. On screens 1536px and wider the line under the headline runs to the column edge and the two buttons sit side by side. Checked at 1280 and 1734px.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - First-time setup made easier: the learner name box now starts empty (it used to hold "My Learner", so typing gave "My LearnerMaya") and selects its text when clicked; the welcome banner at the top of setup has a Start Writing button, so nobody has to scroll past 50 avatars to find it; the free-allowance pop-up in the workspace now disappears by itself after 8 seconds instead of sitting on top of the Get my prompt button.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Homepage headline on desktop screens: the English headline is now sized to its column, so its longest line fills the space instead of stopping short and leaving an empty strip before the "Try it" box (it also settles on two lines at most laptop and desktop widths). Also fixed two stray brackets in the page styles, and gave the translated pages the capitalised "How It Works" nav link that the English page already had (all 10 dictionaries).
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Nav link "How it works" is now "How It Works" on the homepage and every guide, worksheet and legal page (also in `scripts/build-learn.js`).
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Homepage on tablets held upright (641 to 920px wide): the headline now fills the width instead of leaving an empty strip on the right, the line under it runs the full width, and the two buttons sit side by side at equal width.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Homepage polish: the two buttons under the headline now sit one above the other at the same width, lined up with the rows around them (full width on phones). The writing shown in the try box now uses the same font as the rest of the page, both while typing and in the result, instead of a handwriting font next to a different font for the explanation.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Homepage "Try it" box moved into the top of the page. It is now the hero's right-hand side, on lined paper like the old sentence demo (which is removed): the visitor pastes their writing, their own words appear on the paper with the strength highlighted like a marker pen, the next step is named with a dashed underline and the how-to is blurred behind the free-account button. Responsive from phones to 1920px screens (checked at 375, 820, 1440 and 1920). The "Try it free" button under the headline scrolls to it and focuses the box. The old stand-alone section is gone. Translations for all 10 languages updated (old demo strings removed, 25 per language), right-to-left demo flipping removed from the page builder, 1,497 tests pass. Fixed a sideways-scrolling bug on the Arabic and Urdu pages, where the hidden spam-catcher field sat 9,999px off to the left and widened the page.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Homepage "Try it" box (`api/_lib/tryIt.js`, served as `/api/email?action=try` because the site is at Vercel's 12-function limit). A visitor with no account pastes 12 to 90 words, picks an age band and gets one real strength with a quote from their own writing, plus the NAME of the next step. How to work on it stays behind a free account (blurred panel, then "Create a free account to see it"). The hero's second button now jumps to it. Limits: 2 tries a day per visitor (counted on a one-way scramble of the address that changes daily), a site-wide cap of 50 a day (`TRY_DAILY_CAP`), a hidden-field check, and a try that fails on our side is given back. The quote is checked to really be in the pasted text, with one corrective retry. Nothing pasted is stored (new table `try_uses` holds only day, scramble and time). Signups are counted: the page leaves a flag, the app logs a `from_try` event once after sign-in. Privacy page updated. Translated into all 10 homepages.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Admin page: new **Traffic** tab showing where visitors and customers come from. Google Analytics tables (channel, source and medium, landing page by channel, country, device, sign-ups and purchases by source) with visits, share, visitors, new visitors, engaged rate and key events; Search Console tables (searches, pages, which page wins which search, country, device) with clicks, times shown, click rate and average position. Period switch (7, 28 or 90 days), click a heading to sort, and every table has a Download CSV button (opens in Excel, Google Sheets or Tableau). Served by `/api/email?action=traffic&days=` (gaReport.fetchTraffic, gscReport.fetchSearchTraffic); each half explains its own setup gap. Redesigned the same day with chart-first design: headline tiles with change against the previous period and a trend line, a search-to-customer path, daily trend charts with hover, ranked bars with hover detail, click a channel to focus the source and landing-page charts, a "Searches worth improving" list (shown often, rarely clicked), and the sortable tables and CSVs tucked behind each chart. Tests: tests/traffic-report.test.js.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-13
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Free: the limit email no longer says "three pieces done". It now reads "You've used all three of this month's free pieces", which is true for accounts whose pieces were counted but never finished. The free cap itself is unchanged.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - New "Quick piece" switch on the writing picker (every plan): a few sentences, about 5 minutes. The prompt is set so it can be answered well in 3 to 5 sentences, the word meter shows a shorter target (40% of the grade's, never under 15 words) and the marking judges it against that shorter length, so a short piece is not marked down for being short. The choice is stored on the piece when the prompt is made, so it is marked the same way even after a reload. Reading passages are unchanged.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - New Free email `free-unfinished` ("You were partway through a piece"): sent once to a parent whose learner was given a prompt or passage 1 to 7 days ago and never submitted it, ahead of the first-piece nudge. Skipped for anyone out of free pieces or who has finished a piece since. The wording does not promise the old prompt is waiting (unsubmitted prompts live only in the browser tab) and says a started piece counts towards the 3 a month. `emailJob.js` reads the last week's unanswered prompts. Known issue left for a decision: a delivered but unsubmitted prompt still counts towards the free cap (4 Free accounts reached it with fewer than 3 finished).
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Core gets two things Free does not, and they differ from what Premium adds. (1) "Practise next": the one skill to work on, picked from the learner's own mastery (lowest skill not yet Mastered, preferring skills with 2+ pieces of evidence), shown as a dashboard card with the reason and a one-tap button that sets the matching reading skill or kind of writing and opens the workspace (nothing is generated, so no credit is spent). Served by `/api/progress` as `practiseNext`; Free gets a locked card. New capability `practiseNext` in plans.js (Free off, Core and Premium on); logic in `api/_lib/practiseNext.js`. (2) The Core weekly email (`core-weekly`) is now a real report built by `api/_lib/weeklyReport.js`: this week against last, change in average target mastery, what is going well, and the skill to practise next. The Premium digest gains the same per learner. The extras are optional: if they cannot be worked out the email still goes with the plain numbers. Homepage: Core card and comparison table gain a "Practise next" row and a "Weekly progress email for parents" row (Free: short summary), translated into all 10 languages; in-app plan list and llms.txt updated. Tests: tests/weekly-practise.test.js.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `a6e4378` Fix It question bank grown from 372 to 695 (early 120, elementary 204, middle 198, high 173) so a child plays 7 to 10 rounds before any repeat instead of 4 to 5. The picker now brings back the questions seen LONGEST ago when fresh ones run short (before, recently played ones could return straight away). Every new sentence was proofread by two independent reviewers: a reversed council/counsel question and several loose notes were fixed, and run-on distractors that a teacher could accept ("tired but") were replaced with real run-ons ("tired, however"), including in nine older middle questions.
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-12
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - Admin page now shows the games. People table gains Word Dash, Fix It, Boss (rounds finished in the window) and Language columns, plus "Plays the games" and "Active but never played a game" filters. Overview gains a Games block (players, share of active people, rounds, per-game starts, finish rate, average stars, three-star rate, players by plan, rounds per day), a Weekly league block (learners with coins this week, year groups with a board showing or still building, learners who left, a table per country and year group) and a Home languages block (pieces translated per language). The learner view gains a Games panel: rounds per game from usage events (every plan), and for Core and Premium coins, Word Pals, streak, Fix It skill accuracy and league standing, read without writing anything (api/_lib/learnerGames.js). Overview also lists GA4 purchase, sign-up and cta_click counts with cta_position (`/api/email?action=ga&events=1`, gaReport.fetchEventCounts). The activity report now reads usage events a page at a time (up to 20,000, was one request) and warns when a window is cut off. Tests: tests/admin-games.test.js
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-08
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `e7106b8` Eight new free UK reading worksheets, two per year (UK now eight per year, 32 UK and 48 in all): Mary Anning, Fossil Hunter and How Do Plants Make Food? (Year 3); Boudicca and the Iceni and Why Do We Have Teeth? (Year 4); Life in Tudor Times and Our Solar System (Year 5); Florence Nightingale and How Does Your Heart Work? (Year 6). Chosen as KS2 history and science topics families search for. Original passages, eight questions each, answer keys and PDFs (built with a one-off script so the existing 80 PDFs stayed untouched); new content file scripts/worksheets-content-uk4.js, `added: 2026-12-08`. worksheets.test.js updated to expect eight UK sheets per year. Facts checked against NHM, Britannica, NASA and other published sources (Mary Anning age and length, Boudicca's three towns and the governor in Wales, Nightingale's dates, planet figures). Pinterest pins for them not made yet (public posts need a fresh yes). Pin links in the existing pin builders already carried utm_source=pinterest, so no UTM change was needed; GA4 shows no Pinterest-attributed sessions, which points to the pins getting few clicks
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-07
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `b50835a` Conversion and SEO work from the Search Console + GA4 review. Worksheet pages get a "Questions done? Writing is the hard part to mark" card straight after the questions and a dismissible mobile-only sticky bar (shown after 35% scroll, sits above the cookie banner); every CTA now carries data-cta and GA4 `cta_click` has a `cta_position` (worksheet-mid, worksheet-sticky, worksheet-bottom, or the campaign name on guide and article pages). New GA4 `purchase` event (plan, currency, value) fired when Stripe returns to `app.html?upgraded=1`; analytics test allow-list extended with currency and value. New titles and descriptions for the GCSE assessment objectives article, Story Mountain, "How much should a child write" and the worksheets hub. Finding left open: Search Console shows about 64 clicks since October against about 14 GA4 organic sessions, most likely visitors who never accept the cookie banner (analytics_storage stays denied), so GA4 undercounts; use Search Console for search traffic
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `b2d4ef6` `644ef50` `0d20c23` Feedback model switched from gpt-5.4-mini to gpt-6-luna (Vercel production OPENAI_MODEL, redeployed). Same 8-sample quality check: Luna 8/8 right first time and 8/8 delivered in two runs, avg 9 to 10 s, slowest 10.5 s (gpt-5.4-mini 5/8, 8/8, avg 12.8 s; gpt-6-sol 7/8 with one dropped; gpt-6.2-sol 7/8, avg 24.8 s); list price $0.10/$0.50 per 1M tokens against $0.75/$4.50, about 8 times cheaper. Side-by-side read of three samples found Luna as good or better on grammar catches. Bug fixed on the way: usesCompletionTokens only matched gpt-5 and o-series, so every gpt-6 model was sent max_tokens and failed instantly; it now matches gpt-5 and later (new test file openai-model-params.test.js). Admin-only `?action=qa&save=0&full=1&model=<id>` now also returns each sample's feedback text so two models can be read side by side. Roll back by setting OPENAI_MODEL to gpt-5.4-mini and redeploying
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-06
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `7d5dfcb` League follow-ups: the league card shows "Last week you reached rank N of M" (the last standing read in a week is kept as state.league.snap and offered the week after); the pricing comparison table has a Weekly year-group league row (Free none, Core and Premium yes) in all 10 translated homepages; the exact-hit Boss Battle screen no longer repeats the fixed sentence (the Suggested fix panel is hidden when the child hit it exactly); read-only endpoints that only need the user id (history, child-profile, progress, usage, cohort-stats) now verify the sign-in token locally with Supabase getClaims against the cached public key instead of a network call to Supabase Auth (measured 0.25 to 0.7 s per request), falling back to the full check on any problem; account, billing, email and submit keep the full check. Tests: auth-local, league additions
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 ## 2026-12-05
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `210cd67` `ac1aca8` Weekly year-group league on the Games tab: learners in the same country and school year are ranked by coins earned this week across Word Dash, Fix It and Boss Battle. Scored on the server (api/_lib/league.js): each save adds only how far the stored coin total rose, capped at 200 per save and 400 per day, and the first save adds nothing; the week record lives in the existing vocab_game row (no migration). Anonymous (rank and coins only), opens at 5 learners in the year, Core and Premium, a parent can leave or rejoin (POST league {out}); GET /api/history?league=1. Translated into 10 languages; tests/league.test.js
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `8c6117e` `9031193` Games tab endpoint tuned from live measurements: new getPlanCapabilities (one query) replaces the monthly tally on `?games=1`, the pieces query selects only text and highlights (`content->>text`, `feedback->highlights`), and the response carries a Server-Timing header (auth, plan, game, pieces, total). Live, signed in: server total about 1 to 1.8 s (full history was 4 to 6.5 s), opening a Boss Battle piece about 0.12 s with no extra request (it was a 2.6 to 3.5 s call). Findings for a separate look: every Supabase call costs about 0.25 to 0.7 s from the Sydney function even for one tiny row, and requireUser (auth.getUser) alone takes 0.25 to 0.7 s, so any endpoint is near 1 s before its own work; an occasional 4 to 9 s outlier looks like a cold start
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `680aa77` Games tab loads from one light request (`GET /api/history?childId=&games=1`: saved game plus up to 8 battleable pieces with text and flagged sentences, three reads in parallel, same plan window as the activity list) and every game screen is full width: shared RoundResults screen (two columns from lg) for Word Dash, Fix It and Boss Battle, Word Dash round full width with two-column answers, touch-manipulation and 44px targets, coin counters dir=ltr. New tests: games-endpoint, games-layout (full width, tap size, banned browser features)
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `f784d33` Whole-site check after the comparison card and the games: the homepage FAQ and Privacy Policy now explain the reading guide shown while a year group is small (all 10 translated homepages rebuilt); the Privacy Policy gained a Game progress row (coins, Word Pals, streak, Fix It skills, flashcard progress; Free stays on the device) and a new last-updated date; the account data export now includes game progress and vocabulary progress (api/account.js; both tables already deleted with the account); the reading-guide and early-data card text and the Emerging/Developing/Secure/Strong names are translated in all 10 app languages; the percentile ending (1st, 2nd, 3rd) only shows in English, other languages show the plain number (3 test files)
 - `906fa8a` Homepage: the "How feedback is checked" block is unfolded and shown as a trust strip before pricing (centred heading, three check cards, four privacy badges). Same sentences, so no new translations; the folded-heading translation was removed from the 10 dictionaries (index.html, scripts/i18n/*.json, generated pages)
 - `905cf9e` `440ec83` Homepage country buttons: flags added in CSS (globe for English learners) and laid out as an even grid, 6 per row (2 rows of 6), 4 per row under 1000px, 2 per row under 640px (home.css v=21, all 10 translated homepages rebuilt)
@@ -202,6 +241,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `fdefdb9` Reading and writing now follow each country's own curriculum (static table with sources and review dates), and Premium can set reading passages like their exam
 - `36042fa` Save the cancellation reason Stripe sends in its second update, and show who cancelled and why on the admin People table
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-10
 
@@ -216,6 +256,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `42b2ef2` Expand Story Mountain article, add reading-worksheets guide, refresh translated pages
 - `c319a24` Fix tier switcher layout on mobile (2x2 grid, tighter panel)
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-07
 
@@ -244,12 +285,14 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `b898cbc` Spanish homepage at /es/
 - `aa9fee9` Polish homepage at /pl/, built from the English page
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-06
 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `9ce7380` Home language: families can read feedback in 10 languages besides English
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-04
 
@@ -270,6 +313,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `38de1ec` Pricing: equal-height cards, aligned buttons, centred badge, A$0 currency, table heading
 - `8331be2` Responsive pass: wrap long words, scale guide headings on phones, stop CTA button overflowing at 320px
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-03
 
@@ -282,6 +326,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `3751aa0` Open past writing and reading from the dashboard activity history
 - `bcc5a97` Save the reason a customer gives when cancelling into the feedback backlog
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-02
 
@@ -312,6 +357,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `0709d2c` Add 8 new UK reading worksheets (Years 3 to 6)
 - `962e1c5` Compose screens to single column; plain reading headings
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-28
 
@@ -320,12 +366,14 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `16bfdd6` BCC every user email to support@ (skip admin test sends)
 - `0717b46` Check spelling fixes against whole words; add Report a mistake button
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-27
 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `fbc572a` New guides from Search Console searches: how to read NAPLAN results, kindergarten language arts at home
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-18
 
@@ -350,6 +398,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `fed4f11` Dashboard: notebook look for stat tiles, card titles, target table; fix plan card in dark mode
 - `c9c6789` Feedback screens: notebook look for Glow, Grow, score and section cards
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-10
 
@@ -386,6 +435,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `a425ca3` Shareable result card: parent-made public card with a first name, year, skill and (reading) score; never any writing; can be switched off; carries the invite link
 - `84b7d78` Design ideas: word of the day, written answers side by side with the model, weekly emails with progress bars
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-08
 
@@ -398,6 +448,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `6c54ab8` GA feed: add tracked actions and key events
 - `ddaa673` Google Analytics feed: read-only service account report endpoint (api/email?action=ga)
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-07
 
@@ -422,6 +473,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `c440513` Vocabulary progress saved to the account so it follows a learner between devices (newest change wins; works from the device copy if the account copy is unavailable)
 - `0c3e749` Premium writing: ask for the marking and the long rewrites as two calls at once, retry only the part that failed; PREMIUM_SPLIT=0 switches it off
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-05
 
@@ -490,6 +542,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `da6e314` Premium: full corrected rewrite of the student's story, and more highlights for longer pieces
 - `2ad0791` Premium second step: must be specific, quote the student's own words, and never use an analogy
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-30
 
@@ -512,6 +565,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `c7b176c` Build the Free-plan emails, unsubscribe, and a feedback form that feeds the backlog
 - `b1f6f9f` Add the branded email template every LiteracyLab AI email will use
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-29
 
@@ -536,6 +590,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `c068ddb` Replace flag emoji with real flag images so they render on Windows
 - `6876538` Stop the model silently skipping exam-technique objectives
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-28
 
@@ -566,6 +621,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `7672f8b` Remove prototype notices and the governing-law placeholder after legal review
 - `28f9ada` New letter-tiles logo, favicon, and redirect away from the GitHub Pages copy
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-25
 
@@ -582,6 +638,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `afbd6e3` Create SANDBOX-TEST.md
 - `390fff1` Split pricing into three tiers and build what they actually sell
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-22
 
@@ -600,6 +657,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `e1847e8` Fix reading feedback fabricating a correct answer on an all-wrong attempt
 - `97670f5` Add tooltips across the dashboard, not just the progress chart
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-21
 
@@ -662,6 +720,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `1936f1b` Add an admin email bypass for the monthly submission cap
 - `9cc788b` Rebrand the whole site to the Trusted Advisor design system
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-18
 
@@ -682,6 +741,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `edc9a04` Switch AI provider from Anthropic to OpenAI
 - `4207d30` Differentiate all 3 confidence levels, extend motivation to reading
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-17
 
@@ -690,6 +750,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `40a6bb0` Force first-time setup before workspace access
 - `75dd8f6` Wire in Supabase project URL and anon key
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-16
 
@@ -702,6 +763,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `e7fffb8` Capture confidence and motivation, add reading comprehension mode
 - `39d1156` Add 7-region curriculum coverage, Glows/Grows framework, and cost guardrails
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-15
 
@@ -712,10 +774,12 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `d1e040a` Add Linear-inspired marketing landing page
 - `419c30a` Explain growth tip and micro-mission through the student's interest
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-14
 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `971e4df` Add LiteracyLab AI interactive prototype
 
+- `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
