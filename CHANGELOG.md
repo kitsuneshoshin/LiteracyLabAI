@@ -1,15 +1,18 @@
 # LiteracyLab AI — Change Log
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `43e081b` Vocabulary Bank heading: capital B
 - `4b3583d` Vocabulary bank heading: capital V
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-27
 
 - `43e081b` Vocabulary Bank heading: capital B
 - Boss Battle: a finished piece now shows Beaten in place of its Battle button, on the Games tab and on its feedback, so it cannot be replayed for more coins. Unbeaten pieces are listed first.
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `4b3583d` Vocabulary bank heading: capital V
 - AI use is now counted per account (calls, tokens, estimated cost) and shown on the owner's People tab; gpt-6-luna added to the price list so cost estimates are right. Privacy policy and data export updated to match.
 
@@ -24,8 +27,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - New "Now you try" on writing feedback: the learner rewrites one of their own sentences using the next step and is told straight away whether it worked. Free (uses no piece), up to 10 checks per piece, in all 10 languages, with a short first-time guide.
 - "Last time you were working on": the next step from the learner's previous piece is turned into one short tip, shown while they write; the new feedback says whether they used it (nothing is shown if the piece gave no chance to). Free, in all 10 languages.
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-12-22
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - Three more first-time guides: one over the first writing feedback, one over the first reading results, and one when word practice unlocks (4 words). Escape closes only the guide, not the feedback behind it. The "View feedback" button is now translated too.
 - Set-up wizards: a new learner is now walked through setup in five short steps (name, avatar and language; country and year; interests; confidence and goal; what is in the workspace). Each workspace tab (Writing, Reading, Vocabulary, Games) shows a short guide the first time it is opened, with a "How this works" link to see it again. Learners from before today are not interrupted. New features can be announced by adding one entry to FEATURE_GUIDES in app.html with a release date. Translated into all 10 languages. Tests: tests/guides.test.js.
 
@@ -106,6 +111,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `905cf9e` `440ec83` Homepage country buttons: flags added in CSS (globe for English learners) and laid out as an even grid, 6 per row (2 rows of 6), 4 per row under 1000px, 2 per row under 640px (home.css v=21, all 10 translated homepages rebuilt)
 - `07887e3` Homepage restructured so a parent gets the proposition faster: shorter hero sub-line, the three steps moved directly under the hero, feature and dashboard copy trimmed (3 bullets each), duplicate country badge row removed, the verification explainer folded into a closed details block, section order now how it works, what your child gets, what you see, curriculum, workspaces, ChatGPT comparison, pricing, FAQ. 29 new sentences translated into all 10 homepages (index.html, scripts/i18n/*.json, generated pages)
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `d17ea9f` Percentile tile now reads 1st, 2nd, 3rd, 11th, 21st and so on instead of always ending in "th" ("72th", "1th"), on the parent page and the admin page. The admin page also now says 4 other students are needed for a comparison (it said 5). The reading guide band row is announced properly to screen readers (app.html, admin.html, 3 new tests)
 - `594625f` Year-group comparison card: when fewer than 5 real students share a country and year, the parent now sees the child's own mastery score on a labelled Emerging / Developing / Secure / Strong reading guide (clearly marked as not a peer comparison) instead of a dead-end message. From 5 to 19 students the real comparison shows with an early-data note. No invented students, percentiles or ranks; the privacy floor is unchanged (api/_lib/cohortScoring.js guideForScore, EARLY_DATA_BELOW, app.html, admin.html, 5 new tests)
 
@@ -196,8 +202,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `fdefdb9` Reading and writing now follow each country's own curriculum (static table with sources and review dates), and Premium can set reading passages like their exam
 - `36042fa` Save the cancellation reason Stripe sends in its second update, and show who cancelled and why on the admin People table
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-10
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `78e78fc` Homepage: fluid layout for every screen, device and browser
 - `5e1afd9` Homepage FAQ: two-column desktop layout, clearer states, better readability
 
@@ -208,8 +216,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `42b2ef2` Expand Story Mountain article, add reading-worksheets guide, refresh translated pages
 - `c319a24` Fix tier switcher layout on mobile (2x2 grid, tighter panel)
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-07
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `c6f2f41` Fix truncated Polish sentences, Polish tone, consistent Chinese plan wording
 - `28d2a34` Translate app pop-ups, server messages and remaining UI messages in all app languages
 - `e1099ee` Translate the remaining sign-in screen sentences in all app languages
@@ -234,12 +244,16 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `b898cbc` Spanish homepage at /es/
 - `aa9fee9` Polish homepage at /pl/, built from the English page
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-06
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `9ce7380` Home language: families can read feedback in 10 languages besides English
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-04
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `ed082dc` Local currencies: NZ$, HK$, R and ₹ prices alongside the existing ones
 - `9865a36` Tests: read pages with LF line endings so the mobile layout checks pass on Windows checkouts
 - `5e5516c` Privacy policy: add India (DPDP Act), South Africa (POPIA) and Hong Kong (PDPO) sections
@@ -256,8 +270,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `38de1ec` Pricing: equal-height cards, aligned buttons, centred badge, A$0 currency, table heading
 - `8331be2` Responsive pass: wrap long words, scale guide headings on phones, stop CTA button overflowing at 320px
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-03
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `00555e3` Results: sections always start closed; stop remembering open/closed per device
 - `58d6ef4` Writing results: remove the "AI-written example" note under the model response
 - `28a4601` Make support replies flexible: plain text, steps, bullets, bold, links and ordered blocks
@@ -266,8 +282,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `3751aa0` Open past writing and reading from the dashboard activity history
 - `bcc5a97` Save the reason a customer gives when cancelling into the feedback backlog
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-11-02
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `362d8df` Tests: read app.html with plain line endings so they pass on Windows checkouts
 - `7196c9c` Pick-a-prompt and pick-a-passage screens: choice cards
 - `b189a37` Writing results: every section starts closed (spelling and model response too)
@@ -294,18 +312,24 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `0709d2c` Add 8 new UK reading worksheets (Years 3 to 6)
 - `962e1c5` Compose screens to single column; plain reading headings
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-28
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `f731477` Writing results: single-column layout, next step first
 - `16bfdd6` BCC every user email to support@ (skip admin test sends)
 - `0717b46` Check spelling fixes against whole words; add Report a mistake button
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-27
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `fbc572a` New guides from Search Console searches: how to read NAPLAN results, kindergarten language arts at home
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-18
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `bbd08c9` SEO: 11 plus English guide gets 'at a glance' section, '11 plus' wording and two FAQs
 - `cf82145` SEO: GCSE assessment objectives at-a-glance and FAQs; worksheets hub title and heading for 'reading worksheets'
 - `59613ba` Daily cache of Analytics and Search Console numbers in site_metrics, for the dashboard
@@ -326,8 +350,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `fed4f11` Dashboard: notebook look for stat tiles, card titles, target table; fix plan card in dark mode
 - `c9c6789` Feedback screens: notebook look for Glow, Grow, score and section cards
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-10
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `284ee29` Pin generator for the exam and parent guide pages
 - `4ed00ed` SEO: six search pages (NAPLAN, KS2 SATs, 11+, IGCSE, Common Core, AI writing coach), new homepage title and description, llms.txt
 - `b5217e8` Pricing table: full-strength text and stronger ticks (dark mode legibility)
@@ -360,8 +386,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `a425ca3` Shareable result card: parent-made public card with a first name, year, skill and (reading) score; never any writing; can be switched off; carries the invite link
 - `84b7d78` Design ideas: word of the day, written answers side by side with the model, weekly emails with progress bars
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-08
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `d7dfaa0` Free plan: stricter standard in feedback and reading questions; vocabulary: I know this clears a word, bars explained
 - `4a80844` Redeploy: the parent articles commit did not trigger a deployment
 - `69647c2` Nine more parent articles: NAPLAN reading, inference, AFOREST, RACE and CER, vocabulary, True/False/Not Given, tables and graphs, two texts, poetry
@@ -370,8 +398,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `6c54ab8` GA feed: add tracked actions and key events
 - `ddaa673` Google Analytics feed: read-only service account report endpoint (api/email?action=ga)
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-07
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `c324ace` Email stats: read with a separate RESEND_READ_KEY, explain how to enable
 - `875d711` Emails: subject-line A/B test, open/click stats endpoint, time budget for the daily run; hide framework spotlight when the at-work panel shows
 - `d83f214` Alignment: spelling convention by country, last-8 mastery window with evidence, clearer year-anchoring note, full-width trend chart, pricing and package copy for new features
@@ -392,8 +422,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `c440513` Vocabulary progress saved to the account so it follows a learner between devices (newest change wins; works from the device copy if the account copy is unavailable)
 - `0c3e749` Premium writing: ask for the marking and the long rewrites as two calls at once, retry only the part that failed; PREMIUM_SPLIT=0 switches it off
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-10-05
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `f3243c2` Written answer marking: model names which key ideas were made, server works out the marks; one key idea per mark
 - `3bdfd05` Vocabulary redesign: word grid with search and sort, flashcards with a remembered Leitner ladder, one-question-at-a-time quiz with summary; score ring on writing; Practise words call to action after results
 - `4e8ef5a` Reading generator: looser quote matching, repair gap-fill with extra choice sets, Premium keeps written answer on the plain fallback, 60s limit for reading-passage
@@ -458,8 +490,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `da6e314` Premium: full corrected rewrite of the student's story, and more highlights for longer pieces
 - `2ad0791` Premium second step: must be specific, quote the student's own words, and never use an analogy
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-30
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `35e263e` Add a full billing journey test: Free to Core to Premium, failed payment, recovery, cancel
 - `eab0fc8` Add Forgot password, and a choose-a-new-password screen
 - `53bce37` Redeploy so the email skip list change takes effect
@@ -478,8 +512,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `c7b176c` Build the Free-plan emails, unsubscribe, and a feedback form that feeds the backlog
 - `b1f6f9f` Add the branded email template every LiteracyLab AI email will use
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-29
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `6839045` Add analytics to the legal pages, key conversion events, and a privacy section
 - `b15a765` Fix the progress chart being a flat 50% line for everyone
 - `fe1dfca` Stop the admin plan page saying it is billed via Stripe
@@ -500,8 +536,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `c068ddb` Replace flag emoji with real flag images so they render on Windows
 - `6876538` Stop the model silently skipping exam-technique objectives
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-28
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `3267d7f` Fix reading-exercise white space, show the missing overall score, personalise titles, highlight what changed in "revised" text
 - `dc692ba` Fix a production crash: stale grading result landing after the student switched exercises
 - `79d60f7` Add an internal CHANGELOG.md, generated from git history
@@ -528,8 +566,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `7672f8b` Remove prototype notices and the governing-law placeholder after legal review
 - `28f9ada` New letter-tiles logo, favicon, and redirect away from the GitHub Pages copy
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-25
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `5b1125d` Close direct table access; pause extra learners after a downgrade
 - `9dd27cf` Test every pricing-table promise against the real endpoints, per plan
 - `05a66f2` Turn on Sentry, and make it deliver reliably without children's writing
@@ -542,8 +582,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `afbd6e3` Create SANDBOX-TEST.md
 - `390fff1` Split pricing into three tiers and build what they actually sell
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-22
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `40c7342` Fix bullets splitting into columns when they contain inline markup
 - `4f87af0` Fix copy errors and surface features the page never mentioned
 - `981e221` Sell the personalisation mechanism, not a list of topics
@@ -558,8 +600,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `e1847e8` Fix reading feedback fabricating a correct answer on an all-wrong attempt
 - `97670f5` Add tooltips across the dashboard, not just the progress chart
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-21
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `071eabe` Add more gridlines and hover tooltips to the progress timeline chart
 - `7ad278f` Fix clipped rightmost date label on the progress timeline chart
 - `31b18ec` Add standard protective clauses to Terms; make AI-drafting limits explicit
@@ -618,8 +662,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `1936f1b` Add an admin email bypass for the monthly submission cap
 - `9cc788b` Rebrand the whole site to the Trusted Advisor design system
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-18
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `a06b473` Generate writing prompts with AI instead of one fixed prompt per tier
 - `954686b` Generate reading passages with AI instead of a small fixed bank
 - `0a61aa9` Wire up random passage selection; fix Pro upsell overclaims
@@ -636,14 +682,18 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `edc9a04` Switch AI provider from Anthropic to OpenAI
 - `4207d30` Differentiate all 3 confidence levels, extend motivation to reading
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-17
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `c85af10` Make interests age- and country-targeted instead of one static list
 - `40a6bb0` Force first-time setup before workspace access
 - `75dd8f6` Wire in Supabase project URL and anon key
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-16
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `0573cb8` Add real backend: auth, database, usage-cap enforcement, and LLM feedback
 - `e7c65ce` Split confidence by skill, add commitment prompt over satisfaction rating
 - `79975f3` Fix stale copy left over from earlier renames and the reading-mode launch
@@ -652,15 +702,20 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `e7fffb8` Capture confidence and motivation, add reading comprehension mode
 - `39d1156` Add 7-region curriculum coverage, Glows/Grows framework, and cost guardrails
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-15
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `f0e183a` Fix hero line-break class and a stale internal FAQ link on the landing page
 - `0a73788` Rebrand to Mastery Catalyst identity
 - `b6bce5f` Rebrand to Trusted Catalyst identity; add Terms, Privacy, and FAQ
 - `d1e040a` Add Linear-inspired marketing landing page
 - `419c30a` Explain growth tip and micro-mission through the student's interest
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 ## 2026-09-14
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `971e4df` Add LiteracyLab AI interactive prototype
 
+- `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
