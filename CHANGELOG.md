@@ -1,9 +1,12 @@
 # LiteracyLab AI — Change Log
 
+- `4b3583d` Vocabulary bank heading: capital V
 Internal engineering changelog, not linked from the site. One entry per shipped commit, newest first, grouped by day. Generated from git history — run `git log --format="%ad|%h|%s" --date=short` in the repo to regenerate or extend.
 
+- `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-27
 
+- `4b3583d` Vocabulary bank heading: capital V
 - AI use is now counted per account (calls, tokens, estimated cost) and shown on the owner's People tab; gpt-6-luna added to the price list so cost estimates are right. Privacy policy and data export updated to match.
 
 - The app and admin pages load faster and are no longer blank while loading: code and styles are now built once at publish instead of in each browser, the main libraries are served from our own site, and both pages show a loading message.
