@@ -939,8 +939,8 @@ function validatePassage(parsed, { tier, template, textType, country, gradeLabel
       const band = level.reading;
       if (r.avg > band.avg + READING_SENTENCE_SLACK) issues.push(`sentences are too long for ${gradeLabel}: they average ${r.avg.toFixed(1)} words and should average about ${band.avg} or fewer (use shorter sentences and simpler words)`);
       else if (r.fk > band.fk + READING_FK_SLACK) issues.push(`the text reads too hard for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk} or lower): use shorter sentences and more familiar words`);
-      else if (level.age != null && level.age >= (strictLevel ? STRICT_FLOOR_FROM_AGE : READING_FLOOR_FROM_AGE) && !(textType && /speech/i.test(textType.name)) && r.fk < band.fk - (strictLevel ? STRICT_FK_FLOOR : READING_FK_FLOOR)) {
-        const how = level.age >= 11 ? "use richer, more precise vocabulary and longer, more varied sentences with subordinate clauses" : "use a few more longer, richer words that context explains, and join some ideas with 'because', 'when' or 'although'";
+      else if (((level.age != null && level.age >= (strictLevel ? STRICT_FLOOR_FROM_AGE : READING_FLOOR_FROM_AGE)) || (strictLevel && level.cefr && level.cefr !== "A1")) && !(textType && /speech/i.test(textType.name)) && r.fk < band.fk - (strictLevel ? STRICT_FK_FLOOR : READING_FK_FLOOR)) {
+        const how = level.age >= 11 || /^[BC]/.test(level.cefr || "") ? "use richer, more precise vocabulary and longer, more varied sentences with subordinate clauses" : "use a few more longer, richer words that context explains, and join some ideas with 'because', 'when' or 'although'";
         issues.push(`the text reads too easy for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk}): ${how}, averaging about ${band.avg} words`);
       }
     }

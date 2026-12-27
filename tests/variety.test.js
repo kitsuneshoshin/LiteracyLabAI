@@ -94,3 +94,10 @@ test("the first tries hold passages closer to the year, from age 6", () => {
   assert.ok(strict(simple(160), "elementary", "Year 5").some((i) => /reads too easy for Year 5/.test(i)));
   assert.ok(!strict(simple(45), "early", "Reception").some((i) => /too easy/.test(i)), "the youngest are exempt");
 });
+
+test("English learners from A2 are held to their level on the first tries too", () => {
+  const run = (gradeLabel, strictLevel) => validatePassage({ title: "T", skill: "Inference", passage: simple(120), questions: [] }, { tier: "middle", country: "🌐 Global ESL", gradeLabel, template: QT.TEMPLATES.middle[0], strictLevel }).issues;
+  assert.ok(run("B2", true).some((i) => /reads too easy for B2/.test(i)));
+  assert.ok(!run("B2", false).some((i) => /too easy/.test(i)), "never turns a learner away");
+  assert.ok(!run("A1", true).some((i) => /too easy/.test(i)));
+});
