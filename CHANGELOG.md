@@ -10,6 +10,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-28
 
+- `5257b9e` Games: the four panels share one look
 - `fbae296` Games: ask before leaving the league
 
 ## 2026-12-27
