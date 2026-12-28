@@ -3615,10 +3615,10 @@ function BossPieces({ pieces, beaten, onOpen }){
   const shelf = bossShelf(pieces, beaten);
   const allBeaten = shelf.length > 0 && shelf.every((p) => p.beaten);
   return (
-    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--bad)" }} aria-label="Boss Battle">
+    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Boss Battle">
       <div className="flex items-center gap-2 flex-wrap">
         <span aria-hidden="true" className="text-2xl">👾</span>
-        <h3 className="font-display text-2xl" style={{ color: "var(--ink)" }}>Boss Battle</h3>
+        <h3 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Boss Battle</h3>
       </div>
       <p className="text-[13.5px] mt-1" style={{ color: "var(--ink)" }}>Battle the sentences from your own pieces that need work.</p>
       {pieces === null ? (
@@ -3682,7 +3682,7 @@ function LeagueCard({ childId, session, online, canSync, tick }){
       <div className="flex items-center gap-2 flex-wrap justify-between">
         <div className="flex items-center gap-2">
           <span aria-hidden="true" className="text-2xl">🏆</span>
-          <h3 className="font-display text-2xl" style={{ color: "var(--ink)" }}>Year Group League</h3>
+          <h3 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Year Group League</h3>
         </div>
         {days != null && st.state !== "out" && st.state !== "locked" && (
           <span className="text-[12px] font-semibold" style={{ color: "var(--ink-soft)" }}>{days > 1 ? "New league in " + days + " days" : days === 1 ? "New league tomorrow" : "New league today"}</span>
@@ -3895,7 +3895,8 @@ function FixItHome({ dash, fx, tier, region, onPlay, onPals, middle }){
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-display text-2xl" style={{ color: "var(--ink)" }}>Fix It</h3>
+              <span aria-hidden="true" className="text-2xl">🔍</span>
+              <h3 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Fix It</h3>
               <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold" style={{ background: sh.days > 0 ? "var(--gold-tint)" : "var(--surface-2)", color: sh.days > 0 ? "var(--gold-ink)" : "var(--ink-faint)" }} title="Days in a row with a round played">
                 <IconFlame size={13} /> {sh.days > 0 ? "Day streak: " + sh.days : "No streak yet"}
               </span>
@@ -3925,8 +3926,11 @@ function FixItHome({ dash, fx, tier, region, onPlay, onPals, middle }){
         </div>
       </div>
       {middle}
-      <div className="card p-5 sm:p-6">
-        <div className="label-mono mb-1" style={{ color: "var(--ink-soft)" }}>Your skills</div>
+      <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Your Skills">
+        <div className="flex items-center gap-2 mb-1">
+          <span aria-hidden="true" className="text-2xl">⭐</span>
+          <h3 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Your Skills</h3>
+        </div>
         <p className="text-[13px] mb-3" style={{ color: "var(--ink-soft)" }}>Play Fix It to fill these bars. Reach “Know it” in a skill to win its skill pal.</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
           {fixitSkillsFor(tier).map((k) => (
