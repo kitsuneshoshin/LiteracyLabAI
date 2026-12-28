@@ -1,5 +1,6 @@
 # LiteracyLab AI — Change Log
 
+- `fe825f8` Say "idea" instead of "prompt" in the app, home page and emails
 - `bf4eddd` Vocabulary tab: gold left stripe on both top panels
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `43e081b` Vocabulary Bank heading: capital B
