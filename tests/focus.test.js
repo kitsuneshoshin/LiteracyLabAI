@@ -350,5 +350,5 @@ test("the picker is on the screen where a prompt or passage is requested, is sen
   assert.match(APP, /<Workspace plan=\{plan\}/);
   const i = APP.indexOf("function handleNew()"); const body = APP.slice(i, APP.indexOf("return (", i));
   assert.match(body, /setReadingPassage\(null\)/); assert.match(body, /setWritingPrompt\(null\)/);
-  assert.doesNotMatch(body, /requestNewWritingPrompt\(true\)/, "a new piece does not spend a credit until the learner taps Get my prompt");
+  assert.doesNotMatch(body, /requestNewWritingPrompt\(true\)/, "a new piece does not spend a credit until the learner taps Get my idea");
 });

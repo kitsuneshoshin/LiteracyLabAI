@@ -206,11 +206,11 @@ module.exports = async function handler(req, res) {
         .eq("id", submissionId)
         .eq("profile_id", user.id)
         .single();
-      if (fetchErr || !existing) return res.status(404).json({ error: "Writing prompt not found for this account." });
-      if (existing.feedback) return res.status(409).json({ error: "This writing prompt has already been submitted." });
+      if (fetchErr || !existing) return res.status(404).json({ error: "Writing idea not found for this account." });
+      if (existing.feedback) return res.status(409).json({ error: "This writing idea has already been submitted." });
 
       const generated = existing.content && existing.content.generatedPrompt;
-      if (!generated) return res.status(500).json({ error: "This writing prompt is missing its original text." });
+      if (!generated) return res.status(500).json({ error: "This writing idea is missing its original text." });
 
       const { maxChars } = writingLimitsForGrade(existing.country, existing.grade_label, existing.tier);
       if (text.length > maxChars) {
@@ -224,7 +224,7 @@ module.exports = async function handler(req, res) {
       }
 
       if (!(await claimSubmission(supabase, submissionId, user.id))) {
-        return res.status(409).json({ error: "This writing prompt has already been submitted." });
+        return res.status(409).json({ error: "This writing idea has already been submitted." });
       }
 
       const targets = targetsForGrade(existing.country, existing.grade_label, existing.tier).targets;

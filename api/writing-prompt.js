@@ -30,7 +30,7 @@ async function generateAndValidate(prompt, tier, country, gradeLabel) {
   if (check.ok) return attempt;
 
   console.warn("Writing prompt validation failed on attempt 2:", check.issues);
-  const err = new Error("We couldn't generate a writing prompt right now. Please try again.");
+  const err = new Error("We couldn't generate a writing idea right now. Please try again.");
   err.statusCode = 502;
   throw err;
 }

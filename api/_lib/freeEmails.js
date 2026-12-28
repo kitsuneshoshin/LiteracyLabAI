@@ -93,7 +93,7 @@ const CONTENT = {
     ],
     steps: [
       { title: "Set up your learner", text: "Choose their year group, country and interests. It takes about two minutes." },
-      { title: "Write or read", text: "Pick a writing prompt or a reading passage matched to their age." },
+      { title: "Write or read", text: "Pick a writing idea or a reading passage matched to their age." },
       { title: "Read the feedback", text: "See what went well (the Glow), one clear next step (the Grow), and new words to try." },
     ],
     cta: { label: "Start the first piece", url: SITE + "/app.html" },
@@ -106,7 +106,7 @@ const CONTENT = {
     heading: "The first piece takes about 10 minutes",
     paragraphs: [
       "You set up your LiteracyLab AI account, and the first piece is waiting.",
-      "Choose a writing prompt or a reading passage matched to your child's age, and you'll get feedback that builds on what they already do well.",
+      "Choose a writing idea or a reading passage matched to your child's age, and you'll get feedback that builds on what they already do well.",
     ],
     cta: { label: "Start the first piece", url: SITE + "/app.html" },
     note: "Your free plan includes 3 pieces a month. No card needed.",

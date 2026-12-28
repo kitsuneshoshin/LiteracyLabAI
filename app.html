@@ -284,7 +284,7 @@ const FREE_MONTHLY_CAP = 3;
 
 // Attaches the signed-in user's access token to a call against our own /api
 // serverless functions. Throws if somehow called without a session.
-// Browser-native text-to-speech (no API cost) for the "Read prompt aloud"
+// Browser-native text-to-speech (no API cost) for the "Read idea aloud"
 // button, which matters most for the Early Years tier — pre/early readers
 // who often can't fully read the prompt themselves.
 function speakText(text) {
@@ -1544,7 +1544,7 @@ function LockedFeature({ title, blurb, onSeePlans }){
 
 // "Practise next": the one skill to work on now, picked on the server from the same mastery the table below shows (api/_lib/practiseNext.js).
 // The button sets the learner's focus (the same remembered choice as the Choose-your-focus cards) and opens the workspace on the right
-// tab. It never generates anything: the learner still taps "Get my prompt" or "Get my passage", so no credit is spent by a click here.
+// tab. It never generates anything: the learner still taps "Get my idea" or "Get my passage", so no credit is spent by a click here.
 function PractiseNextCard({ data, displayName, tier, childId, setView, onSeePlans }){
   const who = displayName || "your learner";
   if (data.locked) {
@@ -4566,7 +4566,7 @@ function PastPiece({ session, childId, submissionId, displayName, onClose }){
           <div className="flex flex-col gap-4">
             {d.prompt && d.prompt.prompt && (
               <div className="card p-4 sm:p-5">
-                <div className="label-mono mb-1.5" style={{ color: "var(--ink-soft)" }}>The prompt</div>
+                <div className="label-mono mb-1.5" style={{ color: "var(--ink-soft)" }}>The idea</div>
                 <p className="text-[15px] leading-[1.6] font-read" style={{ color: "var(--ink)" }}>{d.prompt.prompt}</p>
               </div>
             )}
@@ -4765,7 +4765,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
   // Premium/Pro/Admin have nothing left to upgrade to.
   const PLAN_CARDS = [
                     { tier: "core", name: "Core", price: PLAN_META.core.price, sub: "One learner", features: ["Unlimited writing & reading submissions", "Practise next: the one skill to work on", "Weekly progress email for parents", "26-week progress trend chart", "Anonymous ranking in their year group", "Full history: reopen any past piece", "Vocabulary bank with flashcards, a quiz and Word Dash, with game progress saved across devices"] },
-                    { tier: "premium", name: "Premium", price: PLAN_META.premium.price, sub: "Up to 6 learners", features: ["Everything in Core, for the whole household", "Extended feedback: a second, harder next step", "Your response rewritten and a model response, with the framework shown in both", "A short written answer in reading, marked out of 2 or 3", "Exam-style prompts: NAPLAN, KS2 SATs, KS3, GCSE, EQAO, PSLE, IGCSE, NCEA, Leaving Cert, CBSE, NSC, HKDSE, US state tests and CEFR writing tasks", "Spelling & grammar check and a score out of 10 on every piece", "Exam-technique scoring against real assessment objectives (ages 11+)"] },
+                    { tier: "premium", name: "Premium", price: PLAN_META.premium.price, sub: "Up to 6 learners", features: ["Everything in Core, for the whole household", "Extended feedback: a second, harder next step", "Your response rewritten and a model response, with the framework shown in both", "A short written answer in reading, marked out of 2 or 3", "Exam-style writing ideas: NAPLAN, KS2 SATs, KS3, GCSE, EQAO, PSLE, IGCSE, NCEA, Leaving Cert, CBSE, NSC, HKDSE, US state tests and CEFR writing tasks", "Spelling & grammar check and a score out of 10 on every piece", "Exam-technique scoring against real assessment objectives (ages 11+)"] },
   ];
   const upsellCards = plan === "free" ? PLAN_CARDS : plan === "core" ? PLAN_CARDS.filter(c => c.tier === "premium") : [];
 
@@ -5169,7 +5169,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
           title="Learner setup"
           teaser={`${displayName || "Your learner"} · ${TIER_META[tier].label} · ${stripFlag(country)}`}>
           <div className="flex items-start justify-between gap-4 flex-wrap mb-5">
-            <p className="text-sm" style={{ color: "var(--ink-soft)" }}>Curriculum, year group and interests personalise every prompt and feedback note.</p>
+            <p className="text-sm" style={{ color: "var(--ink-soft)" }}>Curriculum, year group and interests personalise every idea and feedback note.</p>
             <span className="label-mono inline-flex items-center gap-1.5 rounded-full px-3 py-1.5" style={{ border: "1px solid var(--border)", color: "var(--ink)" }}>
               {React.createElement(TIER_META[tier].icon, { size: 13, strokeWidth: 2.3 })}
               {TIER_META[tier].label} · {TIER_META[tier].ageRange}
@@ -6794,7 +6794,7 @@ function FocusPicker({ kind, tier, country, gradeLabel, premium, value, onChange
               </button>
             ) : (
               <button type="button" onClick={onSeePlans} className="focus-ring inline-flex items-center gap-1.5 text-[12.5px] font-semibold underline" style={{ color: "var(--ink-faint)" }}>
-                <IconLock size={12} /> {exam}-style prompts are on Premium
+                <IconLock size={12} /> {exam}-style ideas are on Premium
               </button>
             ))}
           </div>
@@ -6879,7 +6879,7 @@ const GUIDES_LAUNCHED = "2026-12-22";
 // unprompted. Anyone can reopen them with "How this works".
 const FEATURE_GUIDES = [
   { id: "writing", tab: "writing", title: "How writing works", steps: [
-    ["Get a prompt", "Choose what to practise, or let us surprise you, then press Get my prompt."],
+    ["Get an idea", "Choose what to practise, or let us surprise you, then press Get my idea."],
     ["Write in your own words", "Type your answer. The word counter shows how you are going."],
     ["Read your feedback", "Submit your piece to see what you did well and what to try next."],
   ] },
@@ -7043,7 +7043,7 @@ function SetupWizard({ session, country, setCountry, gradeIdx, setGradeIdx, tier
       <div className="mt-4">{heading("Choose an avatar")}<AvatarPicker value={avatarId} onChange={setAvatarId} /></div>
     </> },
     { title: "Where are they at school?", body: <>
-      <GuideText>We match prompts, passages and feedback to this curriculum and year.</GuideText>
+      <GuideText>We match ideas, passages and feedback to this curriculum and year.</GuideText>
       <label className="flex flex-col gap-1.5 mt-4">
         {heading("Country curriculum")}
         <select value={country} onChange={(e)=>setCountry(e.target.value)} className={field} style={fieldStyle}>
@@ -7058,7 +7058,7 @@ function SetupWizard({ session, country, setCountry, gradeIdx, setGradeIdx, tier
       </label>
     </> },
     { title: "What do they enjoy?", body: <>
-      <GuideText>Pick a few. Writing prompts and reading passages are built around them.</GuideText>
+      <GuideText>Pick a few. Writing ideas and reading passages are built around them.</GuideText>
       <div className="flex flex-wrap gap-2 mt-4">
         {interestsForTier(tier).map(({id,label,icon}) => (
           <Pill key={id} active={interests.includes(id)} onClick={()=>toggleInterest(id)} icon={icon}>{labelForInterest(id, label, country)}</Pill>
@@ -7073,7 +7073,7 @@ function SetupWizard({ session, country, setCountry, gradeIdx, setGradeIdx, tier
     { title: "You're ready", body: <>
       <GuideText>Here is what you will find in the Student Workspace.</GuideText>
       <ul className="flex flex-col gap-3 mt-4">
-        {[[IconPen, "Writing", "Get a prompt, write, and get feedback."], [IconBookOpenCheck, "Reading Comprehension", "Read a passage and answer questions."],
+        {[[IconPen, "Writing", "Get an idea, write, and get feedback."], [IconBookOpenCheck, "Reading Comprehension", "Read a passage and answer questions."],
           [IconBook, "Vocabulary", "Practise the words from your feedback."], [IconTrophy, "Games", "Short games that earn coins."]].map(([IconEl, title, text]) => (
           <li key={title} className="flex items-start gap-3">
             <span className="w-9 h-9 rounded-full grid place-items-center shrink-0" style={{ background: "var(--cyan-tint)", color: "var(--cyan-ink)" }}><IconEl size={16} /></span>
@@ -7240,7 +7240,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
       logEvent("prompt_generated", { kind: "writing", tier, interest: interestForPiece }, childId);
     } catch (err) {
       logEvent("generate_failed", { kind: "writing", tier, status: err.statusCode || "network" }, childId);
-      setSubmitError(err.payload?.error || err.message || "Couldn't generate a writing prompt. Please try again.");
+      setSubmitError(err.payload?.error || err.message || "Couldn't generate a writing idea. Please try again.");
     } finally {
       setWritingLoading(false);
     }
@@ -7298,7 +7298,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
         // the student visits the Dashboard and comes back. So generation is
         // now NEVER automatic: this only restores an already-cached ungraded
         // prompt for free (below), and otherwise leaves it to the explicit
-        // "Get my prompt" button in the render, so spending a credit always
+        // "Get my idea" button in the render, so spending a credit always
         // requires a deliberate tap, on first visit or any later one.
         const cached = pendingWritingRef.current[cacheKey];
         setWritingPrompt(cached || null);
@@ -7539,20 +7539,20 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
                 {locked ? (
                   <>
                     <IconLock size={22} style={{ color: "var(--ink-faint)" }} />
-                    <div className="font-display font-semibold text-sm" style={{ color: "var(--ink)" }}>Upgrade for more writing prompts</div>
+                    <div className="font-display font-semibold text-sm" style={{ color: "var(--ink)" }}>Upgrade for more writing ideas</div>
                     <p className="text-[13px] max-w-[28ch]" style={{ color: "var(--ink-faint)" }}>You've used all your free submissions this month.</p>
                     <button onClick={onSeePlans} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold mt-1" style={{ background: "var(--gold)", color: "var(--on-solid)" }}>See plans</button>
                   </>
                 ) : writingLoading ? (
                   <>
                     <IconSparkle size={24} className="animate-spin-slow" style={{ color: "var(--cyan-ink)" }} />
-                    <div className="font-display font-semibold text-sm" style={{ color: "var(--ink)" }}>Writing you a fresh prompt…</div>
+                    <div className="font-display font-semibold text-sm" style={{ color: "var(--ink)" }}>Writing you a fresh idea…</div>
                   </>
                 ) : (
                   <>
                     <div className="w-full text-start flex flex-col gap-4">
                       <div>
-                        <span className="label-mono" style={{ color: "var(--ink-soft)" }}>A prompt, made for you</span>
+                        <span className="label-mono" style={{ color: "var(--ink-soft)" }}>An idea, made for you</span>
                         <div className="font-display text-2xl sm:text-3xl mt-1" style={{ color: "var(--ink)" }}>What would you like to write today?</div>
                         <p className="text-[13px] mt-1" style={{ color: "var(--ink-faint)" }}>Pick a type, or let us surprise you. This uses 1 of your {total === 999 ? "" : `${total - used} remaining `}submissions.</p>
                       </div>
@@ -7560,7 +7560,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
                         <button onClick={()=>requestNewWritingPrompt()}
                           className="focus-ring inline-flex items-center gap-1.5 rounded-full px-6 py-3 text-[15px] font-bold"
                           style={{ background: "var(--cyan)", color: "var(--on-solid)" }}>
-                          Get my prompt <IconArrowRight size={15} />
+                          Get my idea <IconArrowRight size={15} />
                         </button>
                       </FocusPicker>
                     </div>
@@ -8129,7 +8129,7 @@ function TierEditor({ tier, meta, text, setText, words, phase, onSubmit, onNew, 
         </div>
         <p className="font-read text-lg leading-snug mb-4" style={{ color: "var(--ink)" }}>{meta.prompt}</p>
         <button onClick={()=>speakText(meta.prompt)} className="focus-ring inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold mb-3" style={{ background: "var(--cyan-tint)", color: "var(--cyan-ink)" }}>
-          <IconMic size={14} strokeWidth={2.3} /> Read prompt aloud
+          <IconMic size={14} strokeWidth={2.3} /> Read idea aloud
         </button>
         <textarea value={text} onChange={(e)=>setText(e.target.value)} rows={9} disabled={disabled} maxLength={meta.maxChars}
           className="focus-ring w-full rounded-2xl border-2 p-4 font-read text-xl leading-relaxed resize-none"
