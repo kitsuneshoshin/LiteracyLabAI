@@ -282,6 +282,41 @@ test("a passage is generated in a mix of styles for every age band, stored with 
   }
 });
 
+test("for older learners the examiner's harder options are what gets stored and sent", async () => {
+  let ran = 0;
+  for (let k = 0; k < 20 && !ran; k++) ran = await attempt();
+  assert.ok(ran, "the examiner ran");
+  async function attempt() {
+  const seen = [];
+  const { res, stored } = await runGenerator("high", async (prompt) => {
+    if (/senior examiner/.test(prompt)) {
+      seen.push("sharpen");
+      const ns = [...prompt.matchAll(/^(\d+)\. /gm)].map((m) => Number(m[1]));
+      return { parsed: { questions: ns.map((n) => ({ n, right: "A rewritten right answer for " + n, wrong: [1, 2, 3].map((k) => ({ text: `A rewritten wrong answer ${k} for ${n}` })) })) } };
+    }
+    if (/questions for fairness/.test(prompt)) {
+      seen.push("check");
+      return { parsed: { questions: [...prompt.matchAll(/^(\d+)\. /gm)].map((m) => {
+        const block = prompt.slice(m.index);
+        return { n: Number(m[1]), defensible: [Number(block.match(/(\d)\) A rewritten right answer/)[1])] };
+      }) } };
+    }
+    const parsed = fakeModel(prompt);
+    for (const q of parsed.questions) if (q.options && q.options.length === 4 && Number.isInteger(q.correct) && !/line from the passage/.test(q.q)) q.options = q.options.map((o) => `${o}, as the whole passage goes on to show`);
+    return { parsed, modelUsed: "stub" };
+  });
+  assert.equal(res.statusCode, 200);
+  const rewritten = stored.content.generatedPassage.questions.filter((q) => q.type === "mc" && /rewritten/.test(q.options[0]));
+  if (seen.length) {
+    assert.deepEqual(seen, ["sharpen", "check"]);
+    assert.ok(rewritten.length > 0);
+    for (const q of rewritten) assert.match(q.options[q.correct], /rewritten right answer/);
+    assert.ok(res.body.questions.some((q) => (q.options || []).some((o) => /rewritten/.test(o))));
+  }
+  return seen.length;
+  }
+});
+
 test("a poem keeps its line breaks and stanzas; prose is still regrouped into paragraphs", async () => {
   let sawPoem = false, sawProse = false;
   for (let k = 0; k < 200 && !(sawPoem && sawProse); k++) {
