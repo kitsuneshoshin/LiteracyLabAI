@@ -69,15 +69,17 @@ const TEXT_TYPES = {
     { name: "story extract", lines: false, note: "An extract that starts mid-story, with carefully chosen detail and an implied mood." }, { name: "article", lines: false, note: "An analytical or feature article that presents more than one view." },
     { name: "persuasive or opinion piece", lines: false, note: "A reasoned argument with rhetorical choices and a clear structure." }, { name: "speech", lines: false, note: "A speech with direct address, rhetorical devices and a call to action." },
     { name: "poem", lines: true, note: "Two to four stanzas with layered imagery and a shift in tone." },
-    { name: "data table", lines: false, visual: "table", note: "A short report or article extract on an invented study or set of records, with the matching table." },
-    { name: "bar chart", lines: false, visual: "chart", note: "A short report or article extract on invented figures, with the matching bar chart." },
+    { name: "data table", lines: false, visual: "table", note: "A short report or article extract on an invented study or set of records, with the matching table.", weight: 0.35 },
+    { name: "bar chart", lines: false, visual: "chart", note: "A short report or article extract on invented figures, with the matching bar chart.", weight: 0.35 },
     { name: "two texts", lines: false, two: true, note: "Two short texts on the same subject (for example an article and a speech, or two accounts of one event) that differ in viewpoint, purpose or tone." },
   ],
 };
 
 function pickTextType(tier, rng = Math.random) {
   const list = TEXT_TYPES[tier] || TEXT_TYPES.elementary;
-  return list[Math.floor(rng() * list.length)];
+  // Most kinds are equally likely; a kind with a weight under 1 comes up less often.
+  let at = rng() * list.reduce((n, t) => n + (t.weight || 1), 0);
+  return list.find((t) => (at -= t.weight || 1) < 0) || list[list.length - 1];
 }
 
 // Short written answers are marked by the AI in the feedback call, so they are not part of the
@@ -196,6 +198,13 @@ function describeForPrompt(q) {
 
 // ---------------------------------------------------------------- from the model's shape to the stored shape
 
+// The model nearly always writes the right answer first, so the choices are shuffled here and the key moved with them.
+function shuffleChoices(options, correct, rng) {
+  if (!isArr(options) || !Number.isInteger(correct) || correct < 0 || correct >= options.length) return { options, correct };
+  const order = shuffle(options.map((_, i) => i), rng);
+  return { options: order.map((i) => options[i]), correct: order.indexOf(correct) };
+}
+
 function normalizeQuestions(questions, template, rng = Math.random, tier) {
   if (!isArr(questions)) return questions;
   return questions.map((raw, i) => {
@@ -213,7 +222,7 @@ function normalizeQuestions(questions, template, rng = Math.random, tier) {
         return { type: "short", q: raw.q, marks: SHORT_MARKS[tier] || 2, framework, modelParts, modelAnswer: modelParts ? modelParts.map((m) => m.text).join(" ") : raw.modelAnswer, keyPoints: raw.keyPoints };
       }
       case "tfng": return { type: "tfng", q: raw.q, options: TFNG_OPTIONS.slice(), correct: raw.correct };
-      case "evidence": return { type: "evidence", q: raw.q, options: raw.options, correct: raw.correct };
+      case "evidence": return { type: "evidence", q: raw.q, ...shuffleChoices(raw.options, raw.correct, rng) };
       case "order": {
         const steps = isArr(raw.steps) ? raw.steps.map(String) : null;
         if (!steps) return { type: "order", q: raw.q, items: raw.items, correct: raw.correct };
@@ -239,7 +248,7 @@ function normalizeQuestions(questions, template, rng = Math.random, tier) {
         const sets = blanks.map((b) => shuffle([String(b.answer), ...(isArr(b.wrong) ? b.wrong.map(String) : [])], rng));
         return { type: "cloze", q: raw.q || "Choose the best word for each gap.", text: clozeText, blanks: sets, correct: sets.map((opts, k) => opts.indexOf(String(blanks[k].answer))) };
       }
-      default: return { type: "mc", q: raw.q, options: raw.options, correct: raw.correct };
+      default: return { type: "mc", q: raw.q, ...shuffleChoices(raw.options, raw.correct, rng) };
     }
   });
 }
@@ -366,17 +375,25 @@ function validateQuestions(questions, { template, passage } = {}, issues) {
 const MATCH_COUNT = { early: 3 };
 const CLOZE_GAPS = { early: 1, elementary: 1, middle: 2, high: 2 };
 
-function styleRule(style, n, tier) {
+// Harder wording of some styles, for learners old enough to be stretched (see difficultyRule in prompt.js).
+const HARD_STYLE = {
+  mc: '"q": a demanding question about what the passage implies, why the writer chose something, how separate parts connect or what a phrase means here, "options": exactly 4 answer choices of about the same length, "correct": the index (0 to 3) of the only defensible one. The other 3 are near misses built from real details of the passage.',
+  tfng: '"q": ONE statement about the passage (a statement, not a question), put in different words from the passage, that can only be judged by reading closely and often by putting two parts together. "correct": 0 if the passage shows it is true, 1 if it shows the opposite (make the difference one of degree, cause, timing or who, never a blunt reversal), 2 if it simply does not say either way (make it sound very likely).',
+  evidence: (n) => `"q": "Which line from the passage best supports your answer to question ${n - 1}?" - "options": exactly 4 SHORT quotations (under 25 words each), each copied EXACTLY, word for word, from the passage; one is the best support for the correct answer to question ${n - 1}, and the other three are near misses that talk about the same thing without proving it. "correct": the index (0 to 3) of the best one.`,
+};
+
+function styleRule(style, n, tier, hard) {
+  if (hard && HARD_STYLE[style]) return typeof HARD_STYLE[style] === "function" ? HARD_STYLE[style](n) : HARD_STYLE[style];
   switch (style) {
     case "short": return `"q": ONE open question that needs a written answer of one to three sentences and asks the student to explain, infer or support a view using the passage (for example "Why does ... ? Use evidence from the passage." or "How does the writer show ...?"). "modelParts": the strong answer, written the way a good student of this age would write it, as exactly ${(ANSWER_FRAMEWORKS[SHORT_FRAMEWORK[tier] || "RACE"].parts).length} objects in this order, one for each part of ${SHORT_FRAMEWORK[tier] || "RACE"} (${ANSWER_FRAMEWORKS[SHORT_FRAMEWORK[tier] || "RACE"].parts.map(([n, m]) => n + ": " + m).join(" ")}): { "part": the part's name, "text": one sentence (under 30 words) that does that part's job }. Read in order the texts are the whole answer, and it must make every key idea below. "keyPoints": exactly ${SHORT_MARKS[tier] || 2} short ideas (under 18 words each), one for each mark, that a correct answer should make, drawn from the passage and clearly different from each other - the marking is based on these. The question must have a clear, passage-supported answer, not a matter of opinion.`;
     case "mc": return '"q": a question about the passage, "options": exactly 4 answer choices, "correct": the index (0 to 3) of the one clearly correct choice. The other 3 must be plausible to a careless reader but clearly wrong to a careful one.';
     case "tfng": return '"q": ONE statement about the passage (a statement, not a question). "correct": 0 if the passage clearly says it is true, 1 if the passage clearly says the opposite, 2 if the passage simply does not say either way. Make "Not given" mean the passage really is silent, not that the answer is hard.';
     case "evidence": return `"q": "Which line from the passage best supports your answer to question ${n - 1}?" - "options": exactly 4 SHORT quotations (under 25 words each), each copied EXACTLY, word for word, from the passage; one is the best support for the correct answer to question ${n - 1}, the others come from elsewhere in the passage. "correct": the index (0 to 3) of the best one.`;
     case "order": return '"q": "Put these events in the order they happen." and "steps": exactly 4 short events (under 14 words each) from the passage, written in the CORRECT order (we shuffle them for the student). No numbering.';
-    case "match": return `"q": "Match each word to its meaning as it is used in the passage." and "pairs": exactly ${MATCH_COUNT[tier] || 4} objects, each { "word": a word copied exactly from the passage, "meaning": a plain meaning under 10 words that fits how the passage uses it }. Choose words a student of this age might not know.`;
+    case "match": return `"q": "Match each word to its meaning as it is used in the passage." and "pairs": exactly ${MATCH_COUNT[tier] || 4} objects, each { "word": a word copied exactly from the passage, "meaning": a plain meaning under 10 words that fits how the passage uses it }. Choose words a student of this age might not know.${hard ? " Choose the most demanding words in the passage, including ones used in a figurative or less usual sense, and write meanings close enough to each other that the sentence must be read to tell them apart." : ""}`;
     case "cloze": {
       const k = CLOZE_GAPS[tier] || 1;
-      return `"q": "Choose the best word for each gap." and "text": ONE sentence copied EXACTLY from the passage with ${k} word${k > 1 ? "s" : ""} replaced by ___ (three underscores), and "blanks": exactly ${k} object${k > 1 ? "s" : ""}, each { "answer": the word that was removed, "wrong": 3 other words of the same kind that clearly do not fit }.`;
+      return `"q": "Choose the best word for each gap." and "text": ONE sentence copied EXACTLY from the passage with ${k} word${k > 1 ? "s" : ""} replaced by ___ (three underscores), and "blanks": exactly ${k} object${k > 1 ? "s" : ""}, each { "answer": the word that was removed, "wrong": ${hard ? "3 other words of the same kind that sound sensible in the sentence on its own but are ruled out by the rest of the passage" : "3 other words of the same kind that clearly do not fit"} }.`;
     }
     default: return "";
   }
@@ -395,8 +412,8 @@ function styleShape(style, tier) {
   }
 }
 
-function questionPlanText(template, tier) {
-  return template.map((s, i) => `Question ${i + 1} - ${STYLE_LABEL[s]}: ${styleRule(s, i + 1, tier)}`).join("\n");
+function questionPlanText(template, tier, hard) {
+  return template.map((s, i) => `Question ${i + 1} - ${STYLE_LABEL[s]}: ${styleRule(s, i + 1, tier, hard)}`).join("\n");
 }
 function questionShapeText(template, tier) {
   return template.map((s) => "    " + styleShape(s, tier)).join(",\n");
@@ -406,5 +423,5 @@ module.exports = {
   ANSWER_FRAMEWORKS, SHORT_FRAMEWORK, answerFramework, SHORT_MARKS, SHORT_MAX_CHARS, isAuto, autoTotal, shortIndex,
   TEMPLATES_DATA, TEMPLATES_TWO, TFNG_OPTIONS, TEMPLATES, MC_FOUR, TEXT_TYPES, STYLE_LABEL,
   pickTemplate, pickTextType, shuffle, styleOf, isAnswered, isRight, answerText, correctText, scoreAnswers,
-  publicQuestion, describeForPrompt, normalizeQuestions, validateQuestions, questionPlanText, questionShapeText,
+  publicQuestion, describeForPrompt, normalizeQuestions, validateQuestions, questionPlanText, questionShapeText, shuffleChoices,
 };

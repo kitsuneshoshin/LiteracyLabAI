@@ -1,7 +1,7 @@
 const { curriculumLabel, standardsFor } = require("./curriculum");
 const REGIONAL = require("./regional");
 const { MAX_AVG_WORDS_PER_SENTENCE } = require("./validate");
-const { levelFor, ageWords } = require("./gradeLevel");
+const { levelFor, ageWords, isHardLevel } = require("./gradeLevel");
 const CP = require("./countryProfile");
 const { assessLength, lengthClause } = require("./calibrate");
 const { examTargetsFor } = require("./masteryTargets");
@@ -547,6 +547,16 @@ const PASSAGE_SKILL = {
 // engaging - and it meant two students with different interests never saw
 // the same original passage even when everything else about them matched.
 // skill: { key, text } the learner chose to work on (see focus.js), or undefined for the age's usual mix.
+// What makes the questions hard. Hard means close reading and reasoning, never a debatable or unfair key.
+function difficultyRule(count) {
+  return `HARD QUESTIONS (required). These must be genuinely difficult for this age: a capable pupil reading carefully should find them a real challenge, and one who skims should get most of them wrong.
+  * At least ${Math.max(1, count - 1)} of the ${count} questions must need reasoning: an unstated motive or feeling, why the writer chose a word, image or structure, how two separate parts connect, what changes from beginning to end, or what the text does and does not support. Do not ask for a single fact that can be found by matching words.
+  * Never reuse the passage's wording in a right answer: put it in other words. Wrong answers SHOULD borrow the passage's own words.
+  * Every wrong option is a tempting misreading built from real details: true but not an answer to this question, half right, an overstatement of what the text says, cause and effect swapped, or a detail given to the wrong person. Never write an option that is silly, extreme, off the subject or obviously impossible, and avoid giveaway words such as always, never, only, all and completely.
+  * All four options have the same length (within three words of each other), the same grammatical shape and the same tone. The right answer must NOT be the longest, the most balanced or the most sensible-sounding one. A person who has not read the text should not be able to guess it: if they could, rewrite the question.
+  * Hard never means debatable: exactly one answer can be defended from the text, and something in the text rules out each of the others.`;
+}
+
 function buildReadingPassagePrompt({ tier, country, gradeLabel, textType, template, skill, strict, exam, topic }) {
   const QT = require("./questionTypes");
   const level = levelFor(country, gradeLabel, tier);
@@ -554,21 +564,23 @@ function buildReadingPassagePrompt({ tier, country, gradeLabel, textType, templa
   const plan = template || QT.MC_FOUR;
   const type = textType && textType.name ? textType : { name: "passage", lines: false };
   const isPoem = !!type.lines;
+  const hard = isHardLevel(level);
+  const olderData = !!type.visual && level.age != null && level.age >= 14;
   const count = plan.length;
   const layout = isPoem
     ? "as 2-4 stanzas: separate each line with a single newline (\\n) and each stanza with a blank line (\\n\\n in the JSON string)"
     : type.visual
-      ? "as 2-3 short paragraphs (separate paragraphs with \\n\\n) that introduce and comment on the data - the numbers themselves go in \"visual\", not only in the text"
+      ? `as ${olderData ? "3-4 paragraphs" : "2-3 short paragraphs"} (separate paragraphs with \\n\\n) that introduce and comment on the data - the numbers themselves go in "visual", not only in the text`
       : type.two
         ? "as two short texts in the one string: a line \"Text A: <a short title>\", then its one or two paragraphs, then a blank line, then a line \"Text B: <a short title>\", then its one or two paragraphs (separate paragraphs with \\n\\n). The two must be about the same subject but differ in viewpoint, purpose or tone"
         : `as ${level.age != null && level.age >= 8 ? `${Math.round(band.words[0] / 100) + 1}-${Math.round(band.words[1] / 90) + 1} paragraphs` : PASSAGE_PARAGRAPHS[tier]}, with a blank line between paragraphs (in the JSON string, separate paragraphs with \\n\\n). Each paragraph should hold one idea, moment or step in the argument - never one dense block of text`;
   const lengthNote = isPoem
     ? "about 40-90 words in total (a poem is shorter than prose)"
     : type.visual
-      ? "about 60-140 words of writing (the data comes on top of this)"
+      ? (olderData ? "about 250-350 words of writing that argues about, interprets or questions what the data shows (the data comes on top of this)" : "about 60-140 words of writing (the data comes on top of this)")
       : `${band.sentences} sentences (roughly ${band.words[0]}-${band.words[1]} words)`;
   const levelRule = isPoem ? "" : `
-- Reading level: ${level.cefr ? `English learners at CEFR level ${level.cefr}` : `${ageWords(level.age)} in ${gradeLabel}`}. Vocabulary: ${band.vocab}. Sentences: ${band.structure}; the average sentence should be close to ${band.avg} words (not much shorter or longer), with no sentence longer than ${band.avg * 2} words. The finished text should score about ${Math.max(1, band.fk - 1)} to ${band.fk} on the Flesch-Kincaid grade scale. This is measured after you write it, and writing below the level is as much a fault as writing above it. Aim at the top of what a typical pupil at this level reads comfortably: a small stretch, never above it.${level.age != null && level.age >= 14 ? " For this age it must be demanding, like an unseen text on a real exam paper. Use precise, mature and abstract vocabulary throughout: about one word in six should have three or more syllables (words such as reluctance, inevitable, consequently, ambiguous), chosen because they fit, not padding. Many sentences should carry a subordinate clause, with a few of 25 words or more among shorter ones. A story or extract must read like literary fiction, with rich description, reflection and subtext, never mainly plain action and simple dialogue. An article or speech must weigh ideas and evidence, not just report facts." : ""}`;
+- Reading level: ${level.cefr ? `English learners at CEFR level ${level.cefr}` : `${ageWords(level.age)} in ${gradeLabel}`}. Vocabulary: ${band.vocab}. Sentences: ${band.structure}; the average sentence should be close to ${band.avg} words (not much shorter or longer), with no sentence longer than ${band.avg * 2} words. The finished text should score about ${hard ? `${band.fk} to ${band.fk + 1}` : `${Math.max(1, band.fk - 1)} to ${band.fk}`} on the Flesch-Kincaid grade scale. This is measured after you write it, and writing below the level is as much a fault as writing above it. ${hard ? "This must be demanding, at the hard end of what a strong reader of this age can manage. Leave important things implied (a motive, a feeling, a viewpoint, a tension or a change that is never stated outright), so the questions have something demanding to work on." : "Aim at the top of what a typical pupil at this level reads comfortably: a small stretch, never above it."}${level.age != null && level.age >= 14 ? " For this age it must be demanding, like an unseen text on a real exam paper. Use precise, mature and abstract vocabulary throughout: about one word in six should have three or more syllables (words such as reluctance, inevitable, consequently, ambiguous), chosen because they fit, not padding. Many sentences should carry a subordinate clause, with a few of 25 words or more among shorter ones. A story or extract must read like literary fiction, with rich description, reflection and subtext, never mainly plain action and simple dialogue. An article or speech must weigh ideas and evidence, not just report facts." : ""}`;
   // What this learner's own curriculum reads and asks, and (Premium) the exam they are preparing for.
   const regionNote = CP.readingNote(country, level.age);
   const regionSkill = CP.readingSkill(country, level.age);
@@ -597,12 +609,12 @@ Requirements:
 - Text length: ${lengthNote}.${levelRule}${regionRule}${examRule}${topicRule}
 - Layout: write it ${layout}.
 - The questions should primarily test this comprehension skill: ${skill && skill.text ? skill.text : (regionSkill || PASSAGE_SKILL[tier])}, but cover distinct details, moments, or angles of the text so the ${count} questions feel genuinely different. Spread the questions across the whole text, from the opening to the end.${skill && skill.text ? ` The learner chose to work on this skill, so at least three of the ${count} questions must test it directly.` : ""}
-- Each question has exactly ONE unambiguously correct answer that is clearly supported by the text. Wrong answers must be clearly wrong to a careful reader, not intentionally tricky or debatable.
+- ${hard ? difficultyRule(count) : "Each question has exactly ONE unambiguously correct answer that is clearly supported by the text. Wrong answers must be clearly wrong to a careful reader, not intentionally tricky or debatable."}
 - Do not reuse character names, settings, or plots from well-known published works.
-- ${level.age != null && level.age <= 7 ? `Keep the questions simple and in words this age can read: at least one of the ${count} questions needs a simple inference (how someone feels, or why something happened) rather than finding a stated fact.` : `Pitch it as a small stretch for this level: at least two of the ${count} questions must need inference or interpretation rather than finding a stated fact.`} The questions and answer options must be written at the same reading level as the text.${level.age != null && level.age >= 14 && !strict ? ` For this age at least half of the ${count} questions must need inference, interpretation or comparing details.` : ""}${strict ? ` Hold it to the full standard for this age: at least half of the ${count} questions must need inference, interpretation or comparing details, and every wrong option must be tempting to a reader who skimmed (taken from the text or a likely misreading), never obviously silly.` : ""}${visualRule}
+- ${level.age != null && level.age <= 7 ? `Keep the questions simple and in words this age can read: at least one of the ${count} questions needs a simple inference (how someone feels, or why something happened) rather than finding a stated fact.` : `Pitch it as a small stretch for this level: at least two of the ${count} questions must need inference or interpretation rather than finding a stated fact.`} The questions and answer options must be written at the same reading level as the text.${level.age != null && level.age >= 14 && !strict ? ` For this age at least half of the ${count} questions must need inference, interpretation or comparing details.` : ""}${strict ? ` Hold it to the full standard for this age: at least half of the ${count} questions must need inference, interpretation or comparing details, and every wrong option must be tempting to a reader who skimmed (taken from the text or a likely misreading), never obviously silly.` : ""}${visualRule}${olderData ? " For this age the data is something to reason about: at least two questions must weigh the writer's claims against the figures (which claim they support or fail to support, or what they cannot show), needing two or more steps. Never ask for a single value, total or subtraction." : type.visual && hard ? " Every question about numbers must need at least two steps, such as comparing two differences or checking a claim in the text against the figures." : ""}
 
 The ${count} questions, in this exact order and in these exact styles:
-${QT.questionPlanText(plan, tier)}
+${QT.questionPlanText(plan, tier, hard)}
 
 Respond with ONLY a JSON object (no markdown fences, no commentary) with exactly this shape:
 {

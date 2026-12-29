@@ -63,7 +63,7 @@ async function generateAndValidate(prompt, tier, opts = {}) {
   if (r.check.ok) return r.attempt;
   console.warn("Passage validation failed on attempt 2:", r.check.issues);
   // Neither reached the level we aim for: serve the harder of those that are otherwise sound.
-  const usable = [first, r].filter((x) => x.usable).sort((a, b) => fkOf(b) - fkOf(a));
+  const usable = [first, r].filter((x) => x.usable).sort((a, b) => a.check.issues.length - b.check.issues.length || fkOf(b) - fkOf(a));
   if (usable.length) return usable[0].attempt;
 
   const lastIssues = r.check.issues;

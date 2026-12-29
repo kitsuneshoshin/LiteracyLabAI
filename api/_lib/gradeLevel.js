@@ -104,6 +104,10 @@ function levelFor(country, gradeLabel, tier) {
   return { key: String(age), age, cefr: null, reading: READING_BY_AGE[age], writing: WRITING_BY_AGE[age] };
 }
 
+// Learners old enough to be given hard reading: ages 8 and up, and English learners from B1. Their passages and
+// questions are deliberately demanding; younger children and beginners in English are not pushed in the same way.
+const isHardLevel = (level) => Boolean(level) && (level.cefr ? /^[BC]/.test(level.cefr) : level.age != null && level.age >= 8);
+
 // ---------------------------------------------------------------- measuring a finished text
 function words(text) { return String(text || "").trim().split(/\s+/).filter(Boolean); }
 
@@ -135,4 +139,4 @@ function readability(text) {
 // 'a 8-year-old' reads wrongly: 8 and 11 and 18 take 'an'.
 const ageWords = (age) => (/^(8|11|18)$/.test(String(age)) ? `an ${age}-year-old` : `a ${age}-year-old`);
 
-module.exports = { ageWords, GRADE_AGE, TIER_AGE, READING_BY_AGE, READING_BY_CEFR, WRITING_BY_AGE, WRITING_BY_CEFR, levelFor, readability, syllables, sentencesOf };
+module.exports = { ageWords, GRADE_AGE, TIER_AGE, READING_BY_AGE, READING_BY_CEFR, WRITING_BY_AGE, WRITING_BY_CEFR, levelFor, isHardLevel, readability, syllables, sentencesOf };

@@ -131,7 +131,7 @@ test("validation refuses what a student could not fairly answer", () => {
   assert.equal(check(mcTemplate, good), "");
   // an evidence option that is not in the passage
   const badEvidence = JSON.parse(JSON.stringify(good)); badEvidence[1].options[2] = "Mia sold nothing at all that day";
-  assert.match(check(mcTemplate, badEvidence), /options\[2\] must be a quote copied exactly from the passage/);
+  assert.match(check(mcTemplate, badEvidence), /options\[\d\] must be a quote copied exactly from the passage/);
   // a gap sentence that is not from the passage
   const badCloze = JSON.parse(JSON.stringify(good)); badCloze[3].text = "Quickly a ___ had formed outside the market.";
   assert.match(check(mcTemplate, badCloze), /copied exactly from the passage/);
@@ -404,7 +404,7 @@ const shortQ = () => QT.normalizeQuestions([RAW.short()], ["short"], seeded(1), 
 test("a short written answer is never part of the instant score, and the browser never sees its marking guide", () => {
   const qs = [QT.normalizeQuestions([RAW.mc()], ["mc"])[0], shortQ()];
   assert.equal(QT.autoTotal(qs), 1);
-  assert.equal(QT.scoreAnswers(qs, [0, "a long written answer"]), 1);
+  assert.equal(QT.scoreAnswers(qs, [qs[0].correct, "a long written answer"]), 1);
   assert.equal(QT.shortIndex(qs), 1);
   assert.equal(QT.shortIndex([qs[0]]), -1);
   const pub = QT.publicQuestion(qs[1]);

@@ -9,7 +9,7 @@ const { growDevelops, assessLength } = require("./calibrate");
 const RESP = require("./responses");
 const TECH = require("./techniques");
 const { frameworkFor, VALID_GENRES } = require("./writingFrameworks");
-const { levelFor, readability, GRADE_AGE } = require("./gradeLevel");
+const { levelFor, readability, GRADE_AGE, isHardLevel } = require("./gradeLevel");
 
 // Room above a year's aim before a finished passage is sent back: the model is told the aim, and a little over it
 // is still right for the year, while a retry costs time.
@@ -915,6 +915,18 @@ function wordCount(text) {
 // model call), but catches the failure modes that matter most: wrong shape,
 // a passage way off-length for the age group, or an out-of-range answer
 // index that would silently break grading.
+// True when a reader could score by picking the longest choice: the right one is far longer than the rest, or it is
+// the longest in more than half of the multiple choice questions. Very short options (names, numbers) do not count.
+function givesAwayByLength(questions) {
+  const mc = (Array.isArray(questions) ? questions : []).filter((q) => q && (q.type || "mc") === "mc" && Array.isArray(q.options) && Number.isInteger(q.correct) && q.options[q.correct] != null);
+  const sized = mc.map((q) => {
+    const right = String(q.options[q.correct]).length;
+    const other = Math.max(...q.options.filter((_, i) => i !== q.correct).map((o) => String(o).length));
+    return { right, other };
+  }).filter((x) => x.right >= 25);
+  return sized.some((x) => x.right > x.other * 1.3) || (sized.length >= 2 && sized.filter((x) => x.right > x.other).length > sized.length / 2);
+}
+
 // The passage and its questions. With a template, the questions must follow its styles exactly
 // (see api/_lib/questionTypes.js); without one, the original five multiple-choice questions.
 function validatePassage(parsed, { tier, template, textType, country, gradeLabel, strictLevel }) {
@@ -958,6 +970,15 @@ function validatePassage(parsed, { tier, template, textType, country, gradeLabel
   }
   require("./questionTypes").validateQuestions(parsed?.questions, { template, passage: parsed?.passage }, issues);
 
+  // Asked for on the first tries only, so a passage is never refused outright for these: see reading-passage.js.
+  if (strictLevel && (country || gradeLabel) && gradeKnown(country, gradeLabel)) {
+    const level = levelFor(country, gradeLabel, tier);
+    if (isHardLevel(level)) {
+      if (givesAwayByLength(parsed?.questions)) issues.push("the right answer can be spotted because it is the longest option: rewrite the multiple choice options so all four are about the same length, with the wrong ones as detailed and as sensible-sounding as the right one");
+      if (textType && textType.visual && level.age >= 14 && wordCount(parsed?.passage) < 180) issues.push("the writing beside the data is too short for this age: write about 250-350 words that argue about or question what the data shows");
+    }
+  }
+
   return { ok: issues.length === 0, issues };
 }
 
@@ -985,4 +1006,4 @@ function validateWritingPrompt(parsed, { tier, country, gradeLabel }) {
   return { ok: issues.length === 0, issues };
 }
 
-module.exports = { dropChangedRevisions, changesVoiceOrFacts, coerceSpellingTotal, plainStandardInGlow, coerceOverallScore, dropNonVerbatimHighlights, validateExamTechnique, repairShortAnswer, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, repairZeroScoreGlow, repairReadingExamEvidence, validateFeedback, validatePassage, validateWritingPrompt, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, stripUngrantedSections, MAX_AVG_WORDS_PER_SENTENCE };
+module.exports = { givesAwayByLength, dropChangedRevisions, changesVoiceOrFacts, coerceSpellingTotal, plainStandardInGlow, coerceOverallScore, dropNonVerbatimHighlights, validateExamTechnique, repairShortAnswer, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, repairZeroScoreGlow, repairReadingExamEvidence, validateFeedback, validatePassage, validateWritingPrompt, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, stripUngrantedSections, MAX_AVG_WORDS_PER_SENTENCE };
