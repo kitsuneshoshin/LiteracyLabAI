@@ -178,7 +178,7 @@ async function handleQaContent(req, res) {
   if (!s && (!Number.isInteger(i) || i < 0 || i >= plan.length)) return res.status(400).json({ error: "i is out of range." });
   const { generateFeedbackJSON } = require("./_lib/openai");
   s = s || plan[i];
-  const result = await QC.runSample({ ...s, measure: req.query && req.query.measure === "1", generate: (prompt, o = {}) => generateFeedbackJSON(prompt, { maxTokens: o.maxTokens || 3800 }) });
+  const result = await QC.runSample({ ...s, measure: req.query && req.query.measure === "1", sharpen: req.query && req.query.sharpen === "1", generate: (prompt, o = {}) => generateFeedbackJSON(prompt, { maxTokens: o.maxTokens || 3800 }) });
   return res.status(200).json({ i, ...result });
 }
 

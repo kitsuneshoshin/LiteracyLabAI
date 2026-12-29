@@ -4,7 +4,8 @@
 // Nothing is stored and no learner's data is touched. One attempt, no retries, on purpose: the first attempt shows what
 // the model does unaided.
 
-const { GRADE_AGE, levelFor, readability } = require("./gradeLevel");
+const { GRADE_AGE, levelFor, isHardLevel, readability } = require("./gradeLevel");
+const { sharpenQuestions } = require("./sharpen");
 const { examStyleFor, readingExamStyleFor, examTextTypes } = require("./focus");
 const { readingTopic, writingTopic } = require("./topics");
 const QT = require("./questionTypes");
@@ -58,7 +59,7 @@ async function solve({ passage, visual, questions, generate, withText, rng = Mat
   return { right: items.length - missed.length, total: items.length, missed };
 }
 
-async function runSample({ kind, country, gradeLabel, tier, exam, generate, measure, rng = Math.random }) {
+async function runSample({ kind, country, gradeLabel, tier, exam, generate, measure, sharpen, rng = Math.random }) {
   const level = levelFor(country, gradeLabel, tier);
   const t0 = Date.now();
   if (kind === "reading") {
@@ -74,6 +75,7 @@ async function runSample({ kind, country, gradeLabel, tier, exam, generate, meas
     const onLevel = validatePassage(parsed, { tier, template, textType, country, gradeLabel, strictLevel: true }).ok;
     const text = parsed && parsed.passage ? String(parsed.passage) : "";
     const r = readability(text);
+    if (sharpen && parsed && isHardLevel(level)) await sharpenQuestions(parsed, generate, rng);
     let guess = null;
     if (measure && parsed) {
       const args = { passage: text, visual: parsed.visual, questions: parsed.questions, generate, rng };
