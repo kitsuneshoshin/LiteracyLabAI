@@ -818,6 +818,10 @@
   "You won a skill pal: {0}!": "Zdobywasz przyjaciela umiejętności: {0}!",
   "{0} is ready to play.": "{0} czeka na grę.",
   "{0} is cheering for you!": "{0} ci kibicuje!",
-  "{0} says: you can get the next one.": "{0} mówi: następne ci się uda."
+  "{0} says: you can get the next one.": "{0} mówi: następne ci się uda.",
+  "See more feedback": "Zobacz więcej informacji zwrotnych",
+  "Hide the extra feedback": "Ukryj dodatkowe informacje",
+  "Your score, your writing with notes, new words and more.": "Twoja ocena, tekst z uwagami, nowe słowa i nie tylko.",
+  "Your writing with notes, new words and more.": "Twój tekst z uwagami, nowe słowa i nie tylko."
  }
 }

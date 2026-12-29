@@ -810,6 +810,10 @@
   "You won a skill pal: {0}!": "आपने एक कौशल दोस्त जीता: {0}!",
   "{0} is ready to play.": "{0} खेलने के लिए तैयार है।",
   "{0} is cheering for you!": "{0} आपका हौसला बढ़ा रहा है!",
-  "{0} says: you can get the next one.": "{0} कहता है: अगला आप कर लेंगे।"
+  "{0} says: you can get the next one.": "{0} कहता है: अगला आप कर लेंगे।",
+  "See more feedback": "और प्रतिक्रिया देखें",
+  "Hide the extra feedback": "अतिरिक्त प्रतिक्रिया छिपाएँ",
+  "Your score, your writing with notes, new words and more.": "आपके अंक, टिप्पणियों के साथ आपका लेख, नए शब्द और बहुत कुछ।",
+  "Your writing with notes, new words and more.": "टिप्पणियों के साथ आपका लेख, नए शब्द और बहुत कुछ।"
  }
 }

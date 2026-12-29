@@ -810,6 +810,10 @@
   "You won a skill pal: {0}!": "তুমি একটি দক্ষতার বন্ধু জিতেছ: {0}!",
   "{0} is ready to play.": "{0} খেলতে তৈরি।",
   "{0} is cheering for you!": "{0} তোমাকে উৎসাহ দিচ্ছে!",
-  "{0} says: you can get the next one.": "{0} বলছে: পরেরটা তুমি পারবে।"
+  "{0} says: you can get the next one.": "{0} বলছে: পরেরটা তুমি পারবে।",
+  "See more feedback": "আরও মতামত দেখুন",
+  "Hide the extra feedback": "অতিরিক্ত মতামত লুকান",
+  "Your score, your writing with notes, new words and more.": "তোমার নম্বর, টীকাসহ তোমার লেখা, নতুন শব্দ এবং আরও অনেক কিছু।",
+  "Your writing with notes, new words and more.": "টীকাসহ তোমার লেখা, নতুন শব্দ এবং আরও অনেক কিছু।"
  }
 }

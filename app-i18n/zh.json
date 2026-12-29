@@ -806,6 +806,10 @@
   "You won a skill pal: {0}!": "你赢得了一个技能伙伴：{0}！",
   "{0} is ready to play.": "{0} 准备好开始了。",
   "{0} is cheering for you!": "{0} 正在为你加油！",
-  "{0} says: you can get the next one.": "{0} 说：下一个你能行。"
+  "{0} says: you can get the next one.": "{0} 说：下一个你能行。",
+  "See more feedback": "查看更多反馈",
+  "Hide the extra feedback": "收起更多反馈",
+  "Your score, your writing with notes, new words and more.": "你的分数、带批注的作文、新词语等。",
+  "Your writing with notes, new words and more.": "带批注的作文、新词语等。"
  }
 }

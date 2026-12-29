@@ -814,6 +814,10 @@
   "You won a skill pal: {0}!": "Ai câștigat un prieten de abilitate: {0}!",
   "{0} is ready to play.": "{0} e gata de joacă.",
   "{0} is cheering for you!": "{0} te încurajează!",
-  "{0} says: you can get the next one.": "{0} spune: pe următoarea o reușești."
+  "{0} says: you can get the next one.": "{0} spune: pe următoarea o reușești.",
+  "See more feedback": "Vezi mai mult feedback",
+  "Hide the extra feedback": "Ascunde feedbackul suplimentar",
+  "Your score, your writing with notes, new words and more.": "Nota ta, textul tău cu observații, cuvinte noi și altele.",
+  "Your writing with notes, new words and more.": "Textul tău cu observații, cuvinte noi și altele."
  }
 }

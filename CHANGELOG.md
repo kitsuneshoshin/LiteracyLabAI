@@ -11,6 +11,9 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-29
 
+- Writing feedback now leads with one strength, one next step and "Now you try". The score, second step, annotated piece and other sections are behind "See more feedback".
+- The next step is asked to be a single action, and the "explained through" label is gone.
+- Homepage example in all languages updated to match, without the boss-fight comparison.
 - `1043e7e` Premium welcome email: writing idea, your child's response
 - `d605e51` Core and Free weekly emails: no repeated or contradicting skill lines
 - `2cae55a` Household weekly email: one card per learner, no contradicting skill lines

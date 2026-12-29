@@ -826,6 +826,10 @@
   "You won a skill pal: {0}!": "فزت بصديق مهارة: {0}!",
   "{0} is ready to play.": "{0} مستعد للعب.",
   "{0} is cheering for you!": "{0} يشجعك!",
-  "{0} says: you can get the next one.": "{0} يقول: ستنجح في التالية."
+  "{0} says: you can get the next one.": "{0} يقول: ستنجح في التالية.",
+  "See more feedback": "عرض المزيد من الملاحظات",
+  "Hide the extra feedback": "إخفاء الملاحظات الإضافية",
+  "Your score, your writing with notes, new words and more.": "درجتك ونصك مع التعليقات وكلمات جديدة والمزيد.",
+  "Your writing with notes, new words and more.": "نصك مع التعليقات وكلمات جديدة والمزيد."
  }
 }

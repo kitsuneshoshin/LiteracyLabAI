@@ -5880,29 +5880,47 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
     ? feedback.vocab.map(v=>[v.term, v.definition, v.example, v.trick, v.characteristics, v.nonExample])
     : vocabFor(interest, tier, country);
   const bossCount = onBattle ? bossList(submittedText, feedback && feedback.highlights).length : 0;
+  const [showMore, setShowMore] = useState(false);
+  useEffect(() => { setShowMore(false); }, [submissionId]);
 
   return (
     <div className="animate-float-in flex flex-col gap-4 min-w-0">
-      <OverallScorePanel feedback={feedback} />
-
       <LastTimeCard lastTime={feedback?.lastTime} />
 
-      {/* Side by side from tablet width up as two equal halves; stacked on a phone. */}
+      {/* One strength and one next step lead; everything else waits behind a button so a child isn't handed it all at once. */}
       <div className="grid md:grid-cols-2 gap-4 items-stretch">
         <div className="min-w-0 [&>.card]:h-full">
-          <FeedbackNote tone="grow" kicker="Your next step" tag={"explained through " + interestLabel}>
-            <p className="text-[16px] sm:text-[17px] leading-[1.6] font-read" style={{ color: "var(--ink)" }}>{grow}</p>
-            <GrowNextBlock feedback={feedback} />
+          <FeedbackNote tone="glow" kicker="What you did well">
+            <p className="text-[16px] sm:text-[17px] leading-[1.6] font-read" style={{ color: "var(--ink)" }}>{glow}</p>
           </FeedbackNote>
         </div>
         <div className="min-w-0 [&>.card]:h-full">
-          <FeedbackNote tone="glow" kicker="What you did well">
-            <p className="text-[16px] leading-[1.6] font-read" style={{ color: "var(--ink)" }}>{glow}</p>
+          <FeedbackNote tone="grow" kicker="Your next step">
+            <p className="text-[16px] sm:text-[17px] leading-[1.6] font-read" style={{ color: "var(--ink)" }}>{grow}</p>
           </FeedbackNote>
         </div>
       </div>
 
       <NowYouTry session={session} backendLive={backendLive} submissionId={submissionId} submittedText={submittedText} feedback={original || feedback} />
+
+      <button type="button" onClick={()=>setShowMore(!showMore)} aria-expanded={showMore}
+        className="focus-ring card w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-start">
+        <span className="min-w-0">
+          <span className="block font-display font-semibold text-[15px]" style={{ color: "var(--ink)" }}>{showMore ? "Hide the extra feedback" : "See more feedback"}</span>
+          <span className="block text-[13px]" style={{ color: "var(--ink-soft)" }}>{feedback?.overallScore != null ? "Your score, your writing with notes, new words and more." : "Your writing with notes, new words and more."}</span>
+        </span>
+        <IconChevron size={16} strokeWidth={2.2} style={{ color: "var(--ink-faint)", transform: showMore ? "rotate(180deg)" : "none", flexShrink: 0 }} />
+      </button>
+
+      {showMore && (
+      <div className="flex flex-col gap-4 min-w-0">
+      <OverallScorePanel feedback={feedback} />
+
+      {feedback?.growNext && (
+        <div className="card p-5 sm:p-6 [&>div]:mt-0 [&>div]:pt-0 [&>div]:border-t-0">
+          <GrowNextBlock feedback={feedback} />
+        </div>
+      )}
 
       {submittedText && feedback?.highlights && (
         <div className="card p-5 sm:p-6">
@@ -5936,6 +5954,8 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
         <VocabList items={vocabList} />
       </Collapsible>
       </div>
+      </div>
+      )}
 
       {bossCount > 0 && <BossBattleCard count={bossCount} beaten={bossBeaten} onStart={onBattle} />}
 
