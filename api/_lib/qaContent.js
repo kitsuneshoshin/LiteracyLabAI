@@ -59,17 +59,19 @@ async function solve({ passage, visual, questions, generate, withText, rng = Mat
   return { right: items.length - missed.length, total: items.length, missed };
 }
 
-async function runSample({ kind, country, gradeLabel, tier, exam, generate, measure, sharpen, rng = Math.random }) {
+async function runSample({ kind, country, gradeLabel, tier, exam, generate, measure, sharpen, extra, prose, rng = Math.random }) {
   const level = levelFor(country, gradeLabel, tier);
   const t0 = Date.now();
   if (kind === "reading") {
     const examStyle = exam ? readingExamStyleFor(country, gradeLabel) : null;
     const types = examStyle ? examTextTypes(tier, examStyle.name) : null;
-    const textType = types ? types[Math.floor(rng() * types.length)] : QT.pickTextType(tier, rng);
+    let textType = types ? types[Math.floor(rng() * types.length)] : QT.pickTextType(tier, rng);
+    // To compare reading levels, only ordinary prose is worth measuring.
+    for (let i = 0; prose && i < 40 && (textType.lines || textType.visual); i++) textType = QT.pickTextType(tier, rng);
     const template = QT.pickTemplate(tier, rng, textType);
     const topic = readingTopic(tier, rng);
     const prompt = buildReadingPassagePrompt({ tier, country, gradeLabel, textType, template, exam: examStyle || undefined, topic });
-    const { parsed } = await generate(prompt, { maxTokens: 3800 });
+    const { parsed } = await generate(extra ? `${prompt}\n\n${extra}` : prompt, { maxTokens: 3800 });
     if (parsed && Array.isArray(parsed.questions)) parsed.questions = QT.normalizeQuestions(parsed.questions, template, rng, tier);
     const check = validatePassage(parsed, { tier, template, textType, country, gradeLabel });
     const onLevel = validatePassage(parsed, { tier, template, textType, country, gradeLabel, strictLevel: true }).ok;

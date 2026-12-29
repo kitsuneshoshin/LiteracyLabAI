@@ -170,6 +170,14 @@ async function handleQaContent(req, res) {
     const body = (typeof req.body === "string" ? JSON.parse(req.body) : req.body) || {};
     const ask = require("./_lib/openai").generateFeedbackJSON;
     const generate = (prompt, o = {}) => ask(prompt, { maxTokens: o.maxTokens, model: body.model, effort: body.effort });
+    // { sample: { country, grade }, extra, effort }: one prose passage with a trial instruction added, to tune the level.
+    if (body.sample) {
+      const picked = QC.readingSample(body.sample.country, body.sample.grade);
+      if (!picked) return res.status(400).json({ error: "Unknown country or grade." });
+      const t0 = Date.now();
+      const out = await QC.runSample({ ...picked, prose: true, extra: String(body.extra || ""), generate: (prompt, o = {}) => generate(prompt, { maxTokens: o.maxTokens || 3800 }) });
+      return res.status(200).json({ ...out, ms: Date.now() - t0 });
+    }
     if (body.sharpen) {
       const set = { passage: String(body.passage || ""), visual: body.visual, questions: body.questions };
       const t0 = Date.now();
