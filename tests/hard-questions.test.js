@@ -58,3 +58,32 @@ test("the length giveaway only counts on the stricter first tries", () => {
   assert.match(at(true), /longest option/);
   assert.doesNotMatch(at(false), /longest option/);
 });
+
+const { sharpenQuestions } = require("../api/_lib/sharpen");
+
+const original = () => ({ passage: "A long passage.", questions: [{ type: "mc", q: "Why does she stop?", options: ["She is tired after the long walk", "no", "nope", "never"], correct: 0 }] });
+const examiner = (defensible) => async (prompt) => {
+  if (!/fairness/.test(prompt)) return { parsed: { questions: [{ n: 1, right: "She wants to look back", wrong: [{ text: "She has lost the path home" }, { text: "She hears someone calling" }, { text: "She fears the coming dark" }] }] } };
+  assert.doesNotMatch(prompt, /\[right\]/, "the checker is not told the key");
+  const at = Number(prompt.match(/(\d)\) She wants to look back/)[1]);
+  return { parsed: { questions: [{ n: 1, defensible: defensible(at) }] } };
+};
+
+test("the examiner's options are used only when the checker finds exactly the right one defensible", async () => {
+  const good = original();
+  assert.equal(await sharpenQuestions(good, examiner((at) => [at])), true);
+  assert.equal(good.questions[0].options[good.questions[0].correct], "She wants to look back");
+  for (const verdict of [(at) => [at, (at + 1) % 4], (at) => [(at + 1) % 4], () => []]) {
+    const kept = original();
+    assert.equal(await sharpenQuestions(kept, examiner(verdict)), false);
+    assert.deepEqual(kept, original());
+  }
+});
+
+test("data texts and a failing examiner leave the questions as written", async () => {
+  const data = { ...original(), visual: { type: "table" } };
+  assert.equal(await sharpenQuestions(data, async () => { throw new Error("not called"); }), false);
+  const kept = original();
+  assert.equal(await sharpenQuestions(kept, async () => { throw new Error("down"); }), false);
+  assert.deepEqual(kept, original());
+});
