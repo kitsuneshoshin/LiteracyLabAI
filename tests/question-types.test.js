@@ -556,3 +556,9 @@ test("an order question whose events are listed out of passage order is rejected
   assert.deepEqual(run(good), []);
   assert.match(run(bad).join(" "), /order key is wrong/);
 });
+
+test("a try that would run past the time limit is dropped: an earlier sound draft is served, or a clear error", async () => {
+  const { generateAndValidate } = require("../api/reading-passage");
+  const never = () => new Promise(() => {});
+  await assert.rejects(generateAndValidate("p", "high", { template: QT.MC_FOUR, textType: { name: "article" }, generate: never, hardLimitMs: 20 }), /couldn't generate a reading passage/);
+});

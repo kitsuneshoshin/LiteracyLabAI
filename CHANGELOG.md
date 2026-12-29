@@ -11,6 +11,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-30
 
+- Reading: a slow passage is stopped before the 60s cut-off, so no error page or lost credit
 - Writing feedback gets a second check before it is shown: doubtful corrections, vocabulary and word tricks are removed, and the strength or next step is reworded if it is wrong, speaks as the child or misses the task. "Now you try" is left out for paragraph steps.
 - `241bb54` Reading passages reach their reading level: no extra rewrite for a long right answer, gentler request under 13
 - `d9ef00f` Reading: passage shown at once while harder options finish; older passages written to a higher level

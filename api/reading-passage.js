@@ -19,7 +19,20 @@ const { readingTopic } = require("./_lib/topics");
 const VALID_TIERS = ["early", "elementary", "middle", "high"];
 // The function is limited to 60s (vercel.json) and long passages take a while to write: another try is only
 // started if one as slow as the last would still finish inside this budget.
-const TIME_BUDGET_MS = 50000;
+const TIME_BUDGET_MS = 45000;
+// No try is waited for past this: the platform cuts the request off at 60s, which left the learner with an error page and
+// a credit used for nothing. Stopping first means a sound earlier draft is served, or the credit is given back.
+const HARD_LIMIT_MS = 50000;
+
+// Resolves to null if the work is not done in time.
+async function within(promise, ms) {
+  let timer;
+  try {
+    return await Promise.race([promise, new Promise((resolve) => { timer = setTimeout(resolve, ms, null); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 // Room for a passage of several hundred words and its questions.
 const PASSAGE_MAX_TOKENS = 3500;
 // The examiner pass over the answer options (sharpen.js) takes several seconds, so nobody waits for it: the passage goes
@@ -82,8 +95,13 @@ async function generateAndValidate(prompt, tier, opts = {}) {
   const timeForAnother = () => Date.now() - startedAt + lastDuration * 1.2 <= TIME_BUDGET_MS;
   const attemptWith = async (p, tpl, strictLevel) => {
     const attemptStarted = Date.now();
-    const attempt = await generate(p, { maxTokens: PASSAGE_MAX_TOKENS });
+    const attempt = await within(generate(p, { maxTokens: PASSAGE_MAX_TOKENS }), Math.max(0, (opts.hardLimitMs || HARD_LIMIT_MS) - (attemptStarted - startedAt)));
     lastDuration = Date.now() - attemptStarted;
+    if (!attempt) {
+      if (opts.log) opts.log.push({ ms: lastDuration, ok: false, usable: false, issues: ["took too long"] });
+      lastDuration = TIME_BUDGET_MS; // no further tries
+      return { attempt: { parsed: {} }, check: { ok: false, issues: ["took too long"] }, usable: false };
+    }
     if (attempt.parsed && textType && textType.visual && attempt.parsed.visual) attempt.parsed.visual = normalizeVisual(attempt.parsed.visual);
     if (attempt.parsed && Array.isArray(attempt.parsed.questions)) attempt.parsed.questions = QT.normalizeQuestions(attempt.parsed.questions, tpl, rng, tier);
     const check = validatePassage(attempt.parsed, { tier, template: tpl, textType, country, gradeLabel, strictLevel });
