@@ -11,6 +11,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-29
 
+- `1043e7e` Premium welcome email: writing idea, your child's response
 - `d605e51` Core and Free weekly emails: no repeated or contradicting skill lines
 - `2cae55a` Household weekly email: one card per learner, no contradicting skill lines
 
