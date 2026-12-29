@@ -67,7 +67,7 @@ test("the prompt names the year, the vocabulary and the sentence limit, and asks
   const p = buildReadingPassagePrompt({ tier: "elementary", country: UK, gradeLabel: "Year 4" });
   assert.match(p, /an 8-year-old in Year 4/);
   assert.match(p, /sentences average 11 words/);
-  assert.match(p, /grade 6,/);
+  assert.match(p, /grade 6;/);
   assert.match(p, /small stretch/);
   assert.doesNotMatch(p, /adult-register/);
   const young = buildReadingPassagePrompt({ tier: "early", country: UK, gradeLabel: "Year 1" });

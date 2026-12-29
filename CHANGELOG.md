@@ -11,6 +11,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-30
 
+- `241bb54` Reading passages reach their reading level: no extra rewrite for a long right answer, gentler request under 13
+- `d9ef00f` Reading: passage shown at once while harder options finish; older passages written to a higher level
 - The "Last time you were working on" tip is made after the new writing task and is left out when the skill does not fit it.
 
 ## 2026-12-29
