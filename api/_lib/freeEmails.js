@@ -186,7 +186,7 @@ const CONTENT = {
     paragraphs: [
       `This week: ${stats.pieces} ${s(stats.pieces, "piece", "pieces")} completed${stats.words ? `, ${stats.words} words written` : ""}.`,
       // The skill names come from the curriculum, never from what the child wrote.
-      ...(stats.glow ? [`What went well: ${stats.glow}.`] : []),
+      ...(stats.glow && stats.glow !== stats.grow ? [`What went well: ${stats.glow}.`] : []),
       ...(stats.grow ? [`Next skill to work on: ${stats.grow}.`] : []),
       "Regular practice makes the biggest difference, and you're building it.",
     ],

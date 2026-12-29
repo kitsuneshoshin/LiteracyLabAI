@@ -1,4 +1,5 @@
 const test = require("node:test");
+const { buildAnyEmail } = require("../api/_lib/emailAny");
 const assert = require("node:assert/strict");
 const { PLANS } = require("../api/_lib/plans");
 const { pickPracticeNext, strongestSkill, readingSkillFor, genreFor } = require("../api/_lib/practiseNext");
@@ -119,10 +120,20 @@ const report = {
 test("Core weekly email: says how the week compares, the mastery movement, and what to practise next", () => {
   const e = buildPaidEmail("core-weekly", { token: TOKEN, address: "x", pieces: 3, words: 420, days: 3, readingAvg: null, glow: null, grow: null, report });
   assert.match(e.html, /Last week there were 2 pieces, so this week is 1 more\./);
-  assert.match(e.html, /Average target mastery is 64%, up 5 points on a week ago\./);
-  assert.match(e.html, /Going well: Cohesion \(82%\)\./);
-  assert.match(e.html, /Practise next: Modal Verbs/);
+  assert.match(e.text, /Average target mastery: 64%, up 5 points on a week ago/);
+  assert.match(e.text, /Going well: Cohesion \(82%\)/);
+  assert.match(e.text, /Practise next: Modal Verbs\. It is at 38%\. Write a story\./);
+  assert.equal(e.text.split("Modal Verbs").length, 2, "the skill is named once");
   assert.match(e.text, /Practise next: Modal Verbs/);
+});
+
+test("Weekly emails never name one skill as both the strength and the next step", () => {
+  const same = { token: TOKEN, address: "x", pieces: 1, words: 10, days: 1, glow: "Commas", grow: "Commas" };
+  const free = buildAnyEmail("free-weekly-lite", { ...same, stats: same });
+  for (const e of [buildPaidEmail("core-weekly", same), free]) {
+    assert.doesNotMatch(e.text, /What went well/);
+    assert.match(e.text, /Next skill to work on: Commas\./);
+  }
 });
 
 test("Core weekly email: with no report it is exactly the plain weekly numbers, with no practise-next block", () => {
@@ -137,7 +148,7 @@ test("Core weekly email: a drop or a flat week is reported honestly", () => {
   assert.match(down.html, /down 2 points on a week ago/);
   const flat = buildPaidEmail("core-weekly", { token: TOKEN, address: "x", pieces: 2, words: 0, days: 1, report: { ...report, pieces: 2, masteryDelta: 0 } });
   assert.match(flat.html, /the same number/);
-  assert.match(flat.html, /the same as a week ago/);
+  assert.match(flat.html, /same as a week ago/);
   const noPrev = buildPaidEmail("core-weekly", { token: TOKEN, address: "x", pieces: 2, words: 0, days: 1, report: { ...report, prevPieces: 0 } });
   assert.doesNotMatch(noPrev.html, /Last week there/);
 });
@@ -166,8 +177,8 @@ test("job: a Core parent's Monday email carries the report worked out from the l
   const sent = [];
   const s = await runFreeEmailJob({ supabase: fakeDb(tables), now: MON, send: async (m) => { sent.push(m); return { id: "r1" }; }, address: "x", dryRun: false });
   assert.equal(s.sent, 1);
-  assert.match(sent[0].html, /Practise next: Modal Verbs &amp; Relative Clauses/);
-  assert.match(sent[0].html, /Going well: Building Cohesion Across Paragraphs/);
+  assert.match(sent[0].text, /Practise next: Modal Verbs & Relative Clauses/);
+  assert.match(sent[0].text, /Going well: Building Cohesion Across Paragraphs/);
 });
 
 test("job: if the report cannot be worked out the weekly email still goes, with the plain numbers", async () => {

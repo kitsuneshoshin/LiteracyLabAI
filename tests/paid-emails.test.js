@@ -121,13 +121,13 @@ test("only the weekly reports copy the owner, and only they carry the Yes/No row
 
 test("Core weekly report shows the real numbers, the reading average and the focus skills", () => {
   const e = buildPaidEmail("core-weekly", { token: TOKEN, address: "x", pieces: 4, words: 512, days: 3, readingAvg: 75, glow: "Similes", grow: "Commas" });
-  assert.match(e.html, /This week: 4 pieces completed, 512 words written, on 3 days\./);
-  assert.match(e.html, /Reading comprehension average: 75%\./);
+  assert.match(e.html, /This week: 4 pieces completed, 512 words written\./);
+  assert.match(e.text, /Days practised: 3 of 7\nReading average: 75%/);
   assert.match(e.html, /What went well: Similes\./);
   assert.match(e.html, /Next skill to work on: Commas\./);
   const bare = buildPaidEmail("core-weekly", { token: TOKEN, address: "x", pieces: 1, words: 0, days: 1, readingAvg: null, glow: null, grow: null });
-  assert.match(bare.html, /This week: 1 piece completed, on 1 day\./);
-  assert.ok(!/Reading comprehension average|What went well|Next skill/.test(bare.html), "nothing invented when the data is missing");
+  assert.match(bare.html, /This week: 1 piece completed\./);
+  assert.ok(!/Reading average|What went well|Next skill/.test(bare.html), "nothing invented when the data is missing");
 });
 
 test("Premium digest lists every learner and the household total", () => {
@@ -211,8 +211,8 @@ test("job: a Core parent gets the weekly report on Monday, with real stats, the 
   const m = r.sent[0];
   assert.equal(m.to, "paid@example.com");
   assert.match(m.subject, /weekly progress report/);
-  assert.match(m.html, /This week: 3 pieces completed, 300 words written, on 3 days\./);
-  assert.match(m.html, /Reading comprehension average: 88%\./, "(75% and 100%) averaged");
+  assert.match(m.html, /This week: 3 pieces completed, 300 words written\./);
+  assert.match(m.text, /Reading average: 88%/, "(75% and 100%) averaged");
   assert.match(m.html, /What went well: Similes\./);
   assert.deepEqual(m.bcc, ["support@literacylabai.com"]);
   assert.match(m.oneClickUrl, /action=unsubscribe/);

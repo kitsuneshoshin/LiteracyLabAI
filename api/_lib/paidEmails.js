@@ -87,9 +87,6 @@ const s = (n, one, many) => (n === 1 ? one : many);
 const LIFECYCLE_REASON = (plan) => `You're receiving this because you have a LiteracyLab AI ${plan} plan.`;
 const ACCOUNT_REASON = "You're receiving this because of your LiteracyLab AI account.";
 
-function readingLine(st) {
-  return st.readingAvg == null ? null : `Reading comprehension average: ${st.readingAvg}%.`;
-}
 // The week's bars: days practised out of 7, and the reading average when there was reading. Real numbers only.
 function weekMeters(st) {
   const out = [];
@@ -99,7 +96,7 @@ function weekMeters(st) {
 }
 function focusLines(st) {
   return [
-    ...(st.glow ? [`What went well: ${st.glow}.`] : []),
+    ...(st.glow && st.glow !== st.grow ? [`What went well: ${st.glow}.`] : []),
     ...(st.grow ? [`Next skill to work on: ${st.grow}.`] : []),
   ];
 }
@@ -112,23 +109,8 @@ function compareLine(r) {
   const d = r.pieces - r.prevPieces;
   return `Last week there ${r.prevPieces === 1 ? "was" : "were"} ${r.prevPieces} ${s(r.prevPieces, "piece", "pieces")}, so this week is ${d > 0 ? `${d} more` : d < 0 ? `${-d} fewer` : "the same number"}.`;
 }
-function masteryLine(r) {
-  if (!r || r.masteryPct == null) return null;
-  return r.masteryDelta == null
-    ? `Average target mastery is ${r.masteryPct}%.`
-    : `Average target mastery is ${r.masteryPct}%, ${r.masteryDelta === 0 ? "the same as a week ago" : `${signed(r.masteryDelta)} on a week ago`}.`;
-}
-function goingLine(r) { return r && r.going ? `Going well: ${r.going.name} (${r.going.pct}%).` : null; }
-// One block for the skill to practise next, shown as a single highlighted step.
-function nextSteps(r) {
-  return r && r.next ? [{ title: `Practise next: ${r.next.skill.name}`, text: `${r.next.why} ${r.next.activity}` }] : undefined;
-}
-function reportMeters(r) {
-  return r && r.masteryPct != null ? [{ label: "Average target mastery", value: `${r.masteryPct}%`, pct: r.masteryPct }] : [];
-}
-
-// One learner's card in the household email. Every line is real data or left out.
-function learnerCard(l) {
+// One learner's card in the weekly emails. Every line is real data or left out.
+function learnerCard(l, { withActivity = false } = {}) {
   const r = l.report;
   const diff = r && r.prevPieces > 0 ? r.pieces - r.prevPieces : null;
   const compare = diff == null ? null
@@ -139,16 +121,36 @@ function learnerCard(l) {
   // Never praise and prescribe the same skill in one card.
   if (r && r.going && !(r.next && r.next.skill.name === r.going.name)) items.push({ label: "Going well", title: `${r.going.name} (${r.going.pct}%)` });
   // The card already names the skill, so the explanation does not repeat it.
-  if (r && r.next) items.push({ label: "Practise next", title: r.next.skill.name, text: r.next.why.replace(`${r.next.skill.name} is at`, "It is at").replace(`${r.next.skill.name} is the lowest`, "This is the lowest") });
+  if (r && r.next) items.push({ label: "Practise next", title: r.next.skill.name, text: r.next.why.replace(`${r.next.skill.name} is at`, "It is at").replace(`${r.next.skill.name} is the lowest`, "This is the lowest") + (withActivity && r.next.activity ? ` ${r.next.activity}` : "") });
   return {
     title: l.name,
-    sub: [`${l.pieces} ${s(l.pieces, "piece", "pieces")}`, l.words ? `${l.words} words` : null, compare].filter(Boolean).join(" · "),
+    sub: l.pieces == null ? "" : [`${l.pieces} ${s(l.pieces, "piece", "pieces")}`, l.words ? `${l.words} words` : null, compare].filter(Boolean).join(" · "),
     meters: r && r.masteryPct != null ? [{
       label: "Average target mastery",
       value: `${r.masteryPct}%${delta == null ? "" : delta === 0 ? ", same as a week ago" : `, ${signed(delta)} on a week ago`}`,
       pct: r.masteryPct,
     }] : [],
     items,
+  };
+}
+
+// The Core report is about one learner. With skill results it uses the same card as the household email; without them it
+// falls back to the two plain skill lines. Each fact appears once: days and reading average are bars only.
+function coreWeekly(c) {
+  const r = c.report;
+  const card = r && (r.next || r.going)
+    ? learnerCard({ name: (c.learners && c.learners[0] && c.learners[0].name) || "Skills", report: r }, { withActivity: true })
+    : null;
+  return {
+    paragraphs: [
+      `This week: ${c.pieces} ${s(c.pieces, "piece", "pieces")} completed${c.words ? `, ${c.words} words written` : ""}.`,
+      ...(compareLine(r) ? [compareLine(r)] : []),
+      ...(card ? [] : focusLines(c)),
+      "Your 26-week progress chart and year-group ranking are on the dashboard.",
+    ],
+    // The piece count and week-on-week line are already above, so the card carries no sub-line.
+    cards: card ? [card] : undefined,
+    meters: weekMeters(c),
   };
 }
 
@@ -203,17 +205,7 @@ const CONTENT = {
     subject: "Your weekly progress report",
     preheader: `${c.pieces} ${s(c.pieces, "piece", "pieces")} and ${c.words} words this week.`,
     heading: "This week's progress",
-    paragraphs: [
-      `This week: ${c.pieces} ${s(c.pieces, "piece", "pieces")} completed${c.words ? `, ${c.words} words written` : ""}, on ${c.days} ${s(c.days, "day", "days")}.`,
-      ...(compareLine(c.report) ? [compareLine(c.report)] : []),
-      ...(readingLine(c) ? [readingLine(c)] : []),
-      ...(masteryLine(c.report) ? [masteryLine(c.report)] : []),
-      ...focusLines(c),
-      ...(goingLine(c.report) ? [goingLine(c.report)] : []),
-      "Your 26-week progress chart and year-group ranking are on the dashboard.",
-    ],
-    meters: [...weekMeters(c), ...reportMeters(c.report)],
-    steps: nextSteps(c.report),
+    ...coreWeekly(c),
     cta: { label: "See the progress chart", url: SITE + "/app.html" },
     reason: LIFECYCLE_REASON("Core"),
     bcc: ["support@literacylabai.com"],
