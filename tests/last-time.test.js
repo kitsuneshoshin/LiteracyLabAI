@@ -19,6 +19,16 @@ test("the tip comes from the newest earlier piece that has a next step", async (
   assert.match(generate.calls[0], /say why/);
 });
 
+test("the tip is made knowing the new task, so one that does not fit can be left out", async () => {
+  const generate = says({ tip: "" });
+  const task = { genre: "instructions", title: "Make a Sandwich", prompt: "Explain how to make a sandwich." };
+  assert.equal(await tipForNewPiece({ supabase: db([{ grow: "Say how your character feels." }]), userId: "u", childId: "c", task, generate }), null);
+  assert.match(generate.calls[0], /Explain how to make a sandwich\./);
+  assert.match(generate.calls[0], /does not naturally fit/);
+  const route = fs.readFileSync(path.join(__dirname, "..", "api", "writing-prompt.js"), "utf8");
+  assert.ok(route.indexOf("task: parsed") > route.indexOf("await generateAndValidate(llmPrompt"), "the task is written first");
+});
+
 test("a first piece, an unusable answer or a failure shows nothing and never throws", async () => {
   const unused = says({ tip: "x" });
   assert.equal(await tip(db([]), unused), null);

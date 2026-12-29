@@ -9,6 +9,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `4b3583d` Vocabulary bank heading: capital V
+## 2026-12-30
+
+- The "Last time you were working on" tip is made after the new writing task and is left out when the skill does not fit it.
+
 ## 2026-12-29
 
 - `0848d5f` Reading questions: answers shuffled, much harder options for ages 8 and up, fewer and longer chart and table texts for 14+

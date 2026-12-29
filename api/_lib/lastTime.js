@@ -20,11 +20,16 @@ async function previousStep(supabase, userId, childId) {
   return row ? row.grow.trim() : null;
 }
 
-function buildTipPrompt({ step, gradeLabel }) {
+function buildTipPrompt({ step, gradeLabel, task }) {
+  const next = task
+    ? `The NEW writing task they are about to do:\n${JSON.stringify({ kind: task.genre || undefined, title: task.title, task: task.prompt })}`
+    : "They are about to write a NEW piece on a different subject.";
   return `A school pupil (${gradeLabel || "school age"}) was given this next step on their LAST piece of writing:
 ${JSON.stringify(step)}
 
-They are about to write a NEW piece on a different subject. Turn the step into ONE short tip they can use in any piece: one sentence of at most 18 words, in words a child of this age understands, starting with a verb. Keep the same writing skill. Do not mention or quote anything from the old piece, and do not mention teachers, examiners or marks. If the step cannot be turned into a tip for a different piece, use an empty string.
+${next}
+
+Turn the step into ONE short tip they can use in this new piece: one sentence of at most 18 words, in words a child of this age understands, starting with a verb. Keep the same writing skill. Do not mention or quote anything from the old piece, and do not mention teachers, examiners or marks. If the step cannot be turned into a tip for a different piece, or the skill does not naturally fit this kind of writing (for example a character's feelings in a set of instructions), use an empty string. A hidden tip is better than a confusing one.
 
 Respond with ONLY JSON: {"tip": "..."}`;
 }
@@ -51,11 +56,12 @@ function within(promise, ms) {
 }
 
 // The tip for a new piece, or null (first piece, nothing usable, or any problem).
-function tipForNewPiece({ supabase, userId, childId, gradeLabel, generate, ms = 8000 }) {
+// It is made after the new task, so a skill that doesn't suit that task can be left out.
+function tipForNewPiece({ supabase, userId, childId, gradeLabel, task, generate, ms = 6000 }) {
   return within((async () => {
     const step = await previousStep(supabase, userId, childId);
     if (!step) return null;
-    const { parsed } = await generate(buildTipPrompt({ step, gradeLabel }), { maxTokens: 300 });
+    const { parsed } = await generate(buildTipPrompt({ step, gradeLabel, task }), { maxTokens: 300 });
     const tip = typeof parsed?.tip === "string" ? parsed.tip.trim() : "";
     return tip && tip.length <= 160 ? tip : null;
   })(), ms);

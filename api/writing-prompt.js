@@ -105,8 +105,6 @@ module.exports = async function handler(req, res) {
     // usage charge for a prompt the student never actually received.
     let parsed;
     let quickPiece = false;
-    // The next step from their last piece, as one tip to use while writing this one. Runs beside the prompt; never fails it.
-    const tipPromise = tipForNewPiece({ supabase, userId: user.id, childId: childProfile.id, gradeLabel, generate: generateFeedbackJSON });
     let lastTip = null;
     try {
       // What the learner chose to practise (checked against fixed lists; the exam style is Premium only).
@@ -122,7 +120,9 @@ module.exports = async function handler(req, res) {
       throw genErr;
     }
 
-    lastTip = await tipPromise;
+    // The next step from their last piece, as one tip to use while writing this one. Made after the task so it can be
+    // left out when it doesn't fit; never fails the request.
+    lastTip = await tipForNewPiece({ supabase, userId: user.id, childId: childProfile.id, gradeLabel, task: parsed, generate: generateFeedbackJSON });
     const content = { generatedPrompt: parsed, ...(quickPiece ? { quick: true } : {}), ...(lastTip ? { lastTip } : {}) };
 
     const { error: updateErr } = await supabase
