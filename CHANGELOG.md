@@ -11,6 +11,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-29
 
+- `0848d5f` Reading questions: answers shuffled, much harder options for ages 8 and up, fewer and longer chart and table texts for 14+
 - Writing feedback now leads with one strength, one next step and "Now you try". The score, second step, annotated piece and other sections are behind "See more feedback".
 - The next step is asked to be a single action, and the "explained through" label is gone.
 - Homepage example in all languages updated to match, without the boss-fight comparison.
