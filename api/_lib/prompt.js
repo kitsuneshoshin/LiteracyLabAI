@@ -241,7 +241,7 @@ function revisedStoryClause(tier, withSpellingList, assessment, origWords, stand
     : `Their piece is short for this level, so DEVELOP it where it helps: explain and support the points they already made (the reason behind a claim, a clearer explanation, or a brief general example that fits), so it reads as a fuller version of what they were saying, up to about ${lim.max} words. Do NOT change their position, add a new argument or a new character or event, and never invent statistics, named studies, quotations or personal experiences.`;
   return `
 
-REVISED RESPONSE (required): Return "revisedStory": the student's WHOLE response rewritten as a polished, corrected version of the SAME response. It must (1) fix EVERY spelling, grammar, capitalisation and punctuation error${withSpellingList ? ", including each one you list in the spelling and grammar check below" : ""}; (2) ${standalone ? "improve" : 'apply your "grow" suggestions and improve'} flow, sentence structure and word choice so it reads clearly better than the original; and (3) stay THEIR response: the same position, ideas and events in the same order. ${expand} Do not explain or comment on the changes. Keep their paragraph breaks.${register} ${KEEP_VOICE} Return plain text only.`;
+REVISED RESPONSE (required): Return "revisedStory": the student's WHOLE response rewritten as a polished, corrected version of the SAME response. It must (1) fix EVERY spelling, grammar, capitalisation and punctuation error${withSpellingList ? ", including each one you list in the spelling and grammar check below" : ""}; (2) ${standalone ? "improve" : 'apply your "grow" suggestions and improve'} flow, sentence structure and word choice so it reads clearly better than the original; and (3) stay THEIR response: the same position, ideas and events in the same order. Keep their opening, their striking phrases and any sentence that already works, correcting only its errors. ${expand} Do not explain or comment on the changes. Keep their paragraph breaks.${register} ${KEEP_VOICE} Return plain text only.`;
 }
 
 // A dedicated, always-shown spelling/grammar check - separate from the
@@ -383,6 +383,12 @@ ${coreOnly ? "" : revisedStoryClause(tier, wantsSpelling, assessment, origWords,
 ${wantsSpelling ? spellingGrammarClause() : ""}${TECH.vocabTrickClause(tier)}${TECH.frayerClause(tier)}
 
 Read the actual submitted text closely — every point you make must be traceable to something specifically in it (quote a short fragment where useful), not a generic template response.
+
+Before writing the grow:
+- THE TASK COMES FIRST. Compare the writing with the writing prompt above. If it clearly does not do what was asked (a different subject, kind of writing, viewpoint or mood), the grow must be about that: say kindly what the task asked for and one way to do it, and do not praise the piece for doing the task.
+- Otherwise choose the one change that would improve this piece most, and check the piece does not already do it.${caps.deepFeedback ? ' Any "growNext" must build on it, never repeat or contradict it.' : ""}
+- Speak to the student as "you". Never write "I", "me" or "my" outside words quoted from their writing.
+- Every vocabulary term must be a correctly formed standard word, never one copied from a mistake in their writing. Never say one word is inside another unless its letters really are there, in order.
 
 ${workedExample({ score: wantsScore, spelling: wantsSpelling, deep: !!caps.deepFeedback })}
 

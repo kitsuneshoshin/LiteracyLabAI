@@ -2,7 +2,7 @@ const { getSupabaseAdmin } = require("./_lib/supabaseAdmin");
 const { requireUser, sendError } = require("./_lib/auth");
 const { getMonthlyUsage } = require("./_lib/usage");
 const { settleReferralSafe } = require("./_lib/referrals");
-const { generateFeedbackJSON } = require("./_lib/openai");
+const { generateFeedbackJSON, checkFeedbackJSON } = require("./_lib/openai");
 const { forCustomer } = require("./_lib/aiUsage");
 const { buildWritingPrompt, buildReadingPrompt, correctiveAddendum, examTechniqueSupported, splitPrompts } = require("./_lib/prompt");
 const { standardsFor } = require("./_lib/curriculum");
@@ -18,6 +18,7 @@ const { checkRateLimit } = require("./_lib/rateLimit");
 const { writingLimitsForGrade } = require("./_lib/writingLimits");
 const { assessLength, calibrateWriting, applyCorrections, repairExamEvidence, tooLittleToMark } = require("./_lib/calibrate");
 const { checkAgainstTip } = require("./_lib/lastTime");
+const { proofCheck } = require("./_lib/proofCheck");
 
 // Server-side character caps, derived per country+grade from real syllabus
 // word-count guidance - mirrors GRADE_WORD_TARGETS in app.html. Enforced
@@ -139,6 +140,56 @@ async function generateAndValidate(prompt, tier, country, gradeLabel, submittedT
   throw err;
 }
 
+// Marks one piece of writing exactly as a customer's is marked, and stores nothing. Also used by the admin check in
+// api/email.js, so a change to marking can be judged on real pieces before anyone else sees it.
+async function markWriting({ row, text, planCaps, confidenceWriting, motivation }) {
+  const startedAt = Date.now();
+  const generated = row.content.generatedPrompt;
+  const targets = targetsForGrade(row.country, row.grade_label, row.tier).targets;
+  // Banded assessment objectives are only a real thing for middle/high,
+  // so the plan's grant is narrowed by tier here, once, and the same
+  // resolved value drives both the prompt and the validator.
+  const caps = { ...planCaps, examTechnique: planCaps.examTechnique && examTechniqueSupported(row.tier) };
+  // The genre this specific piece was actually written in (see
+  // buildWritingPromptGenerator's "genre" field), not just an assumption
+  // from the tier - drives which named framework gets taught below.
+  // Falls back to the tier default inside resolveGenre() for a prompt
+  // generated before this field existed.
+  const genre = generated.genre;
+  // A quick piece (chosen when the prompt was made) is marked against a shorter expected length.
+  const quick = !!row.content.quick;
+  const writingArgs = {
+    tier: row.tier, country: row.country, gradeLabel: row.grade_label, interest: row.interest,
+    confidenceWriting, motivation,
+    prompt: generated.prompt, text, capabilities: caps, targets,
+    targetNames: targets.map((t) => t.name), genre, quick,
+  };
+  // Premium: the marking and the long rewrites are asked for separately, at the same time.
+  const split = caps.deepFeedback && splitEnabled() ? splitPrompts(writingArgs) : undefined;
+  const result = await generateAndValidate(buildWritingPrompt(writingArgs), row.tier, row.country, row.grade_label, text, undefined, caps, genre, undefined, split, quick);
+
+  stripUngrantedSections(result.parsed, { capabilities: caps, kind: "writing" });
+  delete result.parsed.lastTime; // only ever ours, never the marking model's
+  // Score and band caps from the real length against this grade's expected length.
+  calibrateWriting(result.parsed, { text, tier: row.tier, country: row.country, gradeLabel: row.grade_label, capabilities: caps, quick });
+  // A second look before a child sees it, using whatever is left of the request's time.
+  await proofCheck(result.parsed, { text, task: generated.prompt, gradeLabel: row.grade_label, generate: checkFeedbackJSON, ms: Math.min(15000, 56000 - (Date.now() - startedAt)) });
+  if (Array.isArray(result.parsed.examTechnique)) Object.assign(result.parsed, examNotes(row.country, row.grade_label, row.tier, "writing"));
+  if (result.parsed.modelResponse || result.parsed.revisedFramework) {
+    const fw = frameworkFor(genre, row.tier);
+    if (fw) result.parsed.frameworkInfo = RESP.frameworkInfo(fw);
+  }
+  // The model only writes frameworkTip.name/example (see prompt.js) -
+  // its definition is fixed per genre, not left to the model to
+  // re-explain, so it's attached here from the single source of truth
+  // rather than trusted from validated-but-still-model-written text.
+  if (result.parsed.frameworkTip) {
+    const fw = frameworkFor(genre, row.tier);
+    if (fw) result.parsed.frameworkTip.description = fw.description;
+  }
+  return result;
+}
+
 // Atomically claims a submission for grading: the UPDATE only succeeds if
 // feedback is still null, so of two concurrent requests for the same
 // submission, only one gets rows back. A live test confirmed this race is
@@ -227,63 +278,17 @@ module.exports = async function handler(req, res) {
         return res.status(409).json({ error: "This writing idea has already been submitted." });
       }
 
-      const targets = targetsForGrade(existing.country, existing.grade_label, existing.tier).targets;
-      // Banded assessment objectives are only a real thing for middle/high,
-      // so the plan's grant is narrowed by tier here, once, and the same
-      // resolved value drives both the prompt and the validator.
-      const caps = { ...planCaps, examTechnique: planCaps.examTechnique && examTechniqueSupported(existing.tier) };
-      // The genre this specific piece was actually written in (see
-      // buildWritingPromptGenerator's "genre" field), not just an assumption
-      // from the tier - drives which named framework gets taught below.
-      // Falls back to the tier default inside resolveGenre() for a prompt
-      // generated before this field existed.
-      const genre = generated.genre;
-      // A quick piece (chosen when the prompt was made) is marked against a shorter expected length.
-      const quick = !!(existing.content && existing.content.quick);
-      let result;
       // Did they use the tip from last time? Checked beside the marking, so it adds no wait; null shows nothing.
       const lastTimePromise = checkAgainstTip({ tip: existing.content && existing.content.lastTip, text, gradeLabel: existing.grade_label, generate: generateFeedbackJSON });
+      let result;
       try {
-        const llmPrompt = buildWritingPrompt({
-          tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, interest: existing.interest,
-          confidenceWriting: body.confidenceWriting, motivation: body.motivation,
-          prompt: generated.prompt, text, capabilities: caps, targets,
-          targetNames: targets.map((t) => t.name), genre, quick,
-        });
-        // Premium: the marking and the long rewrites are asked for separately, at the same time.
-        const writingArgs = {
-          tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, interest: existing.interest,
-          confidenceWriting: body.confidenceWriting, motivation: body.motivation,
-          prompt: generated.prompt, text, capabilities: caps, targets,
-          targetNames: targets.map((t) => t.name), genre, quick,
-        };
-        const split = caps.deepFeedback && splitEnabled() ? splitPrompts(writingArgs) : undefined;
-        result = await generateAndValidate(llmPrompt, existing.tier, existing.country, existing.grade_label, text, undefined, caps, genre, undefined, split, quick);
+        result = await markWriting({ row: existing, text, planCaps, confidenceWriting: body.confidenceWriting, motivation: body.motivation });
       } catch (genErr) {
         await releaseClaim(supabase, submissionId);
         throw genErr;
       }
-
-      stripUngrantedSections(result.parsed, { capabilities: caps, kind: "writing" });
-      delete result.parsed.lastTime; // only ever ours, never the marking model's
       const lastTime = await lastTimePromise;
       if (lastTime) result.parsed.lastTime = lastTime;
-      // Score and band caps from the real length against this grade's expected length.
-      calibrateWriting(result.parsed, { text, tier: existing.tier, country: existing.country, gradeLabel: existing.grade_label, capabilities: caps, quick });
-      if (Array.isArray(result.parsed.examTechnique)) Object.assign(result.parsed, examNotes(existing.country, existing.grade_label, existing.tier, "writing"));
-      if (result.parsed.modelResponse || result.parsed.revisedFramework) {
-        const fw = frameworkFor(genre, existing.tier);
-        if (fw) result.parsed.frameworkInfo = RESP.frameworkInfo(fw);
-      }
-
-      // The model only writes frameworkTip.name/example (see prompt.js) -
-      // its definition is fixed per genre, not left to the model to
-      // re-explain, so it's attached here from the single source of truth
-      // rather than trusted from validated-but-still-model-written text.
-      if (result.parsed.frameworkTip) {
-        const fw = frameworkFor(genre, existing.tier);
-        if (fw) result.parsed.frameworkTip.description = fw.description;
-      }
 
       const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
       const { error: updateErr } = await supabase
@@ -383,3 +388,5 @@ module.exports = async function handler(req, res) {
     await sendError(res, err);
   }
 };
+
+module.exports.markWriting = markWriting;

@@ -127,6 +127,17 @@ async function handleQa(req, res) {
   if (!allowed && !secret) return res.status(500).json({ error: "CRON_SECRET is not set." });
   if (!allowed) return res.status(401).json({ error: "Unauthorized." });
 
+  // POST { remark: submissionId, plan }: mark one saved piece again with today's marking and return it. Nothing is stored.
+  const posted = req.method === "POST" ? ((typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body) || {}) : {};
+  if (posted.remark) {
+    const { data: row, error } = await getSupabaseAdmin().from("submissions").select("tier, country, grade_label, interest, content").eq("id", String(posted.remark)).eq("kind", "writing").single();
+    if (error || !row || !row.content || !row.content.text || !row.content.generatedPrompt) return res.status(404).json({ error: "No written piece with that id." });
+    const planCaps = require("./_lib/plans").capabilitiesFor(posted.plan || "premium");
+    const started = Date.now();
+    const out = await require("./submit").markWriting({ row, text: row.content.text, planCaps });
+    return res.status(200).json({ ms: Date.now() - started, feedback: out.parsed });
+  }
+
   const { runQa } = require("./_lib/qaRun");
   const { generateFeedbackJSON } = require("./_lib/openai");
   // ?models=1 lists the models this key can use. ?model=<id> runs the same check on another

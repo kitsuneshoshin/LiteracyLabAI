@@ -84,4 +84,7 @@ async function listModels() {
   return (page.data || []).map((m) => m.id).filter((id) => /^(gpt|o\d)/.test(id)).sort();
 }
 
-module.exports = { generateFeedbackJSON, listModels, usesCompletionTokens };
+// The second look at feedback (proofCheck.js): the same model, called on its own so it can be tuned separately.
+const checkFeedbackJSON = (prompt, options) => generateFeedbackJSON(prompt, options);
+
+module.exports = { generateFeedbackJSON, checkFeedbackJSON, listModels, usesCompletionTokens };

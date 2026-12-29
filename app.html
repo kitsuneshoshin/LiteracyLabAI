@@ -5948,11 +5948,11 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
       <DevicesPanel feedback={feedback} />
       <ExamTechniquePanel feedback={feedback} />
 
-      <Collapsible id="vocab" defaultOpen={false} borderColor="var(--border)" iconBg="var(--cyan-tint)" iconColor="var(--cyan-ink)"
+      {vocabList.length > 0 && <Collapsible id="vocab" defaultOpen={false} borderColor="var(--border)" iconBg="var(--cyan-tint)" iconColor="var(--cyan-ink)"
         icon={<IconSparkle size={16} strokeWidth={2.2} />} title={`Vocabulary Upgrades — ${interestLabel} edition`}
         teaser={vocabList.map(([term])=>term).join(", ")}>
         <VocabList items={vocabList} />
-      </Collapsible>
+      </Collapsible>}
       </div>
       </div>
       )}
