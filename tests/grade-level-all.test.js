@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
-const { levelFor, readability } = require("../api/_lib/gradeLevel");
+const { levelFor, readability, isHardLevel } = require("../api/_lib/gradeLevel");
 const { GRADE_WORD_TARGETS } = require("../api/_lib/writingLimits");
 const { validatePassage, validateWritingPrompt } = require("../api/_lib/validate");
 const { buildReadingPassagePrompt, buildWritingPromptGenerator } = require("../api/_lib/prompt");
@@ -57,7 +57,10 @@ test("READING, every country and year: the prompt carries that year's length and
     const where = `${g.country} ${g.grade}`;
     assert.ok(lv.reading, `${where} has a reading band`);
     assert.ok(p.includes(`roughly ${lv.reading.words[0]}-${lv.reading.words[1]} words`), `${where}: length`);
-    assert.ok(p.includes(`close to ${lv.reading.avg} words`), `${where}: sentence limit`);
+    // Older learners are asked to aim a little above their target sentence length.
+    const older = lv.cefr ? /^C/.test(lv.cefr) : lv.age >= 13;
+    const sentence = isHardLevel(lv) ? `sentences average ${lv.reading.avg + (older ? 2 : 1)} words` : `close to ${lv.reading.avg} words`;
+    assert.ok(p.includes(sentence), `${where}: sentence limit`);
     assert.ok(p.includes(lv.reading.vocab), `${where}: vocabulary`);
     assert.ok(p.includes(g.grade), `${where}: names the year`);
     assert.doesNotMatch(p, /adult-register|real stretch/);

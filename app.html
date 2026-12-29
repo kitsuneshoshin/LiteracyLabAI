@@ -7288,7 +7288,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
         method: "POST",
         body: JSON.stringify({ tier, country, gradeLabel, interest: interestForPiece, childId, focus: cleanFocus("reading", tier, readingFocus) }),
       });
-      const fresh = { submissionId: result.submissionId, title: result.title, skill: result.skill, passage: result.passage, questions: result.questions, textType: result.textType, visual: result.visual || null, interest: interestForPiece };
+      const fresh = { submissionId: result.submissionId, title: result.title, skill: result.skill, passage: result.passage, questions: result.questions, textType: result.textType, visual: result.visual || null, interest: interestForPiece, finishing: !!result.finishing };
       pendingReadingRef.current[cacheKey] = fresh;
       setReadingPassage(fresh);
       onSubmit(result.usage);
@@ -7300,6 +7300,35 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
       setReadingLoading(false);
     }
   }
+
+  // A new passage can arrive before its questions are ready: the learner reads while they are finished. Only the
+  // questions this call returns are ever shown, because they are the ones that will be marked.
+  const finishingRef = useRef({});
+  async function finishPassage(id){
+    if (finishingRef.current[id]) return;
+    finishingRef.current[id] = true;
+    const apply = (change) => {
+      Object.keys(pendingReadingRef.current).forEach((key) => {
+        const p = pendingReadingRef.current[key];
+        if (p && p.submissionId === id) pendingReadingRef.current[key] = { ...p, ...change };
+      });
+      setReadingPassage(prev => prev && prev.submissionId === id ? { ...prev, ...change } : prev);
+    };
+    let questions = null;
+    for (let attempt = 0; attempt < 2 && !questions; attempt++) {
+      try {
+        const result = await authedFetch(session, "/api/reading-passage", { method: "POST", body: JSON.stringify({ finish: true, submissionId: id }) });
+        questions = result.questions;
+      } catch (err) {
+        if (attempt === 1) logEvent("generate_failed", { kind: "reading", tier, status: err.statusCode || "network" }, childId);
+      }
+    }
+    finishingRef.current[id] = false;
+    apply(questions ? { questions, finishing: false, finishFailed: false } : { finishFailed: true });
+  }
+  useEffect(()=>{
+    if (backendLive && readingPassage && readingPassage.finishing && !readingPassage.finishFailed) finishPassage(readingPassage.submissionId);
+  }, [readingPassage?.submissionId, readingPassage?.finishing, readingPassage?.finishFailed]);
 
   useEffect(()=>{
     setAnswers({}); setPhase("draft"); setBackendFeedback(null); setSubmissionId(null); setSubmitError(null);
@@ -7531,7 +7560,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
               ) : (
                 <ReadingExercise
                   bank={readingBankEntry} answers={answers} setAnswers={setAnswers} allAnswered={allAnswered}
-                  phase={phase} onSubmit={handleSubmit} onNew={handleNew} locked={locked} onSeePlans={onSeePlans}
+                  phase={phase} onSubmit={handleSubmit} onNew={handleNew} locked={locked} onSeePlans={onSeePlans} onRetryQuestions={()=>setReadingPassage(prev => prev ? { ...prev, finishFailed: false } : prev)}
                 />
               )}
               {fbOpen && (
@@ -7638,7 +7667,7 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
             ) : (
               <ReadingExercise
                 bank={readingBankEntry} answers={answers} setAnswers={setAnswers} allAnswered={allAnswered}
-                phase={phase} onSubmit={handleSubmit} onNew={handleNew} locked={locked} onSeePlans={onSeePlans}
+                phase={phase} onSubmit={handleSubmit} onNew={handleNew} locked={locked} onSeePlans={onSeePlans} onRetryQuestions={()=>setReadingPassage(prev => prev ? { ...prev, finishFailed: false } : prev)}
               />
             )}
           </div>
@@ -8066,7 +8095,7 @@ function ReadingQuestion({ q, qi, answer, setAnswer, revealed, disabled }){
   );
 }
 
-function ReadingExercise({ bank, answers, setAnswers, allAnswered, phase, onSubmit, onNew, locked, onSeePlans }){
+function ReadingExercise({ bank, answers, setAnswers, allAnswered, phase, onSubmit, onNew, locked, onSeePlans, onRetryQuestions }){
   const disabled = phase === "analyzing" || locked;
   const isPoem = /poem/i.test(String(bank.textType || ""));
   const answeredCount = bank.questions.filter((q, i) => qIsAuto(q) && qIsAnswered(q, answers[i])).length;
@@ -8086,12 +8115,29 @@ function ReadingExercise({ bank, answers, setAnswers, allAnswered, phase, onSubm
           <div className={"font-read text-[15px] px-5 sm:px-6 pt-4 pb-5 leading-relaxed " + (longPassage ? "lg:max-h-[34vh] lg:overflow-y-auto xl:max-h-none xl:overflow-visible xl:columns-2 xl:gap-10" : "lg:max-h-[34vh] lg:overflow-y-auto")} style={{ color: "var(--ink)" }}><PassageView bank={bank} /></div>
         </div>
         <div className="card p-0 overflow-hidden min-w-0">
+          {bank.finishing ? (
+            <div className="px-5 sm:px-6 py-8 flex flex-col items-center text-center gap-2" role="status">
+              {bank.finishFailed ? (
+                <>
+                  <p className="text-sm font-semibold" style={{ color: "var(--ink)" }}>Your questions didn't load.</p>
+                  <button type="button" onClick={onRetryQuestions} className="focus-ring rounded-lg px-4 py-2 text-sm font-semibold" style={{ background: "var(--surface-2)", color: "var(--ink)" }}>Try again</button>
+                </>
+              ) : (
+                <>
+                  <IconSparkle size={22} className="animate-spin-slow" style={{ color: "var(--cyan-ink)" }} />
+                  <p className="font-display font-semibold text-sm" style={{ color: "var(--ink)" }}>Writing your questions…</p>
+                  <p className="text-[13px]" style={{ color: "var(--ink-faint)" }}>Start reading while you wait.</p>
+                </>
+              )}
+            </div>
+          ) : (
           <div className="px-5 sm:px-6 pb-5 pt-5 grid xl:grid-cols-2 gap-x-10 gap-y-6 items-start">
             {bank.questions.map((q,qi)=>(
               <ReadingQuestion key={qi} q={q} qi={qi} answer={answers[qi]} revealed={phase === "done"} disabled={disabled}
                 setAnswer={(v)=>setAnswers(prev=>{ const next = { ...prev }; if (v == null) delete next[qi]; else next[qi] = v; return next; })} />
             ))}
           </div>
+          )}
           <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-t flex-wrap gap-3" style={{ borderColor: "var(--border-soft)" }}>
             <span className="text-xs font-semibold tabular" style={{ color: "var(--ink-soft)" }}>{answeredCount} / {qAutoCount(bank.questions)} answered</span>
             {phase !== "done" ? (

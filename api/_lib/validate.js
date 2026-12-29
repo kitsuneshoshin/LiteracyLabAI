@@ -15,6 +15,7 @@ const { levelFor, readability, GRADE_AGE, isHardLevel } = require("./gradeLevel"
 // is still right for the year, while a retry costs time.
 const READING_SENTENCE_SLACK = 2.5;
 const READING_FK_SLACK = 1;
+const HARD_EXTRA_SLACK = 1.5;
 // Older learners were being handed texts far below the year (a live check of 22 passages found 16 at least three grades
 // under the old targets). The floor is six grades under the target, so it still lets through real exam passages (about 6.6 to
 // 6.9 for ages 14 to 18). It is wide on purpose: readability scores underrate short, punchy writing, and speeches are exempt.
@@ -952,8 +953,10 @@ function validatePassage(parsed, { tier, template, textType, country, gradeLabel
     if (yearBounds && !(textType && (textType.lines || textType.visual)) && words >= 20) {
       const r = readability(parsed.passage.replace(/^\s*Text [AB]:[^\n]*$/gm, ""));
       const band = level.reading;
-      if (r.avg > band.avg + READING_SENTENCE_SLACK) issues.push(`sentences are too long for ${gradeLabel}: they average ${r.avg.toFixed(1)} words and should average about ${band.avg} or fewer (use shorter sentences and simpler words)`);
-      else if (r.fk > band.fk + READING_FK_SLACK) issues.push(`the text reads too hard for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk} or lower): use shorter sentences and more familiar words`);
+      // Learners old enough to be stretched are asked to aim above the target, so they get more room above it.
+      const stretch = isHardLevel(level) ? HARD_EXTRA_SLACK : 0;
+      if (r.avg > band.avg + READING_SENTENCE_SLACK + stretch) issues.push(`sentences are too long for ${gradeLabel}: they average ${r.avg.toFixed(1)} words and should average about ${band.avg} or fewer (use shorter sentences and simpler words)`);
+      else if (r.fk > band.fk + READING_FK_SLACK + stretch) issues.push(`the text reads too hard for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk} or lower): use shorter sentences and more familiar words`);
       else if (((level.age != null && level.age >= (strictLevel ? STRICT_FLOOR_FROM_AGE : READING_FLOOR_FROM_AGE)) || (strictLevel && level.cefr && level.cefr !== "A1")) && !(textType && /speech/i.test(textType.name)) && r.fk < band.fk - (!strictLevel ? READING_FK_FLOOR : level.age >= OLDER_FROM_AGE ? STRICT_FK_FLOOR_OLDER : STRICT_FK_FLOOR)) {
         const how = level.age >= 11 || /^[BC]/.test(level.cefr || "") ? "use richer, more precise vocabulary and longer, more varied sentences with subordinate clauses" : "use a few more longer, richer words that context explains, and join some ideas with 'because', 'when' or 'although'";
         issues.push(`the text reads too easy for ${gradeLabel} (reading grade ${r.fk.toFixed(1)}, it should be about ${band.fk}): ${how}, averaging about ${band.avg} words`);

@@ -282,39 +282,50 @@ test("a passage is generated in a mix of styles for every age band, stored with 
   }
 });
 
-test("for older learners the examiner's harder options are what gets stored and sent", async () => {
-  let ran = 0;
-  for (let k = 0; k < 20 && !ran; k++) ran = await attempt();
-  assert.ok(ran, "the examiner ran");
-  async function attempt() {
-  const seen = [];
-  const { res, stored } = await runGenerator("high", async (prompt) => {
+test("for older learners the passage is sent at once and the harder options follow in a second call", async () => {
+  const examiner = async (prompt) => {
     if (/senior examiner/.test(prompt)) {
-      seen.push("sharpen");
       const ns = [...prompt.matchAll(/^(\d+)\. /gm)].map((m) => Number(m[1]));
       return { parsed: { questions: ns.map((n) => ({ n, right: "A rewritten right answer for " + n, wrong: [1, 2, 3].map((k) => ({ text: `A rewritten wrong answer ${k} for ${n}` })) })) } };
     }
     if (/questions for fairness/.test(prompt)) {
-      seen.push("check");
-      return { parsed: { questions: [...prompt.matchAll(/^(\d+)\. /gm)].map((m) => {
-        const block = prompt.slice(m.index);
-        return { n: Number(m[1]), defensible: [Number(block.match(/(\d)\) A rewritten right answer/)[1])] };
-      }) } };
+      return { parsed: { questions: [...prompt.matchAll(/^(\d+)\. /gm)].map((m) => ({ n: Number(m[1]), defensible: [Number(prompt.slice(m.index).match(/(\d)\) A rewritten right answer/)[1])] })) } };
     }
     const parsed = fakeModel(prompt);
     for (const q of parsed.questions) if (q.options && q.options.length === 4 && Number.isInteger(q.correct) && !/line from the passage/.test(q.q)) q.options = q.options.map((o) => `${o}, as the whole passage goes on to show`);
     return { parsed, modelUsed: "stub" };
+  };
+
+  // A data text has nothing to rewrite, so draw until a worded passage comes up.
+  let first, stored;
+  for (let k = 0; k < 20 && !(first && first.res.body.finishing); k++) first = await runGenerator("high", examiner);
+  assert.equal(first.res.body.finishing, true);
+  stored = first.stored.content;
+  assert.equal(stored.generatedPassage.sharpenPending, true);
+  assert.ok(!stored.generatedPassage.questions.some((q) => (q.options || []).some((o) => /rewritten/.test(o))), "nothing is rewritten while the learner waits");
+
+  const row = { id: "pass-new", content: stored, feedback: null };
+  let saves = 0;
+  const h = loadHandler("reading-passage.js", {
+    plan: "premium", used: 999,
+    db: (q) => {
+      const upd = q.ops.find(([n]) => n === "update");
+      if (upd) { saves++; row.content = upd[1].content; return { data: null, error: null }; }
+      return { data: row, error: null };
+    },
+    generate: examiner,
   });
-  assert.equal(res.statusCode, 200);
-  const rewritten = stored.content.generatedPassage.questions.filter((q) => q.type === "mc" && /rewritten/.test(q.options[0]));
-  if (seen.length) {
-    assert.deepEqual(seen, ["sharpen", "check"]);
-    assert.ok(rewritten.length > 0);
-    for (const q of rewritten) assert.match(q.options[q.correct], /rewritten right answer/);
-    assert.ok(res.body.questions.some((q) => (q.options || []).some((o) => /rewritten/.test(o))));
-  }
-  return seen.length;
-  }
+  const finish = () => call(h, { method: "POST", body: { finish: true, submissionId: "pass-new" } });
+  const res = await finish();
+  assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+  const kept = row.content.generatedPassage;
+  assert.ok(!("sharpenPending" in kept));
+  assert.ok(kept.questions.some((q) => (q.options || []).some((o) => /rewritten/.test(o))), "the harder options are stored");
+  assert.deepEqual(res.body.questions, kept.questions.map(QT.publicQuestion), "what is shown is what will be marked");
+  assert.ok(res.body.questions.every((q) => !("correct" in q)), "no key to the browser");
+  const again = await finish();
+  assert.deepEqual(again.body.questions, res.body.questions);
+  assert.equal(saves, 1, "asking again does no more work");
 });
 
 test("a poem keeps its line breaks and stanzas; prose is still regrouped into paragraphs", async () => {

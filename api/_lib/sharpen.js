@@ -46,11 +46,15 @@ ${list}
 Respond with ONLY JSON: { "questions": [ { "n": the question number, "defensible": [option numbers] } ] }`;
 }
 
-async function sharpenQuestions(parsed, generate, rng = Math.random) {
-  if (!parsed || !Array.isArray(parsed.questions) || parsed.visual) return false;
-  const items = parsed.questions.map((q, i) => ({ q, n: i + 1 }))
-    // Only questions with worded answers: there is nothing to sharpen in a list of numbers or names.
+// The questions worth rewriting. Only ones with worded answers: there is nothing to sharpen in a list of numbers or names.
+function sharpenable(parsed) {
+  if (!parsed || !Array.isArray(parsed.questions) || parsed.visual) return [];
+  return parsed.questions.map((q, i) => ({ q, n: i + 1 }))
     .filter(({ q }) => q && q.type === "mc" && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.correct) && String(q.options[q.correct] || "").length >= 25);
+}
+
+async function sharpenQuestions(parsed, generate, rng = Math.random) {
+  const items = sharpenable(parsed);
   if (!items.length) return false;
   let answer;
   try {
@@ -88,4 +92,4 @@ async function sharpenQuestions(parsed, generate, rng = Math.random) {
   return changed;
 }
 
-module.exports = { sharpenQuestions, sharpenPrompt };
+module.exports = { sharpenable, sharpenQuestions, sharpenPrompt };

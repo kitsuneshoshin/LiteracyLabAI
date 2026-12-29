@@ -8,7 +8,7 @@ const { forCustomer } = require("./_lib/aiUsage");
 const { buildReadingPassagePrompt, correctiveAddendum } = require("./_lib/prompt");
 const { validatePassage } = require("./_lib/validate");
 const { levelFor, isHardLevel } = require("./_lib/gradeLevel");
-const { sharpenQuestions } = require("./_lib/sharpen");
+const { sharpenable, sharpenQuestions } = require("./_lib/sharpen");
 const { paragraphise } = require("./_lib/passageFormat");
 const { readability } = require("./_lib/gradeLevel");
 const QT = require("./_lib/questionTypes");
@@ -22,21 +22,43 @@ const VALID_TIERS = ["early", "elementary", "middle", "high"];
 const TIME_BUDGET_MS = 50000;
 // Room for a passage of several hundred words and its questions.
 const PASSAGE_MAX_TOKENS = 3500;
-// The examiner pass over the answer options (sharpen.js) runs only if writing the passage left time for it, and is
-// dropped if it is slow: the passage is then served with the options it was written with.
-const SHARPEN_START_BY_MS = 34000;
-const SHARPEN_LIMIT_MS = 18000;
+// The examiner pass over the answer options (sharpen.js) takes several seconds, so nobody waits for it: the passage goes
+// to the learner at once, and the app asks for the finished questions while they read (finishQuestions below). It is
+// dropped if it is slow, and the questions are then the ones written with the passage.
+const SHARPEN_LIMIT_MS = 25000;
 
-async function sharpenInTime(parsed, startedAt) {
-  if (Date.now() - startedAt > SHARPEN_START_BY_MS) return;
-  const copy = { ...parsed, questions: JSON.parse(JSON.stringify(parsed.questions)) };
+async function sharpenWithLimit(bank) {
+  const copy = { ...bank, questions: JSON.parse(JSON.stringify(bank.questions)) };
   let timer;
   const done = await Promise.race([
     sharpenQuestions(copy, generateFeedbackJSON).catch(() => false),
     new Promise((resolve) => { timer = setTimeout(resolve, SHARPEN_LIMIT_MS, false); }),
   ]);
   clearTimeout(timer);
-  if (done) parsed.questions = copy.questions;
+  return done ? copy.questions : bank.questions;
+}
+
+// The second half of a new passage. What this returns is what api/submit.js will mark, so it always reads the stored row
+// back: asking twice gives the same questions. It uses no credit and only ever does the work once.
+async function finishQuestions(res, supabase, userId, submissionId) {
+  const read = () => supabase.from("submissions").select("id, content, feedback").eq("id", submissionId).eq("profile_id", userId).maybeSingle();
+  const { data: row, error } = await read();
+  if (error) throw error;
+  let bank = row && row.content && row.content.generatedPassage;
+  if (!bank) return res.status(404).json({ error: "Reading passage not found for this account." });
+  if (bank.sharpenPending && !row.feedback) {
+    const { sharpenPending, ...rest } = bank;
+    const questions = await sharpenWithLimit(rest);
+    const { error: saveErr } = await supabase.from("submissions")
+      .update({ content: { ...row.content, generatedPassage: { ...rest, questions } } })
+      .eq("id", submissionId).eq("profile_id", userId).is("feedback", null)
+      .eq("content->generatedPassage->>sharpenPending", "true");
+    if (saveErr) throw saveErr;
+    const again = await read();
+    if (again.error) throw again.error;
+    bank = (again.data && again.data.content && again.data.content.generatedPassage) || bank;
+  }
+  return res.status(200).json({ submissionId, questions: bank.questions.map(QT.publicQuestion) });
 }
 
 // Generates a brand-new, original reading passage + comprehension questions
@@ -121,6 +143,8 @@ module.exports = async function handler(req, res) {
     }
 
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    // Finishing a passage already paid for: before the usage cap, which it must never run into.
+    if (body.finish) return await finishQuestions(res, supabase, user.id, String(body.submissionId || ""));
     const { tier, country, gradeLabel, interest, childId } = body;
     if (!VALID_TIERS.includes(tier)) return res.status(400).json({ error: `Invalid tier: ${tier}` });
     if (!country || !gradeLabel) return res.status(400).json({ error: "country and gradeLabel are required." });
@@ -178,12 +202,11 @@ module.exports = async function handler(req, res) {
       // If the styled plan keeps failing, fall back to plain multiple choice, keeping the written answer for Premium.
       const fallbackTemplate = withShort ? [...QT.MC_FOUR, "short"] : QT.MC_FOUR;
       const fallbackPrompt = buildReadingPassagePrompt({ tier, country, gradeLabel, textType, template: fallbackTemplate, skill: focus.skill || undefined, strict, exam: focus.exam || undefined, topic });
-      const startedAt = Date.now();
       ({ parsed } = await generateAndValidate(llmPrompt, tier, { template, textType, fallbackPrompt, fallbackTemplate, country, gradeLabel }));
       // A poem keeps its line breaks; prose is regrouped into paragraphs if the model sent one block.
       parsed.passage = (textType.lines || textType.two) ? String(parsed.passage).replace(/\r\n/g, "\n").trim() : paragraphise(parsed.passage);
       parsed.textType = textType.name;
-      if (isHardLevel(levelFor(country, gradeLabel, tier))) await sharpenInTime(parsed, startedAt);
+      if (isHardLevel(levelFor(country, gradeLabel, tier)) && sharpenable(parsed).length) parsed.sharpenPending = true;
       if (focus.skill) parsed.focusSkill = focus.skill.key;
       if (focus.exam) parsed.examStyle = focus.exam.name;
       if (textType.visual) parsed.visual = parsed.visual; // checked and tidied in generateAndValidate
@@ -211,6 +234,9 @@ module.exports = async function handler(req, res) {
       textType: parsed.textType,
       examStyle: parsed.examStyle || null,
       visual: parsed.visual || null,
+      // The app shows the passage now and asks for the finished questions next. An older open page ignores this and
+      // answers the questions above, which are what is stored until that second request.
+      finishing: !!parsed.sharpenPending,
       usage: updatedUsage,
     });
   } catch (err) {
