@@ -85,6 +85,6 @@ async function listModels() {
 }
 
 // The second look at feedback (proofCheck.js): the same model, called on its own so it can be tuned separately.
-const checkFeedbackJSON = (prompt, options) => generateFeedbackJSON(prompt, options);
+const checkFeedbackJSON = (prompt, options) => generateFeedbackJSON(prompt, { effort: "medium", ...options });
 
 module.exports = { generateFeedbackJSON, checkFeedbackJSON, listModels, usesCompletionTokens };

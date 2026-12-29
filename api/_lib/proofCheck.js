@@ -13,6 +13,9 @@ function falseWordInside(term, trick) {
   return !!m && !t.includes(m[1]);
 }
 
+// "This word has no helpful parts, learn it as a whole word" is not a trick.
+const emptyTrick = (trick) => /no (helpful|useful|clear) (prefix|suffix|word|part)|learn (it|this word) as a whole word/i.test(String(trick || ""));
+
 // A misspelling one item corrects must not survive inside another item's "correction".
 function correctionsKeepingAMistake(items) {
   const wrong = new Set();
@@ -36,7 +39,7 @@ function removeSpelling(parsed, bad) {
 
 function proveAndDrop(parsed) {
   if (Array.isArray(parsed.spellingGrammar)) removeSpelling(parsed, correctionsKeepingAMistake(parsed.spellingGrammar));
-  for (const v of Array.isArray(parsed.vocab) ? parsed.vocab : []) if (v && v.trick && falseWordInside(v.term, v.trick)) delete v.trick;
+  for (const v of Array.isArray(parsed.vocab) ? parsed.vocab : []) if (v && v.trick && (falseWordInside(v.term, v.trick) || emptyTrick(v.trick))) delete v.trick;
 }
 
 function buildProofPrompt({ parsed, text, task, gradeLabel }) {
@@ -59,11 +62,11 @@ vocabulary:
 ${numbered(parsed.vocab, (v) => ({ term: v.term, definition: v.definition, example: v.example, trick: v.trick }))}
 
 Report:
-1. badCorrections: numbers of corrections where the original was not actually wrong, or the corrected version is still wrong, is the wrong fix (for example "brought" kept where "bought" was meant), or changes the meaning. A style preference is not an error.
+1. badCorrections: numbers of corrections where the original was not actually wrong, or the corrected version is still wrong, is the wrong fix (for example "brought" kept where "bought" was meant), or changes the meaning. Read each corrected version inside its whole sentence: tense must match the rest of the piece (in a story told in the past, "I first think" is still wrong), and every mistake in the quoted words must be fixed. A style preference is not an error.
 2. badVocab: numbers of vocabulary words that are not correct standard words worth learning (including a word copied from the pupil's own mistake), or whose definition or example is wrong.
 3. badTricks: numbers of vocabulary words whose "trick" says something untrue about spelling, word parts or word history.
 4. glow: an empty string if it is fine. Rewrite it only if it speaks as the pupil ("I", "my") outside quotation marks, says something untrue about the writing, or uses a term a pupil of this age would not understand.
-5. grow: an empty string if it is fine. Rewrite it only if (a) the writing clearly does not do what the task asked (different subject, kind of writing, viewpoint or mood) and the grow does not tackle that; (b) it asks for something the writing already does; or (c) it speaks as the pupil, gives more than one action, or is unclear. A rewrite is one or two short sentences to "you", with one action, saying where in their writing to do it. If the task was missed, say kindly what the task asked for and one way to do it. Quote only words that are in their writing.
+5. grow: an empty string if it is fine. Rewrite it only if (a) the writing clearly does not do what the task asked (different subject, kind of writing, viewpoint or mood) and the grow does not tackle that; (b) it asks for something the writing already does; (c) it speaks as the pupil, gives more than one action, or is unclear; or (d) it is about something small or forced while a much bigger problem is obvious, such as verbs in the wrong tense again and again or sentences that run together. A rewrite is one or two short sentences to "you", with one action, saying where in their writing to do it. If the task was missed, say kindly what the task asked for and one way to do it. Quote only words that are in their writing.
 6. growNext: an empty string if it is fine or there is none. Rewrite it only if it repeats or contradicts the grow, asks for something already done, or speaks as the pupil.
 
 Respond with ONLY JSON: {"badCorrections":[],"badVocab":[],"badTricks":[],"glow":"","grow":"","growNext":""}`;
@@ -98,14 +101,14 @@ function applyProof(parsed, verdict, text, task) {
   }
 }
 
-async function proofCheck(parsed, { text, task, gradeLabel, generate, ms = 15000 }) {
+async function proofCheck(parsed, { text, task, gradeLabel, generate, ms = 20000 }) {
   if (!parsed) return parsed;
   proveAndDrop(parsed);
   if (ms < 4000) return parsed; // no time left in this request
   let timer;
   try {
     const verdict = await Promise.race([
-      generate(buildProofPrompt({ parsed, text, task, gradeLabel }), { maxTokens: 900 }),
+      generate(buildProofPrompt({ parsed, text, task, gradeLabel }), { maxTokens: 1500 }),
       new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms); }),
     ]);
     if (verdict) applyProof(parsed, verdict.parsed, text, task);

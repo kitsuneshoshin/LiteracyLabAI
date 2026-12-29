@@ -22,6 +22,9 @@ test("a correction that keeps the typo and a word trick that isn't true are remo
   assert.equal(f.spellingGrammar.length, 2);
   assert.equal(f.spellingGrammarTotal, 5);
   assert.equal(f.vocab[0].trick, undefined);
+  const g = { vocab: [{ term: "muddle", trick: "Look inside: muddle has no helpful prefix or suffix, so learn it as a whole word." }] };
+  proveAndDrop(g);
+  assert.equal(g.vocab[0].trick, undefined);
   assert.equal(falseWordInside("together", "Find the word get inside together."), false);
 });
 
