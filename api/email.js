@@ -181,6 +181,8 @@ async function handleQaContent(req, res) {
     const body = (typeof req.body === "string" ? JSON.parse(req.body) : req.body) || {};
     const ask = require("./_lib/openai").generateFeedbackJSON;
     const generate = (prompt, o = {}) => ask(prompt, { maxTokens: o.maxTokens, model: body.model, effort: body.effort });
+    // { full: { tier, country, gradeLabel, type } }: the paid-plan passage as a learner gets it, timed, saving nothing.
+    if (body.full) return res.status(200).json(await require("./reading-passage").timeFullPassage(body.full));
     // { sample: { country, grade }, extra, effort }: one prose passage with a trial instruction added, to tune the level.
     if (body.sample) {
       const picked = QC.readingSample(body.sample.country, body.sample.grade);

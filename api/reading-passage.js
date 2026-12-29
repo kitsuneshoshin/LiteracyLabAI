@@ -74,6 +74,7 @@ async function finishQuestions(res, supabase, userId, submissionId) {
 // is never turned away just because a fancier question style was hard to write.
 async function generateAndValidate(prompt, tier, opts = {}) {
   const { template, textType, fallbackPrompt, country, gradeLabel } = opts;
+  const generate = opts.generate || generateFeedbackJSON;
   const fallbackTemplate = opts.fallbackTemplate || QT.MC_FOUR;
   const rng = opts.rng || Math.random;
   const startedAt = Date.now();
@@ -81,13 +82,14 @@ async function generateAndValidate(prompt, tier, opts = {}) {
   const timeForAnother = () => Date.now() - startedAt + lastDuration * 1.2 <= TIME_BUDGET_MS;
   const attemptWith = async (p, tpl, strictLevel) => {
     const attemptStarted = Date.now();
-    const attempt = await generateFeedbackJSON(p, { maxTokens: PASSAGE_MAX_TOKENS });
+    const attempt = await generate(p, { maxTokens: PASSAGE_MAX_TOKENS });
     lastDuration = Date.now() - attemptStarted;
     if (attempt.parsed && textType && textType.visual && attempt.parsed.visual) attempt.parsed.visual = normalizeVisual(attempt.parsed.visual);
     if (attempt.parsed && Array.isArray(attempt.parsed.questions)) attempt.parsed.questions = QT.normalizeQuestions(attempt.parsed.questions, tpl, rng, tier);
     const check = validatePassage(attempt.parsed, { tier, template: tpl, textType, country, gradeLabel, strictLevel });
     // Passing the usual checks, even if it is easier than we would like.
     const usable = check.ok || (!!strictLevel && validatePassage(attempt.parsed, { tier, template: tpl, textType, country, gradeLabel }).ok);
+    if (opts.log) opts.log.push({ ms: lastDuration, ok: check.ok, usable, issues: check.issues });
     return { attempt, check, usable };
   };
   const fkOf = (x) => readability(String(x.attempt.parsed.passage || "")).fk;
@@ -244,3 +246,18 @@ module.exports = async function handler(req, res) {
   }
 };
 module.exports.generateAndValidate = generateAndValidate;
+
+// For the admin content check: the same work as a paid learner's request, with each attempt's time and problems.
+module.exports.timeFullPassage = async function ({ tier, country, gradeLabel, type } = {}) {
+  if (!VALID_TIERS.includes(tier)) return { error: "Unknown tier." };
+  const textType = (QT.TEXT_TYPES[tier] || []).find((t) => t.name === type) || QT.pickTextType(tier);
+  const template = [...QT.pickTemplate(tier, Math.random, textType), ...(QT.SHORT_MARKS[tier] ? ["short"] : [])];
+  const args = { tier, country, gradeLabel, textType, strict: true, topic: readingTopic(tier) };
+  const log = [];
+  const startedAt = Date.now();
+  let error = null;
+  try {
+    await generateAndValidate(buildReadingPassagePrompt({ ...args, template }), tier, { template, textType, fallbackPrompt: buildReadingPassagePrompt({ ...args, template: [...QT.MC_FOUR, "short"] }), fallbackTemplate: [...QT.MC_FOUR, "short"], country, gradeLabel, log });
+  } catch (e) { error = e.message; }
+  return { textType: textType.name, ms: Date.now() - startedAt, attempts: log, error };
+};
