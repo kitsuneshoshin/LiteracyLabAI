@@ -39,11 +39,11 @@ function usesCompletionTokens(model) {
   return /^(gpt-[5-9]|o\d)/.test(String(model));
 }
 
-async function generateFeedbackJSON(prompt, { maxTokens, model: modelOverride } = {}) {
+async function generateFeedbackJSON(prompt, { maxTokens, model: modelOverride, effort } = {}) {
   const openai = getOpenAI();
   const model = modelOverride || process.env.OPENAI_MODEL || DEFAULT_MODEL;
   const budget = maxTokens || 2048;
-  const limit = usesCompletionTokens(model) ? { max_completion_tokens: budget * 3, reasoning_effort: "low" } : { max_tokens: budget };
+  const limit = usesCompletionTokens(model) ? { max_completion_tokens: budget * 3, reasoning_effort: effort || "low" } : { max_tokens: budget };
 
   let completion;
   try {

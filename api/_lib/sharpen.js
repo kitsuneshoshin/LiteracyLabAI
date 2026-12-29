@@ -21,6 +21,8 @@ Rules:
 - Each wrong option is a reading that a clever pupil could hold after a quick read, and is ruled out by one specific detail of the passage. Build it from real details of the passage. Give that detail in "ruledOutBy".
 - At least one wrong option in each question should sound more subtle or impressive than the right one.
 - The right option says the same as before, in the plainest words that are still accurate. It must be fully supported by the passage, and be the only one that is.
+- The trap that matters most: imagine a clever pupil who has NOT read the passage and picks whatever sounds wisest, kindest or most balanced. At least two wrong options in each question must be exactly what that pupil would pick, and the passage must show they are wrong. The right option should hang on a particular detail of this passage that nobody could have guessed, and should not be the most attractive-sounding of the four.
+- Do not give the four options a shared opening or a shared half with only the ending changed.
 - Keep the passage's spelling style, and words a pupil of this level can read.
 
 Respond with ONLY JSON: { "questions": [ { "n": the question number, "right": "the right option", "wrong": [ { "text": "option", "ruledOutBy": "the detail" }, three in all ] } ] }`;

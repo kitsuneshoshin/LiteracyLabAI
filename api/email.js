@@ -169,7 +169,13 @@ async function handleQaContent(req, res) {
   if (req.method === "POST") {
     const body = (typeof req.body === "string" ? JSON.parse(req.body) : req.body) || {};
     const ask = require("./_lib/openai").generateFeedbackJSON;
-    const generate = (prompt, o = {}) => ask(prompt, { maxTokens: o.maxTokens, model: body.model });
+    const generate = (prompt, o = {}) => ask(prompt, { maxTokens: o.maxTokens, model: body.model, effort: body.effort });
+    if (body.sharpen) {
+      const set = { passage: String(body.passage || ""), visual: body.visual, questions: body.questions };
+      const t0 = Date.now();
+      await require("./_lib/sharpen").sharpenQuestions(set, generate);
+      return res.status(200).json({ questions: set.questions, ms: Date.now() - t0 });
+    }
     return res.status(200).json(await QC.solve({ passage: String(body.passage || ""), visual: body.visual, questions: body.questions, withText: !!body.withText, generate }));
   }
   const plan = QC.samplePlan();
