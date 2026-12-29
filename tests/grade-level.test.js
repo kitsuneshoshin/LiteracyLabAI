@@ -66,8 +66,8 @@ test("a Reception child is no longer given a Year 2 passage, and Year 10 is not 
 test("the prompt names the year, the vocabulary and the sentence limit, and asks for a small stretch only", () => {
   const p = buildReadingPassagePrompt({ tier: "elementary", country: UK, gradeLabel: "Year 4" });
   assert.match(p, /an 8-year-old in Year 4/);
-  assert.match(p, /sentences average 12 words/);
-  assert.match(p, /grade 6\.5/);
+  assert.match(p, /sentences average 11 words/);
+  assert.match(p, /grade 6,/);
   assert.match(p, /small stretch/);
   assert.doesNotMatch(p, /adult-register/);
   const young = buildReadingPassagePrompt({ tier: "early", country: UK, gradeLabel: "Year 1" });

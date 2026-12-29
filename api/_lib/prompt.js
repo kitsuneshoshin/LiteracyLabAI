@@ -561,8 +561,8 @@ function difficultyRule(count) {
 // 2026) was asking for a little MORE than the target, in numbers it can follow: sentence length and long words.
 function hardLevelRule(band, level) {
   const older = level.cefr ? /^C/.test(level.cefr) : level.age >= 13;
-  const fk = band.fk + (older ? 2 : 1);
-  const avg = band.avg + (older ? 2 : 1);
+  const fk = band.fk + (older ? 2 : 0.5);
+  const avg = band.avg + (older ? 2 : 0);
   const long = band.fk >= 11 ? 24 : band.fk >= 10 ? 21 : band.fk >= 8.5 ? 15 : band.fk >= 7.5 ? 13 : 11;
   return `THE READING LEVEL MATTERS AS MUCH AS ANYTHING HERE, AND EARLIER DRAFTS HAVE COME OUT FAR TOO EASY. The passage must measure about Flesch-Kincaid grade ${fk}; this is checked after you write it. To do that: (1) sentences average ${avg} words, never more than ${band.avg * 2}, and most join two or three ideas with words such as although, whereas, which, because or despite; use very little short dialogue. (2) At least ${long} words in every 100 have three or more syllables: choose the precise, longer word (for example "considerable" rather than "big", "anticipate" rather than "expect", "reluctantly" rather than "slowly"), keeping every word correct and natural.`;
 }

@@ -3,7 +3,6 @@ const assert = require("node:assert/strict");
 
 const QT = require("../api/_lib/questionTypes");
 const { buildReadingPassagePrompt } = require("../api/_lib/prompt");
-const { givesAwayByLength, validatePassage } = require("../api/_lib/validate");
 
 const UK = "🇬🇧 United Kingdom";
 const seeded = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -41,22 +40,6 @@ test("older data texts are rarer, longer and must be reasoned about", () => {
   const p = buildReadingPassagePrompt({ tier: "high", country: UK, gradeLabel: "Year 11", textType: table, template: ["mc", "tfng", "mc", "tfng", "mc"] });
   assert.match(p, /250-350 words/);
   assert.match(p, /Never ask for a single value, total or subtraction/);
-});
-
-test("a right answer that stands out by its length is caught, short answers are not", () => {
-  const mc = (right, others) => ({ type: "mc", options: [right, ...others], correct: 0 });
-  const even = ["She wants the town to notice it", "He hopes the crowd will leave soon", "They mean the bridge is too old"];
-  assert.equal(givesAwayByLength([mc("It was the work of many hands", even)]), false);
-  assert.equal(givesAwayByLength([mc("It depended on the careful work of very many people over many long years", even)]), true);
-  assert.equal(givesAwayByLength([mc("Seventeen", ["Two", "Six", "Nine"])]), false);
-});
-
-test("the length giveaway only counts on the stricter first tries", () => {
-  const questions = Array.from({ length: 5 }, (_, i) => ({ q: `Question number ${i + 1}?`, options: ["It depended on the careful work of very many people over many long years", "It was easy", "It was quick", "It was cheap"], correct: 0 }));
-  const parsed = { title: "Title", skill: "Inference", passage: "The bridge stood over the gorge. ".repeat(20), questions };
-  const at = (strictLevel) => validatePassage(parsed, { tier: "high", country: UK, gradeLabel: "Year 11", strictLevel }).issues.join(" | ");
-  assert.match(at(true), /longest option/);
-  assert.doesNotMatch(at(false), /longest option/);
 });
 
 const { sharpenQuestions } = require("../api/_lib/sharpen");

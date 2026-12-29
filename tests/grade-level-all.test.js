@@ -59,7 +59,7 @@ test("READING, every country and year: the prompt carries that year's length and
     assert.ok(p.includes(`roughly ${lv.reading.words[0]}-${lv.reading.words[1]} words`), `${where}: length`);
     // Older learners are asked to aim a little above their target sentence length.
     const older = lv.cefr ? /^C/.test(lv.cefr) : lv.age >= 13;
-    const sentence = isHardLevel(lv) ? `sentences average ${lv.reading.avg + (older ? 2 : 1)} words` : `close to ${lv.reading.avg} words`;
+    const sentence = isHardLevel(lv) ? `sentences average ${lv.reading.avg + (older ? 2 : 0)} words` : `close to ${lv.reading.avg} words`;
     assert.ok(p.includes(sentence), `${where}: sentence limit`);
     assert.ok(p.includes(lv.reading.vocab), `${where}: vocabulary`);
     assert.ok(p.includes(g.grade), `${where}: names the year`);
