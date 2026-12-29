@@ -9,6 +9,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `4b3583d` Vocabulary bank heading: capital V
+## 2026-12-29
+
+- `2cae55a` Household weekly email: one card per learner, no contradicting skill lines
+
 ## 2026-12-28
 
 - `5257b9e` Games: the four panels share one look
