@@ -165,6 +165,13 @@ async function handleQaContent(req, res) {
   }
   if (!allowed) return res.status(401).json({ error: "Unauthorized." });
   const QC = require("./_lib/qaContent");
+  // POST { passage, visual, questions, model, withText }: mark an already generated set with another model, to compare difficulty.
+  if (req.method === "POST") {
+    const body = (typeof req.body === "string" ? JSON.parse(req.body) : req.body) || {};
+    const ask = require("./_lib/openai").generateFeedbackJSON;
+    const generate = (prompt, o = {}) => ask(prompt, { maxTokens: o.maxTokens, model: body.model });
+    return res.status(200).json(await QC.solve({ passage: String(body.passage || ""), visual: body.visual, questions: body.questions, withText: !!body.withText, generate }));
+  }
   const plan = QC.samplePlan();
   if (req.query && req.query.plan === "1") return res.status(200).json({ count: plan.length, plan });
   // &country=..&grade=.. measures any year's reading passage, not just the fixed list.
