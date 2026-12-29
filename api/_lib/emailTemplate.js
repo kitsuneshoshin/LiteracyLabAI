@@ -113,6 +113,31 @@ function noteBox(text, isRich) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 4px;"><tr><td class="ll-tint" style="background:${BRAND.wineTint};border-radius:10px;padding:14px 18px;font-family:${FONT_SANS};font-size:14px;line-height:1.6;color:${BRAND.wineInk};">${isRich ? rich(text) : esc(text)}</td></tr></table>`;
 }
 
+// One bordered card per person (the household email): { title, sub, meters, items: [{ label, title, text }] }.
+function cardsBlock(cards) {
+  const line = (cls, color, style, text) => `<div class="${cls}" style="font-family:${FONT_SANS};color:${color};${style}">${esc(text)}</div>`;
+  return cards.map((card) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;"><tr><td class="ll-rule" style="border:1px solid ${BRAND.border};border-radius:12px;padding:16px 18px 6px;">
+    ${line("ll-ink", BRAND.ink, "font-size:19px;line-height:1.35;font-weight:700;", card.title)}
+    ${card.sub ? line("ll-soft", BRAND.inkSoft, "font-size:14px;line-height:1.6;", card.sub) : ""}
+    ${meterBlock(card.meters)}
+    ${(card.items || []).map((it) => `<div style="margin:10px 0;">
+      ${line("ll-ai", BRAND.wineInk, "font-size:13px;line-height:1.5;font-weight:600;", it.label)}
+      ${line("ll-ink", BRAND.ink, "font-size:16px;line-height:1.5;font-weight:600;", it.title)}
+      ${it.text ? line("ll-soft", BRAND.inkSoft, "font-size:14px;line-height:1.55;", it.text) : ""}
+    </div>`).join("")}
+  </td></tr></table>`).join("\n");
+}
+
+function cardText(card) {
+  return [
+    card.title,
+    ...(card.sub ? [card.sub] : []),
+    ...(card.meters || []).map((m) => `${m.label}: ${m.value}`),
+    ...(card.items || []).map((it) => `${it.label}: ${it.title}${it.text ? `. ${it.text}` : ""}`),
+    "",
+  ];
+}
+
 // "Was this email useful?" row: one click records a thumbs up or down, and
 // "Tell us more" opens the full feedback form. The feedback page reads the
 // email and the rating from the link, so nothing is asked twice.
@@ -151,6 +176,7 @@ function blockText(b, rich, campaign) {
  * @param {string} [c.heading]   omitted for a personal reply, which opens with a greeting instead
  * @param {string[]} c.paragraphs   plain text, escaped here
  * @param {{title,text}[]} [c.steps]
+ * @param {object[]} [c.cards]      one bordered card per person, shown after the paragraphs (see cardsBlock)
  * @param {{label,value,pct}[]} [c.meters]  progress bars shown under the paragraphs (for example days practised this week)
  * @param {{label,url}} [c.cta]
  * @param {string} [c.note]
@@ -174,6 +200,7 @@ function buildEmail(c) {
       : [
         ...(c.paragraphs || []).map((t) => paragraph(t, c.rich)),
         ...(c.bullets && c.bullets.length ? [bulletsBlock(c.bullets, c.rich)] : []),
+        ...(c.cards && c.cards.length ? [cardsBlock(c.cards)] : []),
         ...(c.meters && c.meters.length ? [meterBlock(c.meters)] : []),
         c.steps ? stepsBlock(c.steps, c.rich) : "",
         c.cta ? button(c.cta.label, ctaUrl) : "",
@@ -257,6 +284,7 @@ ${body}
     ...(c.heading ? [c.heading, ""] : []),
     ...(c.blocks ? c.blocks.flatMap((blk) => blockText(blk, c.rich, c.campaign)) : (c.paragraphs || []).flatMap((p) => [c.rich ? plain(p) : p, ""])),
     ...(!c.blocks && c.bullets && c.bullets.length ? c.bullets.map((t) => "- " + (c.rich ? plain(t) : t)).concat([""]) : []),
+    ...(!c.blocks && c.cards ? c.cards.flatMap(cardText) : []),
     ...(c.blocks ? [] : c.meters && c.meters.length ? c.meters.filter((m) => m && m.label && Number.isFinite(m.pct)).map((m) => `${m.label}: ${m.value}`).concat([""]) : []),
     ...(!c.blocks && c.steps ? c.steps.map((raw, i) => { const st = stepParts(raw); const f = c.rich ? plain : String; return `${i + 1}. ${[f(st.title), f(st.text)].filter(Boolean).join(" - ")}`; }).concat([""]) : []),
     ...(!c.blocks && c.cta ? [`${c.cta.label}: ${ctaUrl}`, ""] : []),

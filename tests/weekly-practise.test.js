@@ -144,10 +144,13 @@ test("Core weekly email: a drop or a flat week is reported honestly", () => {
 
 test("Premium digest: names the skill to practise next for each learner who has one", () => {
   const e = buildPaidEmail("prem-digest", { token: TOKEN, address: "x", pieces: 3, words: 420, learners: [{ name: "Maya", pieces: 2, words: 300, report }, { name: "Sam", pieces: 1, words: 120 }] });
-  assert.match(e.html, /Maya, practise next: Modal Verbs/);
-  assert.match(e.html, /Maya: 1 more piece than last week\./);
-  assert.match(e.html, /Maya: Average target mastery is 64%, up 5 points on a week ago\./);
-  assert.doesNotMatch(e.html, /Sam, practise next/);
+  // One card each: Maya has a report, Sam does not.
+  const [maya, sam] = e.text.split(/\nSam\n/);
+  assert.match(maya, /Practise next: Modal Verbs\. It is at 38%/);
+  assert.match(maya, /2 pieces · 300 words · 1 more piece than last week/);
+  assert.match(maya, /Average target mastery: 64%, up 5 points on a week ago/);
+  assert.doesNotMatch(sam, /Practise next/);
+  assert.match(e.html, /Modal Verbs/);
 });
 
 // ------------------------------------------------------------------ the daily job

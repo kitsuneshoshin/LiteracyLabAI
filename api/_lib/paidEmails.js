@@ -127,6 +127,31 @@ function reportMeters(r) {
   return r && r.masteryPct != null ? [{ label: "Average target mastery", value: `${r.masteryPct}%`, pct: r.masteryPct }] : [];
 }
 
+// One learner's card in the household email. Every line is real data or left out.
+function learnerCard(l) {
+  const r = l.report;
+  const diff = r && r.prevPieces > 0 ? r.pieces - r.prevPieces : null;
+  const compare = diff == null ? null
+    : diff === 0 ? "same number of pieces as last week"
+      : `${Math.abs(diff)} ${diff > 0 ? "more" : "fewer"} ${s(Math.abs(diff), "piece", "pieces")} than last week`;
+  const delta = r && r.masteryDelta;
+  const items = [];
+  // Never praise and prescribe the same skill in one card.
+  if (r && r.going && !(r.next && r.next.skill.name === r.going.name)) items.push({ label: "Going well", title: `${r.going.name} (${r.going.pct}%)` });
+  // The card already names the skill, so the explanation does not repeat it.
+  if (r && r.next) items.push({ label: "Practise next", title: r.next.skill.name, text: r.next.why.replace(`${r.next.skill.name} is at`, "It is at").replace(`${r.next.skill.name} is the lowest`, "This is the lowest") });
+  return {
+    title: l.name,
+    sub: [`${l.pieces} ${s(l.pieces, "piece", "pieces")}`, l.words ? `${l.words} words` : null, compare].filter(Boolean).join(" · "),
+    meters: r && r.masteryPct != null ? [{
+      label: "Average target mastery",
+      value: `${r.masteryPct}%${delta == null ? "" : delta === 0 ? ", same as a week ago" : `, ${signed(delta)} on a week ago`}`,
+      pct: r.masteryPct,
+    }] : [],
+    items,
+  };
+}
+
 const CONTENT = {
   "core-welcome": () => ({
     subject: "Welcome to LiteracyLab AI Core",
@@ -200,14 +225,8 @@ const CONTENT = {
     heading: "Your household this week",
     paragraphs: [
       `Across the household: ${c.pieces} ${s(c.pieces, "piece", "pieces")} completed${c.words ? `, ${c.words} words written` : ""}.`,
-      ...c.learners.map((l) => `${l.name}: ${l.pieces} ${s(l.pieces, "piece", "pieces")}, ${l.words} words.`),
-      ...focusLines(c),
-      ...c.learners.filter((l) => l.report).flatMap((l) => [
-        ...(l.report.prevPieces > 0 ? [`${l.name}: ${l.report.pieces === l.report.prevPieces ? "the same number of pieces as" : `${Math.abs(l.report.pieces - l.report.prevPieces)} ${l.report.pieces > l.report.prevPieces ? "more" : "fewer"} ${s(Math.abs(l.report.pieces - l.report.prevPieces), "piece", "pieces")} than`} last week.`] : []),
-        ...(masteryLine(l.report) ? [`${l.name}: ${masteryLine(l.report)}`] : []),
-        ...(l.report.next ? [`${l.name}, practise next: ${l.report.next.skill.name}. ${l.report.next.why}`] : []),
-      ]),
     ],
+    cards: c.learners.map(learnerCard),
     meters: weekMeters(c),
     cta: { label: "Open the dashboard", url: SITE + "/app.html" },
     reason: LIFECYCLE_REASON("Premium"),
@@ -316,6 +335,7 @@ function buildPaidEmail(key, ctx) {
     preheader: c.preheader,
     heading: c.heading,
     paragraphs: c.paragraphs,
+    cards: c.cards,
     steps: c.steps,
     meters: c.meters,
     cta,

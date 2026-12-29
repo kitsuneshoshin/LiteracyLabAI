@@ -133,8 +133,8 @@ test("Core weekly report shows the real numbers, the reading average and the foc
 test("Premium digest lists every learner and the household total", () => {
   const e = buildPaidEmail("prem-digest", { token: TOKEN, address: "x", pieces: 3, words: 420, glow: null, grow: null, learners: [{ name: "Maya", pieces: 2, words: 300 }, { name: "Sam", pieces: 1, words: 120 }] });
   assert.match(e.html, /Across the household: 3 pieces completed, 420 words written\./);
-  assert.match(e.html, /Maya: 2 pieces, 300 words\./);
-  assert.match(e.html, /Sam: 1 piece, 120 words\./);
+  assert.match(e.html, /Maya<\/div>[\s\S]*?2 pieces · 300 words/);
+  assert.match(e.html, /Sam<\/div>[\s\S]*?1 piece · 120 words/);
 });
 
 test("a learner's name in the digest is escaped, never treated as markup", () => {
@@ -225,8 +225,8 @@ test("job: a Premium parent gets a digest that names each learner's week", async
   await runFreeEmailJob({ supabase: fakeDb(tables), now: MON, send: r.send, address: "x", dryRun: false });
   assert.match(r.sent[0].subject, /household's week/);
   assert.match(r.sent[0].html, /Across the household: 3 pieces completed, 250 words written\./);
-  assert.match(r.sent[0].html, /Maya: 2 pieces, 200 words\./);
-  assert.match(r.sent[0].html, /Sam: 1 piece, 50 words\./);
+  assert.match(r.sent[0].html, /Maya<\/div>[\s\S]*?2 pieces · 200 words/);
+  assert.match(r.sent[0].html, /Sam<\/div>[\s\S]*?1 piece · 50 words/);
 });
 
 test("job: 'pro' (the legacy plan) is treated as Premium", async () => {
