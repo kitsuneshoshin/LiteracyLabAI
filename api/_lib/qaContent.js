@@ -39,7 +39,26 @@ function readingSample(country, gradeLabel) {
   return age ? { kind: "reading", country, gradeLabel, tier: tierForAge(age) } : null;
 }
 
-async function runSample({ kind, country, gradeLabel, tier, exam, generate, rng = Math.random }) {
+// How hard are the multiple choice questions? A second model call answers them with the options shuffled. Without the
+// passage it shows how often the wording alone gives the answer away (25% would be pure chance); with the passage, any
+// answer that differs from the key is worth reading by eye, because it may be a wrong or debatable key.
+async function solve({ passage, visual, questions, generate, withText, rng = Math.random }) {
+  const items = (questions || []).filter((q) => q && q.type === "mc" && Array.isArray(q.options)).map((q) => {
+    const options = QT.shuffle(q.options, rng);
+    return { q: q.q, options, key: options.indexOf(q.options[q.correct]) };
+  });
+  if (!items.length) return { right: 0, total: 0, missed: [] };
+  const source = withText
+    ? `Read the text, then answer each question from the text.\n\nTEXT:\n${passage}${visual ? "\n" + JSON.stringify(visual) : ""}`
+    : "You have NOT seen the text these questions are about. Using only the wording of the questions and options, make your best guess at each answer.";
+  const list = items.map((it, i) => `${i + 1}. ${it.q}\n${it.options.map((o, k) => `   ${k}) ${o}`).join("\n")}`).join("\n");
+  const { parsed } = await generate(`${source}\n\nQUESTIONS:\n${list}\n\nRespond with ONLY JSON: { "answers": [the option number for each question, in order] }`, { maxTokens: 800 });
+  const answers = (parsed && Array.isArray(parsed.answers) ? parsed.answers : []).map(Number);
+  const missed = items.map((it, i) => (answers[i] === it.key ? null : { q: it.q, key: it.options[it.key], chose: it.options[answers[i]] })).filter(Boolean);
+  return { right: items.length - missed.length, total: items.length, missed };
+}
+
+async function runSample({ kind, country, gradeLabel, tier, exam, generate, measure, rng = Math.random }) {
   const level = levelFor(country, gradeLabel, tier);
   const t0 = Date.now();
   if (kind === "reading") {
@@ -55,8 +74,14 @@ async function runSample({ kind, country, gradeLabel, tier, exam, generate, rng 
     const onLevel = validatePassage(parsed, { tier, template, textType, country, gradeLabel, strictLevel: true }).ok;
     const text = parsed && parsed.passage ? String(parsed.passage) : "";
     const r = readability(text);
+    let guess = null;
+    if (measure && parsed) {
+      const args = { passage: text, visual: parsed.visual, questions: parsed.questions, generate, rng };
+      const [blind, open] = await Promise.all([solve({ ...args, withText: false }), solve({ ...args, withText: true })]);
+      guess = { blind, open };
+    }
     return {
-      kind, country, gradeLabel, tier, exam: examStyle ? examStyle.name : null, textType: textType.name, topic, title: parsed && parsed.title,
+      guess, kind, country, gradeLabel, tier, exam: examStyle ? examStyle.name : null, textType: textType.name, topic, title: parsed && parsed.title,
       passage: text, visual: parsed && parsed.visual || null,
       questions: ((parsed && parsed.questions) || []).map((q) => ({ type: q.type, q: q.q || q.prompt || q.text, options: q.options, correct: q.correct, answer: q.answer })),
       measured: { words: r.words, avgSentence: Number(r.avg.toFixed(1)), fk: Number(r.fk.toFixed(1)) },
@@ -77,4 +102,4 @@ async function runSample({ kind, country, gradeLabel, tier, exam, generate, rng 
   };
 }
 
-module.exports = { samplePlan, readingSample, runSample, tierForAge };
+module.exports = { samplePlan, readingSample, runSample, tierForAge, solve };

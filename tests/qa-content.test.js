@@ -38,3 +38,14 @@ test("the admin-only route exists and refuses anyone who is not an admin", () =>
   assert.match(fn, /isOwner\(user\)/);
   assert.match(fn, /401/);
 });
+
+test("the difficulty check asks without the text and with it, and reports what was missed", async () => {
+  const { solve } = require("../api/_lib/qaContent");
+  const questions = [{ type: "mc", q: "Which?", options: ["right", "no", "nope", "never"], correct: 0 }, { type: "tfng", q: "x", correct: 0 }];
+  let seen = "";
+  const generate = async (p) => { seen = p; const n = p.match(/(\d)\) right/)[1]; return { parsed: { answers: [Number(n)] } }; };
+  const open = await solve({ passage: "SECRET TEXT", questions, generate, withText: true });
+  assert.deepEqual([open.right, open.total], [1, 1]); assert.match(seen, /SECRET TEXT/);
+  const blind = await solve({ passage: "SECRET TEXT", questions, generate, withText: false });
+  assert.equal(blind.total, 1); assert.doesNotMatch(seen, /SECRET TEXT/);
+});
