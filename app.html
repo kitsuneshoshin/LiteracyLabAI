@@ -4566,7 +4566,7 @@ function PastPiece({ session, childId, submissionId, displayName, onClose }){
           <div className="flex flex-col gap-4">
             {d.prompt && d.prompt.prompt && (
               <div className="card p-4 sm:p-5">
-                <div className="label-mono mb-1.5" style={{ color: "var(--ink-soft)" }}>The idea</div>
+                <div className="label-mono mb-1.5" style={{ color: "var(--ink-soft)" }}>Your task</div>
                 <p className="text-[15px] leading-[1.6] font-read" style={{ color: "var(--ink)" }}>{d.prompt.prompt}</p>
               </div>
             )}
@@ -5931,12 +5931,6 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
       <OpenSections.Provider value={true}>
       <div className="flex flex-col gap-4 min-w-0">
       <OverallScorePanel feedback={feedback} />
-
-      {feedback?.growNext && (
-        <div className="card p-5 sm:p-6 [&>div]:mt-0 [&>div]:pt-0 [&>div]:border-t-0">
-          <GrowNextBlock feedback={feedback} />
-        </div>
-      )}
 
       {submittedText && feedback?.highlights && (
         <div className="card p-5 sm:p-6">
