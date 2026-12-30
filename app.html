@@ -1840,7 +1840,7 @@ function VocabularyBank({ session, childId, backendLive, onSeePlans, displayName
 
   return (
     <div className="max-w-none mx-auto flex flex-col gap-4">
-      <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }}>
+      <div className="card p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div className="min-w-0">
             <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>{who} Vocabulary Bank</h2>
@@ -1918,7 +1918,7 @@ function VocabularyBank({ session, childId, backendLive, onSeePlans, displayName
             )}
           </div>
           {wordOfDay && !query.trim() && (
-            <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Word of the day">
+            <div className="card p-5 sm:p-6" aria-label="Word of the day">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="label-mono" style={{ color: "var(--gold-ink)", fontWeight: 700 }}>Word of the day</span>
                 <MasteryPips box={vocabBoxOf(boxes, wordOfDay.term)} />
@@ -3615,7 +3615,7 @@ function BossPieces({ pieces, beaten, onOpen }){
   const shelf = bossShelf(pieces, beaten);
   const allBeaten = shelf.length > 0 && shelf.every((p) => p.beaten);
   return (
-    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Boss Battle">
+    <div className="card p-5 sm:p-6" aria-label="Boss Battle">
       <div className="flex items-center gap-2 flex-wrap">
         <span aria-hidden="true" className="text-2xl">👾</span>
         <h3 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Boss Battle</h3>
@@ -3678,7 +3678,7 @@ function LeagueCard({ childId, session, online, canSync, tick }){
   const days = st && st.endsAt ? Math.max(0, Math.ceil((Date.parse(st.endsAt) - Date.now()) / 86400000)) : null;
   const btn = "focus-ring touch-manipulation rounded-full px-4 min-h-[44px] text-sm font-bold";
   return (
-    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Year Group League">
+    <div className="card p-5 sm:p-6" aria-label="Year Group League">
       <div className="flex items-center gap-2 flex-wrap justify-between">
         <div className="flex items-center gap-2">
           <span aria-hidden="true" className="text-2xl">🏆</span>
@@ -3926,7 +3926,7 @@ function FixItHome({ dash, fx, tier, region, onPlay, onPals, middle }){
         </div>
       </div>
       {middle}
-      <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Your Skills">
+      <div className="card p-5 sm:p-6" aria-label="Your Skills">
         <div className="flex items-center gap-2 mb-1">
           <span aria-hidden="true" className="text-2xl">⭐</span>
           <h3 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Your Skills</h3>
@@ -4141,7 +4141,7 @@ function BeatenBadge(){
 // The card on the writing feedback: turns the parts of this child's own piece that need work into a boss battle.
 function BossBattleCard({ count, beaten, onStart }){
   return (
-    <div className="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style={{ borderInlineStart: "4px solid var(--gold)" }} aria-label="Boss Battle">
+    <div className="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" aria-label="Boss Battle">
       <div className="min-w-0">
         <div className="font-display font-semibold text-sm flex items-center gap-2" style={{ color: "var(--ink)" }}><span aria-hidden="true">👾</span> Boss Battle</div>
         <div className="font-display font-semibold text-[15px] mt-0.5" style={{ color: "var(--ink)" }}>Fix your own sentences</div>
@@ -4230,7 +4230,7 @@ function BossBattle({ text, highlights, pieceId, plan, tier, childId, session, b
         <span className="text-xs font-semibold tabular" style={{ color: "var(--ink-soft)" }}>{"Boss " + (idx + 1) + " of " + total}</span>
       </div>
       <Buddy game={dash} mood={stage === "result" ? outcome !== "learn" : null} />
-      <div className={"card p-5 sm:p-6" + (stage === "result" && outcome === "learn" ? " dash-shake" : "")} style={{ borderInlineStart: "4px solid var(--bad)" }}>
+      <div className={"card p-5 sm:p-6" + (stage === "result" && outcome === "learn" ? " dash-shake" : "")}>
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="label-mono flex items-center gap-2" style={{ color: "var(--ink-soft)" }}><span aria-hidden="true" className="text-xl">👾</span> Edit this part of your story to fix the problem</div>
           {stage === "edit" && boss.note && (
@@ -5159,7 +5159,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
             ))}
             <button onClick={needsOnboarding ? onCompleteOnboarding : ()=>setView("workspace")}
               className="focus-ring card p-5 flex items-center justify-between gap-3 text-start transition-colors"
-              style={ needsOnboarding ? { borderInlineStart: "4px solid var(--cyan)", background: "var(--cyan-tint)" } : {} }>
+              style={ needsOnboarding ? { background: "var(--cyan-tint)" } : {} }>
               <div>
                 <div className="font-display text-2xl" style={{ color: "var(--ink)" }}>{needsOnboarding ? "Start Writing" : "Go to Student Workspace"}</div>
                 <div className="text-[13px] mt-1" style={{ color: "var(--ink-soft)" }}>{needsOnboarding ? "Setup saved — begin your first session" : `Start today’s ${TIER_META[tier].label.toLowerCase()} writing or reading session`}</div>
@@ -5730,12 +5730,12 @@ function AnnotatedText({ text, highlights, revisedStory }){
 // comprehension attempt already has its own natural score (X of Y
 // questions correct), shown as the percentage circle in
 // ReadingFeedbackPanel below.
-// Glow and Grow share one look: a coloured rule down the left edge, a small monospaced label, and the words themselves
-// set large in the reading serif, so the two sentences a learner most needs to read are the first thing the eye lands on.
+// Glow and Grow share one look: a small monospaced label and the words themselves set large in the reading serif. Only
+// Grow has a coloured rule down the side. A side rule marks the one card on a screen to act on, so don't add more.
 function FeedbackNote({ tone, kicker, tag, children }){
   const glow = tone === "glow";
   return (
-    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid " + (glow ? "var(--good)" : "var(--cyan)") }}>
+    <div className="card p-5 sm:p-6" style={glow ? undefined : { borderInlineStart: "4px solid var(--cyan)" }}>
       <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
         <div className="label-mono" style={{ color: glow ? "var(--good)" : "var(--cyan-ink)", fontWeight: 700 }}>{kicker}</div>
         {tag && <span className="label-mono rounded-full px-2.5 py-1" style={{ fontSize: 10.5, border: "1px solid var(--border)", color: "var(--ink-soft)" }}>{tag}</span>}
@@ -5755,7 +5755,7 @@ function OverallScorePanel({ feedback }){
   const reasonHead = split ? split[1] : reason;
   const reasonRest = split && split[2] ? split[2].trim() : "";
   return (
-    <div className="card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-5" style={{ borderInlineStart: "4px solid " + color }}>
+    <div className="card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
       <ScoreRing score={score} total={10} label="score" />
       <div className="min-w-0 flex-1">
         {reasonHead && (
@@ -5820,7 +5820,7 @@ function FeedbackPanel(props){
 function LastTimeCard({ lastTime }){
   if (!lastTime || !lastTime.tip || !lastTime.note) return null;
   return (
-    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid " + (lastTime.done ? "var(--good)" : "var(--cyan)") }}>
+    <div className="card p-5 sm:p-6">
       <div className="label-mono mb-1" style={{ color: "var(--ink-soft)", fontWeight: 700 }}>Last time you were working on</div>
       <p className="text-[16px] leading-[1.6] font-read mb-2" style={{ color: "var(--ink)" }}>{lastTime.tip}</p>
       <div className="font-display font-semibold text-sm mb-0.5" style={{ color: lastTime.done ? "var(--good)" : "var(--cyan-ink)" }}>{lastTime.done ? "You did it this time!" : "Keep this one going"}</div>
@@ -5845,7 +5845,7 @@ function NowYouTry({ session, backendLive, submissionId, submittedText, feedback
     setBusy(false);
   }
   return (
-    <div className="card p-5 sm:p-6" style={{ borderInlineStart: "4px solid var(--cyan)" }}>
+    <div className="card p-5 sm:p-6">
       <div className="label-mono mb-1" style={{ color: "var(--cyan-ink)", fontWeight: 700 }}>Now you try</div>
       <p className="text-[14px] mb-3" style={{ color: "var(--ink-soft)" }}>Rewrite this sentence of yours using your next step.</p>
       <p className="text-[16px] leading-[1.6] font-read rounded-xl px-3.5 py-2.5 mb-3" style={{ background: "var(--cyan-tint)", color: "var(--ink)" }} translate="no">{found.sentence}</p>
@@ -6315,7 +6315,7 @@ function LabelledResponse({ text, labels, parts, wide }){
   return (
     <div className="flex flex-col gap-2">
       {runs.map((r, i)=> r.part ? (
-        <div key={i} className="rounded-xl p-3" style={{ background: colorOf(r.part)[0], borderInlineStart: "4px solid " + colorOf(r.part)[1] }}>
+        <div key={i} className="rounded-xl p-3" style={{ background: colorOf(r.part)[0] }}>
           <span className="inline-block rounded-full px-2 py-0.5 text-[11px] font-bold mb-1.5" style={{ background: "var(--surface)", color: colorOf(r.part)[1], border: "1px solid " + colorOf(r.part)[1] }}>{r.part}</span>
           <div className={wide ? "lg:flex lg:items-start lg:gap-8" : ""}>
             <p className={"whitespace-pre-wrap font-read text-[14px] leading-relaxed min-w-0" + (wide ? " lg:flex-[2]" : "")} style={{ color: "var(--ink)" }}>{r.text}</p>
