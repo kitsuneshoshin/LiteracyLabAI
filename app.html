@@ -4719,9 +4719,9 @@ function StatTile({ icon: IconEl, label, value, sub, accent, tip }){
 // (even with just one child) so the option to add another is discoverable
 // rather than hidden until you already have two - the cost of showing it
 // for the common single-child case is one small extra row, not clutter.
-function ChildSwitcher({ children_, activeChildId, onSwitchChild, onAddChild, showAdd = true }){
+function ChildSwitcher({ children_, activeChildId, onSwitchChild, onAddChild, showAdd = true, className = "mb-4" }){
   return (
-    <div className="flex items-center gap-1.5 rounded-full border p-1 w-fit mb-4 flex-wrap" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+    <div className={`flex items-center gap-1.5 rounded-full border p-1 w-fit flex-wrap ${className}`} style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
       {children_.map(c=>(
         <button key={c.id} onClick={()=>onSwitchChild(c.id)}
           className="focus-ring inline-flex items-center gap-1.5 rounded-full ps-1 pe-3.5 py-1 text-xs font-semibold transition-colors"
@@ -7116,7 +7116,7 @@ function SetupWizard({ session, country, setCountry, gradeIdx, setGradeIdx, tier
   return <Wizard label="Learner setup" steps={steps} finishLabel="Start Writing" onFinish={onFinish} onClose={()=>{ saveName(); onClose(); }} />;
 }
 
-function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride, interests, confidenceWriting, confidenceReading, motivation, used, total, onSubmit, session, backendLive, childId, children_, onSwitchChild, onMakeUsable, activeChangeAvailableAt, onSeePlans, displayName, guidesOn, learnerCreatedAt }){
+function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, interests, confidenceWriting, confidenceReading, motivation, used, total, onSubmit, session, backendLive, childId, children_, onSwitchChild, onMakeUsable, activeChangeAvailableAt, onSeePlans, displayName, guidesOn, learnerCreatedAt }){
   const grades = GRADE_DATA[country].grades;
   const gradeLabel = grades[gradeIdx];
   const [exerciseType, setExerciseType] = useState("writing"); // writing | reading | vocab | games
@@ -7484,50 +7484,38 @@ function Workspace({ plan, country, gradeIdx, setGradeIdx, tier, setTierOverride
 
   return (
     <div className="mx-auto max-w-[var(--wrap)] px-[clamp(16px,4vw,48px)] py-8">
-      {backendLive && children_ && children_.length > 1 && (
-        <ChildSwitcher children_={children_} activeChildId={childId} onSwitchChild={onSwitchChild} showAdd={false} />
-      )}
       {backendLive && children_ && (
         <PausedLearnerNotice child={children_.find(c => c.id === childId)} children_={children_}
           activeChangeAvailableAt={activeChangeAvailableAt} onMakeUsable={onMakeUsable} onSeePlans={onSeePlans} />
       )}
-      <div className="flex items-end justify-between flex-wrap gap-4 mb-5 pb-5" style={{ borderBottom: "1px solid var(--border)" }}>
-        <div>
-          <p className="label-mono mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1" style={{ color: "var(--ink-soft)", lineHeight: 1.3 }}><CountryLabel country={country} /><span aria-hidden="true" style={{ width: 3, height: 3, borderRadius: 3, background: "currentColor", opacity: 0.7 }} /><span>{gradeLabel}</span></p>
-          <h2 className="font-display text-5xl" style={{ color: "var(--ink)" }}>{displayName ? `${displayName}'s workspace` : "Student workspace"}</h2>
+      {/* One compact row for who and where, then the tabs. The level follows the learner's year group, changed in Manage profile. */}
+      <div className="flex items-center justify-between flex-wrap gap-x-4 gap-y-2 mb-2">
+        <div className="flex items-baseline flex-wrap gap-x-4 gap-y-1 min-w-0">
+          <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>{displayName ? `${displayName}'s workspace` : "Student workspace"}</h2>
+          <p className="label-mono flex flex-wrap items-center gap-x-2.5 gap-y-1" style={{ color: "var(--ink-soft)", lineHeight: 1.3 }}><CountryLabel country={country} /><span aria-hidden="true" style={{ width: 3, height: 3, borderRadius: 3, background: "currentColor", opacity: 0.7 }} /><span>{gradeLabel}</span></p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          {TIER_KEYS.map(k=>{
-            const TIcon = TIER_META[k].icon;
-            return (
-              <button key={k} onClick={()=>{ setTierOverride(k); }}
-                className="focus-ring flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors"
-                style={{ border: "1px solid " + (tier===k ? "var(--ink)" : "var(--border)"), ...(tier===k ? { background: "var(--ink)", color: "var(--bg)" } : { color: "var(--ink-soft)" }) }}
-                title={TIER_META[k].ageRange}>
-                <TIcon size={13} strokeWidth={2.2} />{TIER_META[k].label}
-              </button>
-            );
-          })}
-        </div>
+        {backendLive && children_ && children_.length > 1 && (
+          <ChildSwitcher children_={children_} activeChildId={childId} onSwitchChild={onSwitchChild} showAdd={false} className="" />
+        )}
       </div>
 
-      <div className="flex items-center gap-5 sm:gap-8 w-full max-w-full overflow-x-auto mb-6" style={{ borderBottom: "1px solid var(--border)", overflowY: "hidden", scrollbarWidth: "none" }}>
-        {[["writing","Writing",IconPen],["reading","Reading Comprehension",IconBookOpenCheck],["vocab","Vocabulary",IconBook],["games","Games",IconTrophy]].map(([key,label,IconEl])=>(
-          <button key={key} onClick={()=>setExerciseType(key)}
-            className="focus-ring tab-ui flex items-center gap-1.5 py-3 transition-colors whitespace-nowrap"
-            style={{ color: exerciseType===key ? "var(--ink)" : "var(--ink-soft)", borderBottom: "2px solid " + (exerciseType===key ? "var(--cyan)" : "transparent"), marginBottom: -1 }}>
-            <IconEl size={13} strokeWidth={2.2} />{label}
-          </button>
-        ))}
-      </div>
-
-      {tabGuide && (
-        <div className="flex justify-end -mt-4 mb-3">
-          <button type="button" onClick={()=>setGuide(tabGuide)} className="focus-ring inline-flex items-center gap-1.5 text-[13px] font-semibold underline py-2" style={{ color: "var(--ink-soft)" }}>
+      <div className="flex items-center justify-between flex-wrap gap-x-6 mb-6" style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="flex items-center gap-5 sm:gap-8 max-w-full overflow-x-auto" style={{ overflowY: "hidden", scrollbarWidth: "none", marginBottom: -1 }}>
+          {[["writing","Writing",IconPen],["reading","Reading Comprehension",IconBookOpenCheck],["vocab","Vocabulary",IconBook],["games","Games",IconTrophy]].map(([key,label,IconEl])=>(
+            <button key={key} onClick={()=>setExerciseType(key)}
+              className="focus-ring tab-ui flex items-center gap-1.5 py-3 transition-colors whitespace-nowrap"
+              style={{ color: exerciseType===key ? "var(--ink)" : "var(--ink-soft)", borderBottom: "2px solid " + (exerciseType===key ? "var(--cyan)" : "transparent") }}>
+              <IconEl size={13} strokeWidth={2.2} />{label}
+            </button>
+          ))}
+        </div>
+        {tabGuide && (
+          <button type="button" onClick={()=>setGuide(tabGuide)} className="focus-ring inline-flex items-center gap-1.5 text-[13px] font-semibold underline py-2 ms-auto" style={{ color: "var(--ink-soft)" }}>
             <IconHelp size={13} />How this works
           </button>
-        </div>
-      )}
+        )}
+      </div>
+
       {guide && <FeatureGuide guide={guide} plan={plan} onDone={closeGuide} onSeePlans={onSeePlans} />}
 
       {exerciseType === "games" ? (
@@ -8336,7 +8324,6 @@ function App({ session }){
 
   const [theme, setTheme] = useState("system");
   const [view, setView] = useState("workspace");
-  const [tierOverride, setTierOverride] = useState(null);
   const [used, setUsed] = useState(1);
   const [total, setTotal] = useState(FREE_MONTHLY_CAP);
   const [plan, setPlan] = useState("free");
@@ -8355,12 +8342,7 @@ function App({ session }){
   const [activeChildId, setActiveChildId] = useState(null);
   const activeChild = backendLive ? (children.find(c => c.id === activeChildId) || null) : DEMO_CHILD;
   const country = activeChild?.country || "🇬🇧 United Kingdom";
-  // gradeIdxOverride exists only so clicking a tier tab (setTierAndSyncGrade
-  // below) can preview a different age tier's content without permanently
-  // changing the child's real stored grade - a local-only override, distinct
-  // from tierOverride's own child in that it never gets persisted.
-  const [gradeIdxOverride, setGradeIdxOverride] = useState(null);
-  const gradeIdx = gradeIdxOverride ?? (activeChild?.grade_idx ?? 5);
+  const gradeIdx = activeChild?.grade_idx ?? 5;
   const interests = activeChild?.interests || [];
   const confidenceWriting = activeChild?.confidence_writing || "growing";
   const confidenceReading = activeChild?.confidence_reading || "growing";
@@ -8417,8 +8399,6 @@ function App({ session }){
   }
   function switchChild(id){
     setActiveChildId(id);
-    setTierOverride(null);
-    setGradeIdxOverride(null);
     rememberActiveChild(id);
   }
 
@@ -8524,8 +8504,7 @@ function App({ session }){
     }
   }
 
-  const naturalTier = tierForGrade(country, gradeIdx);
-  const tier = tierOverride || naturalTier;
+  const tier = tierForGrade(country, gradeIdx);
   const gradeLabel = GRADE_DATA[country].grades[gradeIdx];
 
   useEffect(()=>{
@@ -8548,17 +8527,10 @@ function App({ session }){
       });
   }, [backendLive, view, tier, country, gradeLabel, used, activeChildId]);
 
-  function setTierAndSyncGrade(k){
-    setTierOverride(k);
-    setGradeIdxOverride(defaultGradeIndexForTier(country, k)); // preview only - never persisted
-  }
   function handleCountryChange(c){
-    setGradeIdxOverride(null);
     persistProfile({ country: c, grade_idx: defaultGradeIndexForTier(c, tier) });
   }
   function handleGradeChange(idx){
-    setTierOverride(null);
-    setGradeIdxOverride(null);
     persistProfile({ grade_idx: idx });
   }
   function toggleInterest(id){
@@ -8667,7 +8639,7 @@ function App({ session }){
           page={view === "profile" || view === "plan" ? view : "overview"} />
       </div>
       <div style={{ display: view === "workspace" ? "block" : "none" }}>
-        <Workspace plan={plan} country={country} gradeIdx={gradeIdx} setGradeIdx={handleGradeChange} tier={tier} setTierOverride={setTierAndSyncGrade}
+        <Workspace plan={plan} country={country} gradeIdx={gradeIdx} setGradeIdx={handleGradeChange} tier={tier} 
           interests={interests} confidenceWriting={confidenceWriting} confidenceReading={confidenceReading} motivation={motivation}
           used={used} total={total} onSubmit={handleSubmit} session={session} backendLive={backendLive}
           displayName={activeChild?.display_name || ""}
