@@ -65,7 +65,7 @@ Rules:
 - The right word for a gap is a word that does NOT appear anywhere in the passage.
 - Each gap has 4 words of the same kind that all fit the grammar. The 3 wrong words are near misses: each is something a pupil who skimmed could really believe about this moment in the passage, close in meaning or mood to what happens, and ruled out only by a particular detail. Never a silly, unrelated or opposite word that can be crossed out without reading (for "confident", use words like "hopeful", "determined" or "resigned", never "hungry" or "sleepy").
 - Keep the passage's spelling style, and words a pupil of this level can read.
-- Give 3 different versions of each question.
+- Give 6 different versions of each question, each about a different moment or idea in the passage. In each, check every wrong word against the passage: a careful reader must be able to rule it out for certain, so it must never be a near synonym of the right word or also true. Say in the sentence itself enough to point to one moment.
 
 Respond with ONLY JSON: { "questions": [ { "n": the question number, "versions": [ { "text": "the sentence with ___", "blanks": [ { "answer": "right word", "wrong": ["w1", "w2", "w3"] } ] } ] } ] }`;
 }
@@ -119,17 +119,17 @@ function clozeVersion(raw, gaps, passage, rng) {
 async function rewordGaps(parsed, items, generate, rng) {
   if (!items.length) return false;
   try {
-    const answer = (await generate(clozePrompt(parsed.passage, items), { maxTokens: 1200 })).parsed;
+    const answer = (await generate(clozePrompt(parsed.passage, items), { maxTokens: 2000 })).parsed;
     const versions = [];
     for (const r of (answer && Array.isArray(answer.questions) ? answer.questions : [])) {
       const item = items.find((x) => x.n === Number(r && r.n));
-      for (const raw of (item && Array.isArray(r.versions) ? r.versions.slice(0, 3) : [])) {
+      for (const raw of (item && Array.isArray(r.versions) ? r.versions.slice(0, 6) : [])) {
         const v = clozeVersion(raw, item.q.blanks.length, parsed.passage, rng);
         if (v) versions.push({ ...v, item });
       }
     }
     if (!versions.length) return false;
-    const verdict = (await generate(clozeCheckPrompt(parsed.passage, versions), { maxTokens: 500 })).parsed;
+    const verdict = (await generate(clozeCheckPrompt(parsed.passage, versions), { maxTokens: 900 })).parsed;
     const done = new Set();
     versions.forEach((v, i) => {
       const found = (verdict && Array.isArray(verdict.sentences) ? verdict.sentences : []).find((x) => Number(x && x.n) === i + 1);
