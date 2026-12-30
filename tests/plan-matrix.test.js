@@ -307,7 +307,7 @@ const LAZY = [
   { name: "no spelling check", kinds: ["writing"], mutate: (f) => { delete f.spellingGrammar; delete f.spellingGrammarTotal; }, includedFor: (c) => c.spellingGrammar !== false, issue: /spellingGrammar/ },
   { name: "no growNext", kinds: ["writing", "reading"], mutate: (f) => { delete f.growNext; }, includedFor: (c) => !!c.deepFeedback, issue: /growNext/ },
   { name: "only one exam objective banded (the real-world failure)", kinds: ["writing", "reading"], mutate: (f) => { if (f.examTechnique) f.examTechnique = f.examTechnique.slice(0, 1); }, includedFor: (c, t) => !!c.examTechnique && EXAM_TIERS.has(t), issue: /examTechnique is missing an entry/ },
-  { name: "no framework spotlight", kinds: ["writing"], mutate: (f) => { delete f.frameworkTip; }, includedFor: () => true, issue: /frameworkTip/ },
+  { name: "no framework spotlight", kinds: ["writing"], mutate: (f) => { delete f.frameworkTip; }, includedFor: (c) => !c.deepFeedback /* Premium never shows it: the model response carries the framework */, issue: /frameworkTip/ },
   { name: "no highlights", kinds: ["writing"], mutate: (f) => { delete f.highlights; }, includedFor: () => true, issue: /highlights/ },
   { name: "no question review", kinds: ["reading"], mutate: (f) => { delete f.questionReview; }, includedFor: () => true, issue: /questionReview/ },
 ];

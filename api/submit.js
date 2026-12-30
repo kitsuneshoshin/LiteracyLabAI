@@ -13,7 +13,7 @@ const QT = require("./_lib/questionTypes");
 const { cleanSkillLevels } = require("./_lib/skillLevels");
 const { frameworkFor } = require("./_lib/writingFrameworks");
 const { makeSplitGenerator, splitEnabled } = require("./_lib/splitGenerate");
-const { coerceOverallScore, dropNonVerbatimHighlights, dropRestatingHighlights, dropChangedRevisions, repairResponses, dropGlowsQuotingMisspellings, plainStandardInGlow, validateFeedback, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, repairZeroScoreGlow, repairReadingExamEvidence, repairShortAnswer, stripUngrantedSections } = require("./_lib/validate");
+const { dropFaultyFrameworkTip, coerceOverallScore, dropNonVerbatimHighlights, dropRestatingHighlights, dropChangedRevisions, repairResponses, dropGlowsQuotingMisspellings, plainStandardInGlow, validateFeedback, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, repairZeroScoreGlow, repairReadingExamEvidence, repairShortAnswer, stripUngrantedSections } = require("./_lib/validate");
 const { checkRateLimit } = require("./_lib/rateLimit");
 const { writingLimitsForGrade } = require("./_lib/writingLimits");
 const { assessLength, calibrateWriting, applyCorrections, repairExamEvidence, tooLittleToMark } = require("./_lib/calibrate");
@@ -84,7 +84,7 @@ async function generateAndValidate(prompt, tier, country, gradeLabel, submittedT
     TECH.repairFrayer(attempt.parsed);
     if (submittedText) { if (TECH.devicesApply(genre, tier)) TECH.repairDevices(attempt.parsed, submittedText); else delete attempt.parsed.deviceCheck; }
     if (submittedText) { dropNonVerbatimHighlights(attempt.parsed, submittedText); dropRestatingHighlights(attempt.parsed, submittedText); dropChangedRevisions(attempt.parsed); }
-    if (submittedText && capabilities?.deepFeedback) repairResponses(attempt.parsed, genre, tier);
+    if (submittedText && capabilities?.deepFeedback) { repairResponses(attempt.parsed, genre, tier); dropFaultyFrameworkTip(attempt.parsed, tier, genre, submittedText); }
     if (submittedText) repairExamEvidence(attempt.parsed);
     if (readingScore === 0) repairZeroScoreGlow(attempt.parsed);
     if (readingContext) repairReadingExamEvidence(attempt.parsed, readingContext.questions, readingContext.answers);

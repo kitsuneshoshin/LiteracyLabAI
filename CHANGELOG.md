@@ -11,6 +11,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-30
 
+- Faster Premium writing feedback: a faulty hidden framework tip no longer causes a redo, and a next step about a missed task is no longer rejected.
 - Fixed: the second check could delete a correct spelling fix. It now also uses the fuller of two corrections and cuts forced comparisons. The exam line is labelled as a longer-term aim.
 - Reading: a slow passage is stopped before the 60s cut-off, so no error page or lost credit
 - Writing feedback gets a second check before it is shown: doubtful corrections, vocabulary and word tricks are removed, and the strength or next step is reworded if it is wrong, speaks as the child or misses the task. "Now you try" is left out for paragraph steps.

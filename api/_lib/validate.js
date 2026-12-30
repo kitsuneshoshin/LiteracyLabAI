@@ -750,10 +750,23 @@ function stripUngrantedSections(parsed, { capabilities, kind }) {
   return parsed;
 }
 
+// A next step that sends a short piece back to what the task asked for is the right one, however it is worded.
+const growNamesTheTask = (grow) => /\bthe (task|prompt|question)\b/i.test(String(grow || ""));
+
+// Where there is a model response (Premium), the app shows the framework on that and never shows the framework tip, so
+// a faulty tip is left out rather than costing a whole redo (about ten seconds of a child's waiting).
+function dropFaultyFrameworkTip(parsed, tier, genre, submittedText) {
+  if (!parsed || !parsed.modelResponse || !frameworkFor(genre, tier)) return parsed;
+  const issues = [];
+  validateFrameworkTip(parsed, tier, genre, submittedText, issues);
+  if (issues.length) delete parsed.frameworkTip;
+  return parsed;
+}
+
 function validateFeedback(parsed, { tier, standardsList, targetNames, submittedText, readingScore, capabilities, genre, lengthLevel, lengthInfo, examTargetNames, shortQuestion }) {
   const issues = [];
   if (lengthInfo && !lengthLevel) lengthLevel = lengthInfo.level;
-  if ((lengthLevel === "thin" || lengthLevel === "minimal") && checkString(parsed?.grow, 1, 100000) && !growDevelops(parsed.grow)) {
+  if ((lengthLevel === "thin" || lengthLevel === "minimal") && checkString(parsed?.grow, 1, 100000) && !growDevelops(parsed.grow) && !growNamesTheTask(parsed.grow)) {
     issues.push("grow must be about developing this very short piece (adding the next reason, example or detail), not only polishing its wording");
   }
   const caps = capabilities || {};
@@ -841,7 +854,7 @@ function validateFeedback(parsed, { tier, standardsList, targetNames, submittedT
         }
       });
     }
-    validateFrameworkTip(parsed, tier, genre, submittedText, issues);
+    if (parsed?.frameworkTip || !(caps.deepFeedback && parsed?.modelResponse)) validateFrameworkTip(parsed, tier, genre, submittedText, issues);
     // Premium-only (api/_lib/plans.js). Skipped only when the plan explicitly
     // says false; callers with no plan info keep the full checks.
     if (caps.overallScore !== false) validateOverallScore(parsed, issues);
@@ -996,4 +1009,4 @@ function validateWritingPrompt(parsed, { tier, country, gradeLabel }) {
   return { ok: issues.length === 0, issues };
 }
 
-module.exports = { dropChangedRevisions, changesVoiceOrFacts, coerceSpellingTotal, plainStandardInGlow, coerceOverallScore, dropNonVerbatimHighlights, validateExamTechnique, repairShortAnswer, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, repairZeroScoreGlow, repairReadingExamEvidence, validateFeedback, validatePassage, validateWritingPrompt, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, stripUngrantedSections, MAX_AVG_WORDS_PER_SENTENCE };
+module.exports = { dropFaultyFrameworkTip, dropChangedRevisions, changesVoiceOrFacts, coerceSpellingTotal, plainStandardInGlow, coerceOverallScore, dropNonVerbatimHighlights, validateExamTechnique, repairShortAnswer, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, repairZeroScoreGlow, repairReadingExamEvidence, validateFeedback, validatePassage, validateWritingPrompt, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, stripUngrantedSections, MAX_AVG_WORDS_PER_SENTENCE };
