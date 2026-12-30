@@ -5758,7 +5758,6 @@ function OverallScorePanel({ feedback }){
     <div className="card p-5 sm:p-6 flex items-center gap-5" style={{ borderInlineStart: "4px solid " + color }}>
       <ScoreRing score={score} total={10} label="score" />
       <div className="min-w-0">
-        <div className="label-mono mb-1.5" style={{ color: "var(--ink-soft)" }}>Overall score</div>
         {reasonHead && (
           <p className="text-[16px] sm:text-[17px] leading-[1.5] font-read max-w-[90ch]" style={{ color: "var(--ink)", fontWeight: 500 }}>{reasonHead}</p>
         )}
@@ -5892,13 +5891,7 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
 
   return (
     <div className="animate-float-in flex flex-col gap-4 min-w-0">
-      {/* The number is in view; the reason behind it waits with the extras. */}
-      {feedback?.overallScore != null && (
-        <p className="text-[14px] flex items-baseline gap-2 px-1" style={{ color: "var(--ink-soft)" }}>
-          <span>Overall score</span>
-          <span dir="ltr" className="font-display font-bold text-[16px]" style={{ color: "var(--ink)" }}>{feedback.overallScore}/10</span>
-        </p>
-      )}
+      <OverallScorePanel feedback={feedback} />
 
       <LastTimeCard lastTime={feedback?.lastTime} />
 
@@ -5922,7 +5915,7 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
         className="focus-ring card w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-start">
         <span className="min-w-0">
           <span className="block font-display font-semibold text-[15px]" style={{ color: "var(--ink)" }}>{showMore ? "Hide the extra feedback" : "See more feedback"}</span>
-          <span className="block text-[13px]" style={{ color: "var(--ink-soft)" }}>{feedback?.overallScore != null ? "Your score, your writing with notes, new words and more." : "Your writing with notes, new words and more."}</span>
+          <span className="block text-[13px]" style={{ color: "var(--ink-soft)" }}>Your writing with notes, new words and more.</span>
         </span>
         <IconChevron size={16} strokeWidth={2.2} style={{ color: "var(--ink-faint)", transform: showMore ? "rotate(180deg)" : "none", flexShrink: 0 }} />
       </button>
@@ -5930,7 +5923,6 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
       {showMore && (
       <OpenSections.Provider value={true}>
       <div className="flex flex-col gap-4 min-w-0">
-      <OverallScorePanel feedback={feedback} />
 
       {submittedText && feedback?.highlights && (
         <div className="card p-5 sm:p-6">
