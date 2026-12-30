@@ -46,15 +46,125 @@ ${list}
 Respond with ONLY JSON: { "questions": [ { "n": the question number, "defensible": [option numbers] } ] }`;
 }
 
-// The questions worth rewriting. Only ones with worded answers: there is nothing to sharpen in a list of numbers or names.
+// Gap-fills. The passage writer is made to copy a sentence, so that the key can be checked, which lets a learner find
+// the sentence and copy the missing word. Here the sentence is replaced with one that puts the idea in other words. Several
+// are asked for, and the first that passes the checks is used; if none does, the copied sentence stays.
+function clozePrompt(passage, items) {
+  const list = items.map(({ q, n }) => `${n}. ${q.blanks.length} gap${q.blanks.length > 1 ? "s" : ""}. Too easy, because it is copied from the passage: ${q.text}`).join("\n");
+  return `You are a senior examiner. Below are a reading passage and its gap-fill questions. Each one copies a sentence from the passage, so a pupil only has to find it. Replace each with a sentence of your own that can only be completed by understanding the passage.
+
+PASSAGE:
+${passage}
+
+QUESTIONS:
+${list}
+
+Rules:
+- Write a NEW sentence that states something the passage shows but does not say in those words: an inference, a cause, a change, how someone feels or what a detail suggests. Never reuse more than three words in a row from the passage.
+- Keep the same number of gaps, written as ___ (three underscores).
+- The right word for a gap is a word that does NOT appear anywhere in the passage.
+- Each gap has 4 words of the same kind, all of which fit the grammar and sound sensible in the sentence on its own. Only the right one agrees with the passage.
+- Keep the passage's spelling style, and words a pupil of this level can read.
+- Give 3 different versions of each question.
+
+Respond with ONLY JSON: { "questions": [ { "n": the question number, "versions": [ { "text": "the sentence with ___", "blanks": [ { "answer": "right word", "wrong": ["w1", "w2", "w3"] } ] } ] } ] }`;
+}
+
+function clozeCheckPrompt(passage, versions) {
+  const list = versions.map((v, i) => `${i + 1}. ${v.text}\n${v.blanks.map((opts, b) => `   gap ${b + 1}: ${opts.map((o, k) => `${k}) ${o}`).join("  ")}`).join("\n")}`).join("\n");
+  return `Check these gap-fill sentences for fairness. For each sentence and each gap, list the number of EVERY choice that a fair examiner would have to accept from the passage. Usually that is one. List more than one if two choices can be defended, and none if none is supported.
+
+PASSAGE:
+${passage}
+
+SENTENCES:
+${list}
+
+Respond with ONLY JSON: { "sentences": [ { "n": the sentence number, "gaps": [ [choice numbers for gap 1], [for gap 2] ] } ] }`;
+}
+
+const plain = (s) => String(s || "").toLowerCase().replace(/[’']/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const COPIED_RUN = 5;
+
+// True when any run of words in the sentence is lifted from the passage.
+function copiesPassage(sentence, passage) {
+  const source = ` ${plain(passage)} `;
+  return String(sentence).split("___").some((part) => {
+    const words = plain(part).split(" ").filter(Boolean);
+    for (let i = 0; i + COPIED_RUN <= words.length; i++) {
+      if (source.includes(` ${words.slice(i, i + COPIED_RUN).join(" ")} `)) return true;
+    }
+    return false;
+  });
+}
+
+// A version in the stored shape, or null if it breaks a rule that can be checked by code.
+function clozeVersion(raw, gaps, passage, rng) {
+  const text = raw && typeof raw.text === "string" ? raw.text.replace(/_{3,}/g, "___").trim() : "";
+  if (text.length < 15 || text.length > 320 || text.split("___").length - 1 !== gaps || copiesPassage(text, passage)) return null;
+  if (!Array.isArray(raw.blanks) || raw.blanks.length !== gaps) return null;
+  const source = ` ${plain(passage)} `;
+  const blanks = [], correct = [];
+  for (const b of raw.blanks) {
+    const words = b && Array.isArray(b.wrong) ? [b.answer, ...b.wrong].map((w) => String(w || "").trim()) : [];
+    if (words.length !== 4 || !words.every((w) => w && w.length <= 40) || new Set(words.map(plain)).size !== 4) return null;
+    if (source.includes(` ${plain(words[0])} `)) return null;
+    const mixed = shuffle(words, rng);
+    blanks.push(mixed);
+    correct.push(mixed.indexOf(words[0]));
+  }
+  return { text, blanks, correct };
+}
+
+async function rewordGaps(parsed, items, generate, rng) {
+  if (!items.length) return false;
+  try {
+    const answer = (await generate(clozePrompt(parsed.passage, items), { maxTokens: 1200 })).parsed;
+    const versions = [];
+    for (const r of (answer && Array.isArray(answer.questions) ? answer.questions : [])) {
+      const item = items.find((x) => x.n === Number(r && r.n));
+      for (const raw of (item && Array.isArray(r.versions) ? r.versions.slice(0, 3) : [])) {
+        const v = clozeVersion(raw, item.q.blanks.length, parsed.passage, rng);
+        if (v) versions.push({ ...v, item });
+      }
+    }
+    if (!versions.length) return false;
+    const verdict = (await generate(clozeCheckPrompt(parsed.passage, versions), { maxTokens: 500 })).parsed;
+    const done = new Set();
+    versions.forEach((v, i) => {
+      const found = (verdict && Array.isArray(verdict.sentences) ? verdict.sentences : []).find((x) => Number(x && x.n) === i + 1);
+      const fair = found && Array.isArray(found.gaps) && v.correct.every((c, g) => Array.isArray(found.gaps[g]) && found.gaps[g].length === 1 && Number(found.gaps[g][0]) === c);
+      if (!fair || done.has(v.item.n)) return;
+      done.add(v.item.n);
+      Object.assign(v.item.q, { q: "Choose the best word for each gap.", text: v.text, blanks: v.blanks, correct: v.correct });
+    });
+    return done.size > 0;
+  } catch (e) {
+    console.warn("Rewording the gap-fill failed:", e.message);
+    return false;
+  }
+}
+
+// The questions worth rewriting. Multiple choice only with worded answers (there is nothing to sharpen in a list of
+// numbers or names), and gap-fills.
 function sharpenable(parsed) {
   if (!parsed || !Array.isArray(parsed.questions) || parsed.visual) return [];
   return parsed.questions.map((q, i) => ({ q, n: i + 1 }))
-    .filter(({ q }) => q && q.type === "mc" && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.correct) && String(q.options[q.correct] || "").length >= 25);
+    .filter(({ q }) => q && ((q.type === "mc" && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.correct) && String(q.options[q.correct] || "").length >= 25)
+      || (q.type === "cloze" && Array.isArray(q.blanks) && q.blanks.length >= 1 && typeof q.text === "string")));
 }
 
+// Both rewrites run side by side, so adding the second did not lengthen the wait.
 async function sharpenQuestions(parsed, generate, rng = Math.random) {
   const items = sharpenable(parsed);
+  const [mc, gaps] = await Promise.all([
+    sharpenChoices(parsed, items.filter((x) => x.q.type === "mc"), generate, rng),
+    rewordGaps(parsed, items.filter((x) => x.q.type === "cloze"), generate, rng),
+  ]);
+  return mc || gaps;
+}
+
+async function sharpenChoices(parsed, items, generate, rng) {
   if (!items.length) return false;
   let answer;
   try {
@@ -92,4 +202,4 @@ async function sharpenQuestions(parsed, generate, rng = Math.random) {
   return changed;
 }
 
-module.exports = { sharpenable, sharpenQuestions, sharpenPrompt };
+module.exports = { sharpenable, sharpenQuestions, sharpenPrompt, copiesPassage };

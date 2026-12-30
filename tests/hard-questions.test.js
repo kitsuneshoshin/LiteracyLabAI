@@ -70,3 +70,32 @@ test("data texts and a failing examiner leave the questions as written", async (
   assert.equal(await sharpenQuestions(kept, async () => { throw new Error("down"); }), false);
   assert.deepEqual(kept, original());
 });
+
+test("a gap-fill copied from the passage is replaced by a reworded one, only when the check agrees", async () => {
+  const { copiesPassage } = require("../api/_lib/sharpen");
+  const passage = "Mira kept stirring, listening for the gentle hiss that meant the sauce was thickening. She waited by the stove until the timer rang.";
+  assert.ok(copiesPassage("Mira kept stirring, listening for the gentle ___ that meant it.", passage));
+  assert.ok(!copiesPassage("Mira's close attention shows that she was ___ about the result.", passage));
+  const set = () => ({ passage, questions: [{ type: "cloze", q: "Choose the best word for each gap.", text: "Listening for the gentle ___ that meant the sauce was thickening.", blanks: [["hiss", "hum", "click", "pop"]], correct: [0] }] });
+  const writer = (versions, gaps) => async (prompt) => /senior examiner/.test(prompt)
+    ? { parsed: { questions: [{ n: 1, versions }] } }
+    : { parsed: { sentences: [{ n: 1, gaps: gaps(prompt) }] } };
+  const good = { text: "Her close attention shows that Mira was ___ about the result.", blanks: [{ answer: "careful", wrong: ["careless", "bored", "relaxed"] }] };
+  const right = (prompt) => [[Number(prompt.match(/(\d)\) careful/)[1])]];
+
+  let parsed = set();
+  assert.equal(await sharpenQuestions(parsed, writer([good], right)), true);
+  const q = parsed.questions[0];
+  assert.equal(q.text, good.text);
+  assert.equal(q.blanks[0][q.correct[0]], "careful");
+
+  for (const [versions, gaps] of [
+    [[good], () => [[0, 1]]],
+    [[{ ...good, text: "Listening for the gentle hiss that meant Mira was ___ today." }], right],
+    [[{ ...good, blanks: [{ answer: "timer", wrong: ["a", "b", "c"] }] }], right],
+  ]) {
+    parsed = set();
+    assert.equal(await sharpenQuestions(parsed, writer(versions, gaps)), false);
+    assert.deepEqual(parsed, set(), "the original stays");
+  }
+});
