@@ -63,7 +63,7 @@ Rules:
 - Write a NEW sentence that states something the passage shows but does not say in those words: an inference, a cause, a change, how someone feels or what a detail suggests. Never reuse more than three words in a row from the passage.
 - Keep the same number of gaps, written as ___ (three underscores).
 - The right word for a gap is a word that does NOT appear anywhere in the passage.
-- Each gap has 4 words of the same kind, all of which fit the grammar and sound sensible in the sentence on its own. Only the right one agrees with the passage.
+- Each gap has 4 words of the same kind that all fit the grammar. The 3 wrong words are near misses: each is something a pupil who skimmed could really believe about this moment in the passage, close in meaning or mood to what happens, and ruled out only by a particular detail. Never a silly, unrelated or opposite word that can be crossed out without reading (for "confident", use words like "hopeful", "determined" or "resigned", never "hungry" or "sleepy").
 - Keep the passage's spelling style, and words a pupil of this level can read.
 - Give 3 different versions of each question.
 
