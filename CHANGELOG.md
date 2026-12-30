@@ -11,6 +11,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-30
 
+- The feedback window now fills the whole screen on any device, keeps Close in view while you scroll, and uses the full width for the model response.
 - Writing feedback: the overall score now shows as a small line under the next step, and the Premium upgrade card is visible without opening "See more feedback".
 - `899dca5` Reading gap-fills (age 8+) reword the passage, with near-miss choices, instead of copying a sentence
 - Faster Premium writing feedback: a faulty hidden framework tip no longer causes a redo, and a next step about a missed task is no longer rejected.
