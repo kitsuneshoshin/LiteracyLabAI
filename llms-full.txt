@@ -151,7 +151,7 @@ Every plan shows a streak, words written and a skill breakdown. Core and Premium
 
 What Premium adds
 
-Premium adds a second, harder next step, a spelling and grammar check, an overall score out of 10 with the reason, a model response shown next to the child's own, a short written answer in reading comprehension marked by AI, exam-style prompts, and for students aged 11 and over, a band from 1 to 4 against the published assessment objectives for their year and region. It also covers up to 6 learners on one account.
+Premium adds a second, harder next step in reading, a spelling and grammar check, an overall score out of 10 with the reason, a model response shown next to the child's own, a short written answer in reading comprehension marked by AI, exam-style prompts, and for students aged 11 and over, a band from 1 to 4 against the published assessment objectives for their year and region. It also covers up to 6 learners on one account.
 
 What it does not do
 
