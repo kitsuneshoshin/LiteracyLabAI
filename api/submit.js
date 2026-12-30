@@ -62,6 +62,7 @@ async function generateAndValidate(prompt, tier, country, gradeLabel, submittedT
   const examTargetNames = examTargetsFor(targetsForGrade(country, gradeLabel, tier).targets, readingContext ? "reading" : "writing").map((t) => t.name);
   let nextPrompt = prompt;
   let lastIssues = [];
+  const redos = [];
   const startedAt = Date.now();
   const lengthInfo = submittedText ? assessLength({ text: submittedText, tier, country, gradeLabel, quick }) : undefined;
 
@@ -98,9 +99,11 @@ async function generateAndValidate(prompt, tier, country, gradeLabel, submittedT
       attempt.parsed.glowTarget = resolveTarget(attempt.parsed.glowTarget, targetNames) || attempt.parsed.glowTarget;
       attempt.parsed.growTarget = resolveTarget(attempt.parsed.growTarget, targetNames) || attempt.parsed.growTarget;
       plainStandardInGlow(attempt.parsed, standardsList);
+      attempt.redos = redos;
       return attempt;
     }
     console.warn(`Feedback validation failed on attempt ${i}:`, check.issues);
+    redos.push(check.issues.slice(0, 4)); // reported by the admin re-marking check in api/email.js
     // The Premium "second step" is a bonus. If it is the ONLY thing still wrong
     // on the last attempt, drop just that section rather than failing a whole,
     // otherwise good piece of feedback (the app simply doesn't show it).

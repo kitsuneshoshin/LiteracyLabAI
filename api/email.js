@@ -135,7 +135,7 @@ async function handleQa(req, res) {
     const planCaps = require("./_lib/plans").capabilitiesFor(posted.plan || "premium");
     const started = Date.now();
     const out = await require("./submit").markWriting({ row, text: row.content.text, planCaps });
-    return res.status(200).json({ ms: Date.now() - started, timings: out.timings, feedback: out.parsed });
+    return res.status(200).json({ ms: Date.now() - started, timings: out.timings, redos: out.redos, feedback: out.parsed });
   }
 
   const { runQa } = require("./_lib/qaRun");
