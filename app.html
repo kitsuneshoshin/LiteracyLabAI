@@ -5901,6 +5901,14 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
         </div>
       </div>
 
+      {/* The number is in view; the reason behind it waits with the extras. */}
+      {feedback?.overallScore != null && (
+        <p className="text-[14px] flex items-baseline gap-2 px-1 -my-1" style={{ color: "var(--ink-soft)" }}>
+          <span>Overall score</span>
+          <span dir="ltr" className="font-display font-bold text-[16px]" style={{ color: "var(--ink)" }}>{feedback.overallScore}/10</span>
+        </p>
+      )}
+
       <NowYouTry session={session} backendLive={backendLive} submissionId={submissionId} submittedText={submittedText} feedback={original || feedback} />
 
       <button type="button" onClick={()=>setShowMore(!showMore)} aria-expanded={showMore}
@@ -5937,12 +5945,6 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
       <div className="flex flex-col gap-4 min-w-0">
       <SpellingGrammarPanel feedback={feedback} />
 
-      {premiumSectionsLocked && (
-        <LockedFeature title="Spelling & grammar check and overall score are on Premium"
-          blurb="Premium adds a dedicated spelling and grammar check for every piece, plus a whole-piece score out of 10 with the reason behind it."
-          onSeePlans={onSeePlans} />
-      )}
-
       <ResponsesPanel feedback={feedback} />
       <FrameworkTipPanel feedback={feedback} />
       <DevicesPanel feedback={feedback} />
@@ -5955,6 +5957,13 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
       </Collapsible>}
       </div>
       </div>
+      )}
+
+      {/* Outside the fold, so families on a plan without these can see what Premium adds. */}
+      {premiumSectionsLocked && (
+        <LockedFeature title="Spelling & grammar check and overall score are on Premium"
+          blurb="Premium adds a dedicated spelling and grammar check for every piece, plus a whole-piece score out of 10 with the reason behind it."
+          onSeePlans={onSeePlans} />
       )}
 
       {bossCount > 0 && <BossBattleCard count={bossCount} beaten={bossBeaten} onStart={onBattle} />}

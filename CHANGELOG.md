@@ -11,6 +11,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-30
 
+- Writing feedback: the overall score now shows as a small line under the next step, and the Premium upgrade card is visible without opening "See more feedback".
 - `899dca5` Reading gap-fills (age 8+) reword the passage, with near-miss choices, instead of copying a sentence
 - Faster Premium writing feedback: a faulty hidden framework tip no longer causes a redo, and a next step about a missed task is no longer rejected.
 - Fixed: the second check could delete a correct spelling fix. It now also uses the fuller of two corrections and cuts forced comparisons. The exam line is labelled as a longer-term aim.
