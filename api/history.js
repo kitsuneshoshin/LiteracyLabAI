@@ -172,7 +172,7 @@ module.exports = async function handler(req, res) {
     // correctly for a child that really belongs to this account.
     const { data: submissions, error } = await supabase
       .from("submissions")
-      .select("id, kind, tier, country, score, total_questions, word_count, feedback, created_at")
+      .select("id, kind, tier, country, grade_label, score, total_questions, word_count, feedback, created_at")
       .eq("profile_id", user.id)
       .eq("child_id", childId)
       .order("created_at", { ascending: false })

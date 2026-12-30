@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
     // won't match here and drop out of the count — not incorrect, just
     // not counted yet. Also scoped to one learner, same reasoning as
     // api/history.js - a sibling's submissions must never blend into this.
-    let query = supabase.from("submissions").select("feedback, word_count").eq("profile_id", user.id).eq("child_id", childId).eq("tier", tier).eq("country", country);
+    let query = supabase.from("submissions").select("feedback, word_count, kind, score, total_questions").eq("profile_id", user.id).eq("child_id", childId).eq("tier", tier).eq("country", country);
     if (gradeLabel) query = query.eq("grade_label", gradeLabel);
     const { data: submissions, error } = await query.order("created_at", { ascending: false }).limit(200);
     if (error) throw error;

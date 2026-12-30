@@ -1,4 +1,4 @@
-const { recentMastery } = require("./mastery");
+const { recentMastery, tagOutcomes } = require("./mastery");
 const { LEVEL_VALUE } = require("./skillLevels");
 const { conventionsTarget, conventionsScore } = require("./conventions");
 
@@ -6,7 +6,7 @@ const { conventionsTarget, conventionsScore } = require("./conventions");
 // history rather than the static placeholder numbers the dashboard used to
 // show. Each submission's feedback carries a glowTarget (a skill it was a
 // strength in) and a growTarget (a skill it's still building towards) —
-// see api/_lib/prompt.js. This aggregates those tags per curriculum target:
+// see api/_lib/prompt.js. This aggregates those tags per curriculum target (tagOutcomes in _lib/mastery.js):
 //   pct = strength mentions / (strength + growth mentions) for that target
 // The share is over the target's RECENT mentions (the last MASTERY_WINDOW, see _lib/mastery.js), so it moves as the
 // learner improves. A target with zero mentions yet is "Not Yet Assessed" rather than a fabricated percentage.
@@ -36,20 +36,26 @@ function bandsByTarget(fb, outcomes) {
   return bands;
 }
 
+// What one piece says about the targets it can speak for: [target, outcome] pairs. known(name) says which names count, and
+// conv is the spelling and grammar target (or null). The dashboard's table and its trend line both add up these.
+function pieceOutcomes(sub, known, conv) {
+  const fb = sub.feedback || {};
+  const bands = bandsByTarget(fb, known);
+  const pairs = [...bands];
+  for (const [name, v] of tagOutcomes(sub)) if (known.has(name) && !bands.has(name)) pairs.push([name, v]);
+  // Premium's spelling and grammar check also speaks for the conventions target, unless the AI already chose it this time.
+  if (conv && fb.glowTarget !== conv && fb.growTarget !== conv && !bands.has(conv)) {
+    const o = conventionsScore(sub);
+    if (o !== null) pairs.push([conv, o]);
+  }
+  return pairs;
+}
+
 function scoreTargets(targets, submissions) {
   const outcomes = new Map(targets.map((t) => [t.name, []])); // oldest first, once reversed below
   const conv = conventionsTarget(targets);
   for (const sub of [...submissions].reverse()) {
-    const fb = sub.feedback || {};
-    const bands = bandsByTarget(fb, outcomes);
-    for (const [name, v] of bands) outcomes.get(name).push(v);
-    if (outcomes.has(fb.glowTarget) && !bands.has(fb.glowTarget)) outcomes.get(fb.glowTarget).push("g");
-    if (outcomes.has(fb.growTarget) && !bands.has(fb.growTarget)) outcomes.get(fb.growTarget).push("n");
-    // Premium's spelling and grammar check also speaks for the conventions target, unless the AI already chose it this time.
-    if (conv && fb.glowTarget !== conv && fb.growTarget !== conv && !bands.has(conv)) {
-      const o = conventionsScore(sub);
-      if (o !== null) outcomes.get(conv).push(o);
-    }
+    for (const [name, v] of pieceOutcomes(sub, outcomes, conv)) outcomes.get(name).push(v);
   }
 
   return targets.map((t) => {
@@ -63,4 +69,4 @@ function scoreTargets(targets, submissions) {
   });
 }
 
-module.exports = { scoreTargets };
+module.exports = { scoreTargets, pieceOutcomes };

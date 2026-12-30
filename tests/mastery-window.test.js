@@ -63,7 +63,8 @@ test("a skill that is always the next step shows 0% with the evidence beside it,
   const body = await progress([[B, A], [B, A], [B, A], [B, B]]);
   const t = byName(body);
   assert.equal(t[A].pct, 13); assert.equal(t[A].status, "Needs Attention"); assert.equal(t[A].strengths, 0); assert.equal(t[A].nextSteps, 3);
-  assert.equal(t[B].strengths, 4); assert.equal(t[B].nextSteps, 1); assert.equal(t[B].pct, 71); assert.equal(t[B].status, "In Progress");
+  // the last piece named B as both: one mixed mention, not a strength and then a next step
+  assert.equal(t[B].strengths, 4); assert.equal(t[B].nextSteps, 0); assert.equal(t[B].assessedCount, 4); assert.equal(t[B].pct, 77); assert.equal(t[B].status, "In Progress");
   assert.equal(t[C].pct, null); assert.equal(t[C].status, "Not Yet Assessed"); assert.equal(t[C].assessedCount, 0); assert.equal(t[C].strengths, 0);
 });
 

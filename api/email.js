@@ -679,7 +679,7 @@ async function handleLearner(req, res) {
   let cohortRows = [];
   const latest = submissions[0];
   if (latest && latest.grade_label) {
-    const { data, error } = await supabase.from("submissions").select("child_id, feedback").eq("country", latest.country).eq("tier", latest.tier).eq("grade_label", latest.grade_label).limit(5000);
+    const { data, error } = await supabase.from("submissions").select("child_id, feedback, kind, score, total_questions").eq("country", latest.country).eq("tier", latest.tier).eq("grade_label", latest.grade_label).limit(5000);
     if (error) throw error;
     cohortRows = data || [];
   }

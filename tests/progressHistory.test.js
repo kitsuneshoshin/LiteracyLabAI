@@ -102,7 +102,7 @@ test("computeTimeline: a learner whose weaker skill improves sees the line rise"
     sub("2026-09-21T10:00:00Z", "B", "B"),
   ];
   const v = computeTimeline(subs).map((w) => w.masteryPct);
-  assert.deepEqual(v, [50, 57, 59]); // B keeps being the glow, so the line climbs
+  assert.deepEqual(v, [50, 55, 57]); // B keeps being the glow, so the line climbs
 });
 
 test("computeTimeline: the last week is the average of per-skill mastery, the same ratio as Target mastery", () => {

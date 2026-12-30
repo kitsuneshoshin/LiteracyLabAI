@@ -40,4 +40,18 @@ function recentMastery(outcomes) {
   return { strengths, nextSteps: last.length - strengths, pct };
 }
 
-module.exports = { MASTERY_WINDOW, RECENCY_DECAY, PRIOR_WEIGHT, recentMastery };
+// The strength / next step one piece of feedback gives, as [target, outcome] pairs. When both name the SAME target (nearly
+// every reading piece does) it is one mixed mention, not a strength followed by a next step: that read a 5/5 as half marks
+// and, the next step counting as newer, dragged the target down. A reading piece then counts as its share of right answers,
+// a piece of writing as half and half.
+function tagOutcomes(sub) {
+  const fb = (sub && sub.feedback) || {};
+  const { glowTarget, growTarget } = fb;
+  if (glowTarget && glowTarget === growTarget) {
+    const marked = sub.kind === "reading" && sub.total_questions > 0 && sub.score != null;
+    return [[glowTarget, marked ? sub.score / sub.total_questions : 0.5]];
+  }
+  return [[glowTarget, "g"], [growTarget, "n"]].filter(([name]) => name);
+}
+
+module.exports = { MASTERY_WINDOW, RECENCY_DECAY, PRIOR_WEIGHT, recentMastery, tagOutcomes };

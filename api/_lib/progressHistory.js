@@ -5,6 +5,14 @@
 // for the progress timeline below. UTC avoids the bucket a submission lands
 // in shifting with the server's local time zone.
 const { recentMastery } = require("./mastery");
+const { pieceOutcomes } = require("./targetScoring");
+const { targetsForGrade } = require("./masteryTargets");
+const { conventionsTarget } = require("./conventions");
+
+// The trend line adds up the same things as the Target mastery table: tags, per-skill levels or exam bands, and the
+// spelling and grammar check. Every skill named in a piece counts, including ones from an earlier school year.
+const EVERY_SKILL = { has: (name) => typeof name === "string" && name !== "" };
+const conventionsFor = (s) => (s.country && s.tier ? conventionsTarget(targetsForGrade(s.country, s.grade_label, s.tier).targets) : null);
 
 function weekStartKey(d) {
   const day = (d.getUTCDay() + 6) % 7; // 0 = Monday
@@ -18,8 +26,7 @@ function weekStartKey(d) {
 //
 // masteryPct is the AVERAGE TARGET MASTERY as it stood at the end of that week:
 // for every skill area the learner has been given feedback on so far, the same
-// glow / (glow + grow) ratio progress.js's scoreTargets uses, averaged across
-// those skills. An earlier version pooled every glow and grow in the week into
+// score progress.js's scoreTargets gives it, averaged across those skills. An earlier version pooled every glow and grow in the week into
 // one ratio - but each piece of feedback contributes exactly one glow and one
 // grow, so that was 50% for every learner in every week, forever, and the
 // trend chart could never move. Averaging per skill lets it rise as strengths
@@ -28,27 +35,22 @@ function weekStartKey(d) {
 // fabricated value.
 function computeTimeline(submissions) {
   const byWeek = new Map();
-  const skills = new Map(); // skill name -> its outcomes so far ("g" strength, "n" next step), oldest first: only the recent ones count
+  const skills = new Map(); // skill name -> its outcomes so far (see pieceOutcomes), oldest first: only the recent ones count
   const ascending = [...submissions].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   for (const s of ascending) {
     const key = weekStartKey(new Date(s.created_at));
-    if (!byWeek.has(key)) byWeek.set(key, { weekStart: key, submissions: 0, wordsWritten: 0, glow: 0, grow: 0, readingScoreSum: 0, readingCount: 0 });
+    if (!byWeek.has(key)) byWeek.set(key, { weekStart: key, submissions: 0, wordsWritten: 0, assessed: false, readingScoreSum: 0, readingCount: 0 });
     const bucket = byWeek.get(key);
     bucket.submissions += 1;
     if (s.kind === "writing" && s.word_count) bucket.wordsWritten += s.word_count;
     const fb = s.feedback || {};
-    if (fb.glowTarget) {
-      bucket.glow += 1;
-      const c = skills.get(fb.glowTarget) || [];
-      c.push("g");
-      skills.set(fb.glowTarget, c);
+    const pairs = pieceOutcomes(s, EVERY_SKILL, conventionsFor(s));
+    for (const [name, v] of pairs) {
+      const c = skills.get(name) || [];
+      c.push(v);
+      skills.set(name, c);
     }
-    if (fb.growTarget) {
-      bucket.grow += 1;
-      const c = skills.get(fb.growTarget) || [];
-      c.push("n");
-      skills.set(fb.growTarget, c);
-    }
+    if (pairs.length) bucket.assessed = true;
     // Snapshot after every submission; the last one in a week is the week's value.
     if (skills.size > 0) {
       let sum = 0;
@@ -65,7 +67,7 @@ function computeTimeline(submissions) {
     weekStart: w.weekStart,
     submissions: w.submissions,
     wordsWritten: w.wordsWritten,
-    masteryPct: (w.glow + w.grow) > 0 && w.endMastery != null ? w.endMastery : null,
+    masteryPct: w.assessed && w.endMastery != null ? w.endMastery : null,
     avgReadingScore: w.readingCount > 0 ? Math.round((w.readingScoreSum / w.readingCount) * 100) : null,
   }));
 }

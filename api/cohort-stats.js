@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
     // exact-match on all three, never a tier-level or country-only fallback.
     // Only ever aggregated below - raw rows never leave this function.
     const { data: rows, error } = await supabase
-      .from("submissions").select("child_id, feedback")
+      .from("submissions").select("child_id, feedback, kind, score, total_questions")
       .eq("country", country).eq("tier", tier).eq("grade_label", gradeLabel)
       .limit(5000);
     if (error) throw error;

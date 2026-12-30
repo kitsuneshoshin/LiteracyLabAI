@@ -2,6 +2,8 @@
 // handler so it can be unit tested without a live Supabase connection - the
 // handler's own job is just DB I/O plus calling these functions.
 
+const { tagOutcomes } = require("./mastery");
+
 // A cohort must have at least this many OTHER children with assessed data
 // before a comparison is shown at all. Below this, an average/percentile
 // would be computed from a handful of specific children rather than a real
@@ -49,11 +51,13 @@ function guideForScore(score) {
 function scoreChildTargets(targets, submissions) {
   const counts = new Map(targets.map((t) => [t.name, { strength: 0, growth: 0 }]));
   for (const sub of submissions) {
-    const fb = sub.feedback || {};
-    const glowTarget = counts.get(fb.glowTarget);
-    if (glowTarget) glowTarget.strength += 1;
-    const growTarget = counts.get(fb.growTarget);
-    if (growTarget) growTarget.growth += 1;
+    for (const [name, outcome] of tagOutcomes(sub)) {
+      const c = counts.get(name);
+      if (!c) continue;
+      const v = outcome === "g" ? 1 : outcome === "n" ? 0 : outcome;
+      c.strength += v;
+      c.growth += 1 - v;
+    }
   }
   const scored = targets.map((t) => {
     const c = counts.get(t.name);
