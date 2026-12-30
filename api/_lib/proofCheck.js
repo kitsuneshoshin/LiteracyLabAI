@@ -16,17 +16,36 @@ function falseWordInside(term, trick) {
 // "This word has no helpful parts, learn it as a whole word" is not a trick.
 const emptyTrick = (trick) => /no (helpful|useful|clear) (prefix|suffix|word|part)|learn (it|this word) as a whole word/i.test(String(trick || ""));
 
-// A misspelling one item corrects must not survive inside another item's "correction".
-function correctionsKeepingAMistake(items) {
-  const wrong = new Set();
-  for (const it of items) {
-    if (it && it.type === "spelling") {
-      const right = new Set(words(it.correction));
-      for (const w of words(it.quote)) if (!right.has(w)) wrong.add(w);
-    }
+// A misspelling one item corrects must not survive inside another item's "correction" for the same words. It is put
+// right there too. Only items quoting the same stretch of writing count: "to" being wrong in "to but I don't" says
+// nothing about "to" in another sentence.
+const overlaps = (a, b) => { const x = fold(a.quote), y = fold(b.quote); return x.includes(y) || y.includes(x); };
+function finishCorrections(items) {
+  for (const fix of items) {
+    if (!fix || fix.type !== "spelling") continue;
+    const from = words(fix.quote), to = words(fix.correction);
+    if (from.length !== to.length) continue;
+    from.forEach((wrong, i) => {
+      if (wrong === to[i]) return;
+      for (const it of items) {
+        if (!it || it === fix || !overlaps(it, fix) || !words(it.correction).includes(wrong)) continue;
+        it.correction = it.correction.replace(new RegExp("\\b" + wrong + "\\b", "i"), (m) => (/^[A-Z]/.test(m) ? to[i][0].toUpperCase() + to[i].slice(1) : to[i]));
+      }
+    });
   }
-  return new Set(items.map((it, i) => (it && words(it.correction).some((w) => wrong.has(w)) ? i : -1)).filter((i) => i >= 0));
 }
+
+// How many letters apart two words are, so a fuller fix only ever adds another small correction, never a rewording.
+function lettersApart(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+const smallFix = (a, b) => lettersApart(a, b) <= 2 || b.startsWith(a);
 
 function removeSpelling(parsed, bad) {
   if (!bad.size || !Array.isArray(parsed.spellingGrammar)) return;
@@ -37,8 +56,51 @@ function removeSpelling(parsed, bad) {
   }
 }
 
+// The highlights and the spelling list are written separately. Where a highlight fixes the same words and more ("brought a
+// ear plug": "bought an ear plug", not just "brought an ear plug"), the fuller fix is the one shown.
+function agreeWithHighlights(parsed) {
+  if (!Array.isArray(parsed.spellingGrammar) || !Array.isArray(parsed.highlights)) return;
+  const changes = (a, b) => { const x = words(a), y = words(b); return x.length === y.length ? y.map((w, i) => [x[i], w]).filter(([o, n]) => o !== n) : null; };
+  for (const item of parsed.spellingGrammar) {
+    const mine = item && changes(item.quote, item.correction);
+    if (!mine || !mine.length) continue;
+    const fuller = parsed.highlights.find((h) => {
+      if (!h || h.type !== "grow" || !h.revision || words(h.quote).length > 10 || !fold(h.quote).includes(fold(item.quote))) return false;
+      const theirs = changes(h.quote, h.revision);
+      const has = (list, c) => list.some((d) => d[0] === c[0] && d[1] === c[1]);
+      return !!theirs && theirs.length > mine.length && mine.every((c) => has(theirs, c)) && theirs.every((c) => has(mine, c) || smallFix(c[0], c[1]));
+    });
+    if (fuller) { item.quote = fuller.quote; item.correction = fuller.revision; }
+  }
+}
+
+// A comparison bolted on to a next step ("like a good pass in sports") adds nothing a child can act on. Only clear ones are
+// cut: a sentence that opens as a comparison, or a tail naming sport, games, code and the like. "Add a clue, like a hidden
+// mark" is an example, and stays. Words quoted from the child's writing are never touched.
+const OPENS_AS_COMPARISON = /^(this is like|that is like|like (a|an) |think of (it|this) (like|as)|just (like|as) |finish like )/i;
+const TAIL = /,\s*(?:just )?(?:like|as in) (?:a|an) (?:[\w'-]+ ){0,3}?(?:sports?|game|gaming|team|match|player|pass|goal|coding|code|bug|song|mission|bird)\b[^.!?"\u201c]*(?=[.!?])/i;
+function withoutComparisons(step) {
+  const text = String(step || "");
+  if (!text.trim()) return step;
+  const sentences = text.match(/(?:"[^"]*"|\u201c[^\u201d]*\u201d|[^.!?"\u201c]|[.!?])+?(?:[.!?](?=\s|$)|$)/g) || [text];
+  const kept = sentences.map((x) => x.trim()).filter(Boolean)
+    .filter((x) => !OPENS_AS_COMPARISON.test(x))
+    .map((x) => x.replace(TAIL, "").replace(/^in coding terms, (\w)/i, (m, c) => c.toUpperCase()));
+  const out = kept.join(" ").trim();
+  return out.length >= 30 ? out : step; // never leave next to nothing
+}
+function tidySteps(parsed) {
+  for (const key of ["grow", "growNext"]) if (parsed[key]) parsed[key] = withoutComparisons(parsed[key]);
+}
+
 function proveAndDrop(parsed) {
-  if (Array.isArray(parsed.spellingGrammar)) removeSpelling(parsed, correctionsKeepingAMistake(parsed.spellingGrammar));
+  agreeWithHighlights(parsed);
+  tidySteps(parsed);
+  if (Array.isArray(parsed.spellingGrammar)) {
+    finishCorrections(parsed.spellingGrammar);
+    const seen = new Set();
+    removeSpelling(parsed, new Set(parsed.spellingGrammar.map((it, i) => { const k = it && fold(it.quote) + "|" + fold(it.correction); if (seen.has(k)) return i; seen.add(k); return -1; }).filter((i) => i >= 0)));
+  }
   for (const v of Array.isArray(parsed.vocab) ? parsed.vocab : []) if (v && v.trick && (falseWordInside(v.term, v.trick) || emptyTrick(v.trick))) delete v.trick;
 }
 
@@ -105,6 +167,7 @@ async function proofCheck(parsed, { text, task, gradeLabel, generate, ms = 20000
   if (!parsed) return parsed;
   proveAndDrop(parsed);
   if (ms < 4000) return parsed; // no time left in this request
+  // (a rewording from the model is tidied again below)
   let timer;
   try {
     const verdict = await Promise.race([
@@ -118,7 +181,8 @@ async function proofCheck(parsed, { text, task, gradeLabel, generate, ms = 20000
   } finally {
     clearTimeout(timer);
   }
+  tidySteps(parsed);
   return parsed;
 }
 
-module.exports = { proofCheck, proveAndDrop, applyProof, buildProofPrompt, falseWordInside, usableRewording };
+module.exports = { proofCheck, proveAndDrop, applyProof, buildProofPrompt, falseWordInside, usableRewording, agreeWithHighlights, withoutComparisons };

@@ -35,7 +35,9 @@ function makeSplitGenerator(parts, generate, correctiveAddendum) {
     await Promise.all(todo.map(async (n) => {
       const mine = list.filter((i) => partOf(i, names) === n);
       const prompt = parts[n].prompt + (mine.length ? correctiveAddendum(mine) : "");
+      const started = Date.now();
       kept[n] = await generate(prompt, { maxTokens: parts[n].maxTokens });
+      kept[n].ms = Date.now() - started;
     }));
     // Each field comes only from the call that was asked for it, whatever another call also sent.
     const parsed = { ...(kept.core.parsed || {}) };
@@ -45,7 +47,8 @@ function makeSplitGenerator(parts, generate, correctiveAddendum) {
       const src = kept[n].parsed || {};
       for (const k of KEYS_OF[n]) if (k in src) parsed[k] = src[k];
     }
-    return { parsed, modelUsed: kept.core.modelUsed || (kept.responses && kept.responses.modelUsed) };
+    const timings = Object.fromEntries(names.map((n) => [n, kept[n].ms]));
+    return { parsed, timings, modelUsed: kept.core.modelUsed || (kept.responses && kept.responses.modelUsed) };
   };
 }
 

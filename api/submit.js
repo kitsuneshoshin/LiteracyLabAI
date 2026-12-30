@@ -173,7 +173,9 @@ async function markWriting({ row, text, planCaps, confidenceWriting, motivation 
   // Score and band caps from the real length against this grade's expected length.
   calibrateWriting(result.parsed, { text, tier: row.tier, country: row.country, gradeLabel: row.grade_label, capabilities: caps, quick });
   // A second look before a child sees it, using whatever is left of the request's time.
+  const checkStarted = Date.now();
   await proofCheck(result.parsed, { text, task: generated.prompt, gradeLabel: row.grade_label, generate: checkFeedbackJSON, ms: Math.min(20000, 56000 - (Date.now() - startedAt)) });
+  result.timings = { ...result.timings, marking: checkStarted - startedAt, check: Date.now() - checkStarted };
   if (Array.isArray(result.parsed.examTechnique)) Object.assign(result.parsed, examNotes(row.country, row.grade_label, row.tier, "writing"));
   if (result.parsed.modelResponse || result.parsed.revisedFramework) {
     const fw = frameworkFor(genre, row.tier);
