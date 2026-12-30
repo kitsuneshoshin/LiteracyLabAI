@@ -12,6 +12,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 ## 2026-12-30
 
 - Student dashboard: panel headings now capitalise the first letter of each word (English only).
+- The workspace title now reads "Workspace" with a capital W.
 - Student workspace header is shorter (two rows), and the level buttons are gone: the level follows the year group in Manage profile.
 - Writing feedback: the score reason uses the full width, and the "Close all sections" link is gone.
 - Homepage and plans: the second, harder next step is now described as a reading feature, in all languages.
