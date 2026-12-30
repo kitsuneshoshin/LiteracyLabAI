@@ -4653,15 +4653,22 @@ function ProgressTimeline({ weeks }){
   const W = Math.max(300, Math.min(2200, boxW || 640)), H = W >= 700 ? 300 : 240, padL = 40, padR = 16, padT = 16, padB = 28;
   const innerW = W - padL - padR, innerH = H - padT - padB;
   const n = plottable.length;
-  const x = (i) => padL + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
+  // Placed by date, so a week or a month off shows as a longer stretch rather than looking like one week.
+  const at = (w) => Date.parse(w.weekStart + "T00:00:00Z");
+  const first = at(plottable[0]), span = at(plottable[n - 1]) - first;
+  const x = (w) => padL + ((at(w) - first) / span) * innerW;
   const y = (pct) => padT + innerH - (pct / 100) * innerH;
-  const points = plottable.map((w, i) => ({ ...w, cx: x(i), cy: y(w.masteryPct) }));
+  const points = plottable.map((w, i) => ({ ...w, cx: x(w), cy: y(w.masteryPct) }));
   const path = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(" ");
   const areaPath = `${path} L ${points[points.length - 1].cx.toFixed(1)} ${padT + innerH} L ${points[0].cx.toFixed(1)} ${padT + innerH} Z`;
   const fmtWeek = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
   const fmtWeekLong = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-  // At most 5 x-axis labels, evenly spaced, so dense histories don't overlap.
-  const labelEvery = Math.max(1, Math.ceil(n / 5));
+  // The first and last dates are always labelled; one in between only where it has room beside its neighbours.
+  const labelled = new Set([0, n - 1]);
+  const gap = Math.max(70, innerW / 5);
+  for (let i = 1, prev = points[0].cx; i < n - 1; i++) {
+    if (points[i].cx - prev >= gap && points[n - 1].cx - points[i].cx >= gap) { labelled.add(i); prev = points[i].cx; }
+  }
   return (
     <div ref={boxRef} className="w-full">
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block" style={{ maxWidth: "100%" }} role="img" aria-label="Average target mastery by week">
@@ -4684,7 +4691,7 @@ function ProgressTimeline({ weeks }){
         </g>
       ))}
       {points.map((p, i) => (
-        (i % labelEvery === 0 || i === points.length - 1) && (
+        labelled.has(i) && (
           <text key={"lbl-" + p.weekStart} x={p.cx} y={H - 8}
             textAnchor={i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}
             fontSize="10" fill="var(--ink-faint)">{fmtWeek(p.weekStart)}</text>
@@ -5885,6 +5892,14 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
 
   return (
     <div className="animate-float-in flex flex-col gap-4 min-w-0">
+      {/* The number is in view; the reason behind it waits with the extras. */}
+      {feedback?.overallScore != null && (
+        <p className="text-[14px] flex items-baseline gap-2 px-1" style={{ color: "var(--ink-soft)" }}>
+          <span>Overall score</span>
+          <span dir="ltr" className="font-display font-bold text-[16px]" style={{ color: "var(--ink)" }}>{feedback.overallScore}/10</span>
+        </p>
+      )}
+
       <LastTimeCard lastTime={feedback?.lastTime} />
 
       {/* One strength and one next step lead; everything else waits behind a button so a child isn't handed it all at once. */}
@@ -5901,14 +5916,6 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
         </div>
       </div>
 
-      {/* The number is in view; the reason behind it waits with the extras. */}
-      {feedback?.overallScore != null && (
-        <p className="text-[14px] flex items-baseline gap-2 px-1 -my-1" style={{ color: "var(--ink-soft)" }}>
-          <span>Overall score</span>
-          <span dir="ltr" className="font-display font-bold text-[16px]" style={{ color: "var(--ink)" }}>{feedback.overallScore}/10</span>
-        </p>
-      )}
-
       <NowYouTry session={session} backendLive={backendLive} submissionId={submissionId} submittedText={submittedText} feedback={original || feedback} />
 
       <button type="button" onClick={()=>setShowMore(!showMore)} aria-expanded={showMore}
@@ -5921,6 +5928,7 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
       </button>
 
       {showMore && (
+      <OpenSections.Provider value={true}>
       <div className="flex flex-col gap-4 min-w-0">
       <OverallScorePanel feedback={feedback} />
 
@@ -5940,7 +5948,7 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
         </div>
       )}
 
-      <ExpandAllBar />
+      <ExpandAllBar startOpen />
       {/* One column: sections of very different heights side by side left big gaps, so they stack at full width. */}
       <div className="flex flex-col gap-4 min-w-0">
       <SpellingGrammarPanel feedback={feedback} />
@@ -5957,6 +5965,7 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
       </Collapsible>}
       </div>
       </div>
+      </OpenSections.Provider>
       )}
 
       {/* Outside the fold, so families on a plan without these can see what Premium adds. */}
@@ -6005,8 +6014,8 @@ const EXAM_BAND_META = {
 // header always shows a one-line teaser so a collapsed section still
 // visibly "does something" rather than looking like it vanished.
 // One button that opens or closes every section on the page. Every result starts with its sections closed.
-function ExpandAllBar(){
-  const [allOpen, setAllOpen] = useState(false);
+function ExpandAllBar({ startOpen }){
+  const [allOpen, setAllOpen] = useState(!!startOpen);
   return (
     <div className="flex justify-end">
       <button type="button" onClick={()=>{ const next = !allOpen; setAllOpen(next); window.dispatchEvent(new CustomEvent("ll-set-all-sections", { detail: next })); }}
@@ -6017,9 +6026,13 @@ function ExpandAllBar(){
   );
 }
 
+// Inside "See more feedback" every section starts open: one press shows everything.
+const OpenSections = React.createContext(false);
+
 function Collapsible({ id, icon, iconBg, iconColor, title, teaser, borderColor, defaultOpen, staticOpen, children }){
   // Nothing is remembered between visits: each result starts with the section's own default (closed, for every section).
-  const [openState, setOpenState] = useState(!!defaultOpen);
+  const openAll = React.useContext(OpenSections);
+  const [openState, setOpenState] = useState(!!defaultOpen || openAll);
   const setOpen = setOpenState;
   useEffect(() => {
     const onAll = (e) => setOpenState(!!e.detail);
@@ -6173,14 +6186,14 @@ function SpellingGrammarPanel({ feedback }){
       {clean ? (
         <p className="text-[13.5px]" style={{ color: "var(--ink-soft)" }}>No spelling or grammar issues found — nice and clean!</p>
       ) : (
-        <div className="flex flex-col gap-2.5">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
           {moreThanShown && (
-            <p className="text-[12.5px]" style={{ color: "var(--ink-faint)" }}>
+            <p className="col-span-full text-[12.5px]" style={{ color: "var(--ink-faint)" }}>
               Showing the {items.length} most important of {total} things found — there's no way to edit this piece once it's submitted, so focus on these for next time.
             </p>
           )}
           {items.map((item, i) => (
-            <div key={i} className="rounded-xl p-3.5" style={{ background: "var(--surface-2)" }}>
+            <div key={i} className="rounded-xl p-3 min-w-0 break-words" style={{ background: "var(--surface-2)" }}>
               <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide mb-1.5" style={{ background: "var(--gold-tint)", color: "var(--gold-ink)" }}>
                 {item.type}
               </span>

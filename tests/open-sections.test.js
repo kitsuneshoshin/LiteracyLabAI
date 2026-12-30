@@ -10,7 +10,7 @@ const APP = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8").repl
 test("open or closed is not remembered between visits", () => {
   assert.ok(!APP.includes("ll_open_"), "no saved open/closed state");
   assert.ok(!APP.includes("readOpenChoice") && !APP.includes("saveOpenChoice"));
-  assert.match(APP, /function Collapsible\([^)]*\)\{\s*\/\/[^\n]*\n\s*const \[openState, setOpenState\] = useState\(!!defaultOpen\);/);
+  assert.match(APP, /function Collapsible\([^)]*\)\{\s*\/\/[^\n]*\n\s*const openAll = React\.useContext\(OpenSections\);\n\s*const \[openState, setOpenState\] = useState\(!!defaultOpen \|\| openAll\);/);
 });
 
 // What is open on first view, read from the page source so the choices cannot drift from what was agreed.
@@ -20,8 +20,9 @@ function defaultOf(id) {
   return m[1];
 }
 
-test("the writing result starts with every section closed; Open all sections opens them", () => {
+test("writing: sections are closed on their own, and all open once See more feedback is pressed", () => {
   for (const id of ["responses", "spelling", "exam", "framework", "devices", "vocab"]) assert.equal(defaultOf(id), "false", id);
+  assert.match(APP, /<OpenSections\.Provider value=\{true\}>/, "owner asked: expanding shows everything, no second tap");
 });
 
 test("the reading result starts with every section closed; Open all sections opens them", () => {
@@ -35,6 +36,6 @@ test("every folded section still says what is inside it, and there is an open-al
     const head = APP.slice(i, APP.indexOf(">", APP.indexOf("teaser=", i) + 8) + 1);
     assert.match(head, /teaser=/, id + " has a summary line for when it is closed");
   }
-  assert.equal((APP.match(/<ExpandAllBar \/>/g) || []).length, 2, "one in the writing result, one in the reading result");
+  assert.equal((APP.match(/<ExpandAllBar( startOpen)? \/>/g) || []).length, 2, "one in the writing result, one in the reading result");
   assert.match(APP, /ll-set-all-sections/);
 });
