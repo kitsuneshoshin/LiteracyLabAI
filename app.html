@@ -142,6 +142,8 @@
   .back-link:hover{ color:var(--ink); text-decoration:underline; }
   .tab-ui{ font-family:"Lexend", ui-sans-serif, system-ui, sans-serif; font-size:14px; font-weight:500; letter-spacing:0; text-transform:none; }
   .font-display{ font-family:"Lexend", ui-sans-serif, system-ui, sans-serif; }
+  /* Dashboard panel headings in title case. English only: other languages have their own capitalisation rules. */
+  :lang(en) .panel-title{ text-transform:capitalize; }
   .font-read{ font-family:"Source Serif 4", Georgia, "Times New Roman", serif; }
   /* Translated feedback: each paragraph takes the direction of its own text, so Arabic and Urdu read right to left
      while the English quotes and vocabulary words inside the same page stay left to right. */
@@ -1550,7 +1552,7 @@ function PractiseNextCard({ data, displayName, tier, childId, setView, onSeePlan
   if (data.locked) {
     return (
       <div className="card p-6">
-        <h2 className="font-display text-3xl mb-3" style={{ color: "var(--ink)" }}>Practise next</h2>
+        <h2 className="panel-title font-display text-3xl mb-3" style={{ color: "var(--ink)" }}>Practise next</h2>
         <LockedFeature title="A suggested skill to practise is on Core and Premium"
           blurb={`Core looks at ${who}'s results and names the one skill worth working on next, with the reason and a way to practise it in one tap.`}
           onSeePlans={onSeePlans} />
@@ -1561,7 +1563,7 @@ function PractiseNextCard({ data, displayName, tier, childId, setView, onSeePlan
   if (!sug) {
     return (
       <div className="card p-6">
-        <h2 className="font-display text-3xl mb-1" style={{ color: "var(--ink)" }}>Practise next</h2>
+        <h2 className="panel-title font-display text-3xl mb-1" style={{ color: "var(--ink)" }}>Practise next</h2>
         <p className="text-sm" style={{ color: "var(--ink-faint)" }}>Finish a story or a reading exercise and {who}'s next skill to practise will appear here.</p>
       </div>
     );
@@ -1576,7 +1578,7 @@ function PractiseNextCard({ data, displayName, tier, childId, setView, onSeePlan
   return (
     <div className="card p-6" style={{ borderInlineStart: "4px solid var(--cyan)" }}>
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-        <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Practise next</h2>
+        <h2 className="panel-title font-display text-3xl" style={{ color: "var(--ink)" }}>Practise next</h2>
         <span className="label-mono inline-flex items-center gap-1.5 rounded-full px-2.5 py-1" style={{ fontSize: 10.5, border: "1px solid var(--cyan)", color: "var(--cyan-ink)" }}>
           <IconTarget size={12} strokeWidth={2.4} /> {sug.keepSharp ? "Keep it sharp" : sug.thin ? "Early signal" : "Biggest opportunity"}
         </span>
@@ -1843,7 +1845,7 @@ function VocabularyBank({ session, childId, backendLive, onSeePlans, displayName
       <div className="card p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div className="min-w-0">
-            <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>{who} Vocabulary Bank</h2>
+            <h2 className="panel-title font-display text-3xl" style={{ color: "var(--ink)" }}>{who} Vocabulary Bank</h2>
             <p className="text-[13px] mt-0.5" style={{ color: "var(--ink-soft)" }}>Every word from your feedback, in one place. Practise a few each day and they stick.</p>
             <p className="text-[12px] mt-1" style={{ color: "var(--ink-faint)" }}>The bars on each card show how well you know the word: New, Learning, Nearly there, Know it. Press “I know this” on a word you are comfortable with to clear it from your list. You can bring it back any time.</p>
           </div>
@@ -4336,7 +4338,7 @@ function InviteFriendCard({ session, backendLive, plan }){
         </div>
       )}
       {isFree && (<>
-        <h2 className="font-display font-bold text-xl" style={{ color: "var(--ink)" }}>Invite a friend: you both get {data.rewardPieces} extra pieces</h2>
+        <h2 className="panel-title font-display font-bold text-xl" style={{ color: "var(--ink)" }}>Invite a friend: you both get {data.rewardPieces} extra pieces</h2>
         <p className="text-xs mt-0.5 mb-3" style={{ color: "var(--ink-faint)" }}>
           Share your link. When a friend signs up through it, confirms their email and finishes their first piece, you each get {data.rewardPieces} extra pieces for that month. Up to {data.maxPerMonth} friends a month.
         </p>
@@ -4384,7 +4386,7 @@ function FeedbackCard({ session, backendLive }){
   if (!backendLive) return null;
   return (
     <div className="card p-5 sm:p-6" id="feedback-card">
-      <h2 className="font-display font-bold text-xl" style={{ color: "var(--ink)" }}>Tell us what you think</h2>
+      <h2 className="panel-title font-display font-bold text-xl" style={{ color: "var(--ink)" }}>Tell us what you think</h2>
       <p className="text-xs mt-0.5 mb-3" style={{ color: "var(--ink-faint)" }}>An idea, something that is not working, or something you like. We read every message.</p>
       {state === "sent" ? (
         <div className="flex items-center justify-between gap-3 flex-wrap rounded-xl p-3.5" style={{ background: "var(--good-tint)" }} role="status">
@@ -4912,7 +4914,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
 
         <div className="card p-6">
           <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-            <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>{displayName ? `${displayName}'s target mastery` : "Target mastery"} — {gradeLabel}</h2>
+            <h2 className="panel-title font-display text-3xl" style={{ color: "var(--ink)" }}>{displayName ? `${displayName}'s target mastery` : "Target mastery"} — {gradeLabel}</h2>
             {isMapped ? (
               <span className="label-mono inline-flex items-center gap-1.5 rounded-full px-2.5 py-1" style={{ fontSize: 10.5, border: "1px solid var(--good)", color: "var(--good)" }}>
                 <IconCheck size={12} strokeWidth={2.6} /> {MAPPED_BADGE[country]}
@@ -4977,7 +4979,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
         {backendLive && (
           <div className="card p-6">
             <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-              <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Progress over time</h2>
+              <h2 className="panel-title font-display text-3xl" style={{ color: "var(--ink)" }}>Progress over time</h2>
             </div>
             <p className="text-xs mb-4" style={{ color: "var(--ink-faint)" }}>
               Average target mastery at the end of each week — built from the same strengths and next steps behind Target mastery above, tracked week by week from {displayName || "your learner"}'s own submission history.
@@ -4998,7 +5000,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
         {backendLive && (
           <div className="card p-6">
             <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-              <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>How {displayName || "your learner"} compares</h2>
+              <h2 className="panel-title font-display text-3xl" style={{ color: "var(--ink)" }}>How {displayName || "your learner"} compares</h2>
               <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: "var(--surface-2)", color: "var(--ink-faint)" }}>
                 <CountryLabel country={country} /> · {gradeLabel}
               </span>
@@ -5105,7 +5107,7 @@ function Dashboard({ country, setCountry, gradeIdx, setGradeIdx, tier, interests
         {backendLive && (
           <div className="card p-6">
             <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-              <h2 className="font-display text-3xl" style={{ color: "var(--ink)" }}>Activity history</h2>
+              <h2 className="panel-title font-display text-3xl" style={{ color: "var(--ink)" }}>Activity history</h2>
               {history && <span className="text-[11px]" style={{ color: "var(--ink-faint)" }}>{history.totalSubmissions} total</span>}
             </div>
             <p className="text-xs mb-3" style={{ color: "var(--ink-faint)" }}>

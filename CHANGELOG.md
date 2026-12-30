@@ -11,6 +11,8 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-30
 
+- Student dashboard: panel headings now capitalise the first letter of each word (English only).
+- Student workspace header is shorter (two rows), and the level buttons are gone: the level follows the year group in Manage profile.
 - Writing feedback: the score reason uses the full width, and the "Close all sections" link is gone.
 - Homepage and plans: the second, harder next step is now described as a reading feature, in all languages.
 - Writing feedback: the score card, with its reason, now sits at the top instead of a small score line.
