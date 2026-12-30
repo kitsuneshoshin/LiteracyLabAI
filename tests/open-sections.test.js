@@ -30,12 +30,12 @@ test("the reading result starts with every section closed; Open all sections ope
   assert.equal(defaultOf("strategy"), "false");
 });
 
-test("every folded section still says what is inside it, and there is an open-all button on both results", () => {
+test("every folded section still says what is inside it, and the reading result has an open-all button", () => {
   for (const id of ["exam", "framework", "devices", "vocab", "strategy"]) {
     const i = APP.indexOf('<Collapsible id="' + id + '"');
     const head = APP.slice(i, APP.indexOf(">", APP.indexOf("teaser=", i) + 8) + 1);
     assert.match(head, /teaser=/, id + " has a summary line for when it is closed");
   }
-  assert.equal((APP.match(/<ExpandAllBar( startOpen)? \/>/g) || []).length, 2, "one in the writing result, one in the reading result");
+  assert.equal((APP.match(/<ExpandAllBar \/>/g) || []).length, 1, "reading only: the writing result has See more / Hide instead");
   assert.match(APP, /ll-set-all-sections/);
 });

@@ -11,6 +11,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-30
 
+- Writing feedback: the score reason uses the full width, and the "Close all sections" link is gone.
 - Homepage and plans: the second, harder next step is now described as a reading feature, in all languages.
 - Writing feedback: the score card, with its reason, now sits at the top instead of a small score line.
 - Writing feedback: "The idea" is now "Your task", and the "Then, once that's second nature" box is removed. Reading feedback keeps it.

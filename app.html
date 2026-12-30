@@ -5755,14 +5755,14 @@ function OverallScorePanel({ feedback }){
   const reasonHead = split ? split[1] : reason;
   const reasonRest = split && split[2] ? split[2].trim() : "";
   return (
-    <div className="card p-5 sm:p-6 flex items-center gap-5" style={{ borderInlineStart: "4px solid " + color }}>
+    <div className="card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-5" style={{ borderInlineStart: "4px solid " + color }}>
       <ScoreRing score={score} total={10} label="score" />
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         {reasonHead && (
-          <p className="text-[16px] sm:text-[17px] leading-[1.5] font-read max-w-[90ch]" style={{ color: "var(--ink)", fontWeight: 500 }}>{reasonHead}</p>
+          <p className="text-[16px] sm:text-[17px] leading-[1.5] font-read" style={{ color: "var(--ink)", fontWeight: 500 }}>{reasonHead}</p>
         )}
         {reasonRest && (
-          <p className="text-[14px] leading-[1.55] mt-1.5 max-w-[90ch]" style={{ color: "var(--ink-soft)" }}>{reasonRest}</p>
+          <p className="text-[14px] leading-[1.55] mt-1.5" style={{ color: "var(--ink-soft)" }}>{reasonRest}</p>
         )}
       </div>
     </div>
@@ -5934,7 +5934,6 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
         </div>
       )}
 
-      <ExpandAllBar startOpen />
       {/* One column: sections of very different heights side by side left big gaps, so they stack at full width. */}
       <div className="flex flex-col gap-4 min-w-0">
       <SpellingGrammarPanel feedback={feedback} />
@@ -6000,8 +5999,8 @@ const EXAM_BAND_META = {
 // header always shows a one-line teaser so a collapsed section still
 // visibly "does something" rather than looking like it vanished.
 // One button that opens or closes every section on the page. Every result starts with its sections closed.
-function ExpandAllBar({ startOpen }){
-  const [allOpen, setAllOpen] = useState(!!startOpen);
+function ExpandAllBar(){
+  const [allOpen, setAllOpen] = useState(false);
   return (
     <div className="flex justify-end">
       <button type="button" onClick={()=>{ const next = !allOpen; setAllOpen(next); window.dispatchEvent(new CustomEvent("ll-set-all-sections", { detail: next })); }}
