@@ -11,6 +11,7 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 - `4b3583d` Vocabulary bank heading: capital V
 ## 2026-12-30
 
+- `d9decb8` Writing tasks are now called a "topic" instead of an "idea" across the app, home page and emails
 - Student dashboard: panel headings now capitalise the first letter of each word (English only).
 - Feedback section headings now start each main word with a capital, such as "Question by Question".
 - The workspace title now reads "Workspace" with a capital W.
