@@ -9,6 +9,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `4b3583d` Vocabulary bank heading: capital V
+## 2026-12-31
+
+- Fixed (NODE-6): feedback no longer fails when a word example uses the word with an ordinary ending ("personified" for "personify").
+
 ## 2026-12-30
 
 - `d9decb8` Writing tasks are now called a "topic" instead of an "idea" across the app, home page and emails

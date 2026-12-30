@@ -763,6 +763,28 @@ function dropFaultyFrameworkTip(parsed, tier, genre, submittedText) {
   return parsed;
 }
 
+// Does a vocabulary example use its word? Ordinary endings count ("personify" in "personified", "analyse" in
+// "analysing", "stride" in "strides"): a natural sentence often needs one, and rejecting it used to lose the whole
+// piece of feedback. A different word built on the same letters ("plan" in "planet") still does not count.
+function exampleUsesTerm(example, term) {
+  const tidy = (s) => String(s || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim();
+  const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const text = tidy(example);
+  const whole = tidy(term);
+  if (text.includes(whole)) return true;
+  // "Personification (noun)" or "to persevere" name the word itself.
+  const words = whole.replace(/\([^)]*\)/g, " ").replace(/^to /, "").split(/[\s-]+/).filter(Boolean);
+  if (!words.length) return false;
+  const forms = (w) => {
+    const out = [`${escape(w)}(?:s|es|d|ed|ing|ly)?`];
+    if (w.length > 2 && w.endsWith("e")) out.push(`${escape(w.slice(0, -1))}(?:ing|ed)`);
+    if (w.length > 2 && /[^aeiou]y$/.test(w)) out.push(`${escape(w.slice(0, -1))}(?:ies|ied|ily)`);
+    if (/[^aeiou][aeiou][bdglmnprt]$/.test(w)) out.push(`${escape(w + w.slice(-1))}(?:ed|ing)`);
+    return `(?:${out.join("|")})`;
+  };
+  return new RegExp(`(?<![\\p{L}])${words.map(forms).join("[\\s-]+")}(?![\\p{L}])`, "u").test(text);
+}
+
 function validateFeedback(parsed, { tier, standardsList, targetNames, submittedText, readingScore, capabilities, genre, lengthLevel, lengthInfo, examTargetNames, shortQuestion }) {
   const issues = [];
   if (lengthInfo && !lengthLevel) lengthLevel = lengthInfo.level;
@@ -786,7 +808,7 @@ function validateFeedback(parsed, { tier, standardsList, targetNames, submittedT
       if (!checkString(v?.definition, 10, 240)) issues.push(`vocab[${i}].definition is missing, too short, or too long`);
       if (!checkString(v?.example, 10, 240)) {
         issues.push(`vocab[${i}].example is missing, too short, or too long`);
-      } else if (checkString(v?.term, 1, 100000) && !new RegExp(v.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(v.example)) {
+      } else if (checkString(v?.term, 1, 100000) && !exampleUsesTerm(v.example, v.term)) {
         issues.push(`vocab[${i}].example does not actually use the term "${v.term}"`);
       }
     });
@@ -1009,4 +1031,4 @@ function validateWritingPrompt(parsed, { tier, country, gradeLabel }) {
   return { ok: issues.length === 0, issues };
 }
 
-module.exports = { dropFaultyFrameworkTip, dropChangedRevisions, changesVoiceOrFacts, coerceSpellingTotal, plainStandardInGlow, coerceOverallScore, dropNonVerbatimHighlights, validateExamTechnique, repairShortAnswer, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, repairZeroScoreGlow, repairReadingExamEvidence, validateFeedback, validatePassage, validateWritingPrompt, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, stripUngrantedSections, MAX_AVG_WORDS_PER_SENTENCE };
+module.exports = { exampleUsesTerm, dropFaultyFrameworkTip, dropChangedRevisions, changesVoiceOrFacts, coerceSpellingTotal, plainStandardInGlow, coerceOverallScore, dropNonVerbatimHighlights, validateExamTechnique, repairShortAnswer, dropRestatingHighlights, repairResponses, dropGlowsQuotingMisspellings, repairZeroScoreGlow, repairReadingExamEvidence, validateFeedback, validatePassage, validateWritingPrompt, resolveTarget, dropInvalidSpellingGrammar, sanitizeQuestionReview, stripUngrantedSections, MAX_AVG_WORDS_PER_SENTENCE };
