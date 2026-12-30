@@ -65,7 +65,7 @@ Rules:
 - The right word for a gap is a word that does NOT appear anywhere in the passage.
 - Each gap has 4 words of the same kind that all fit the grammar. The 3 wrong words are near misses: each is something a pupil who skimmed could really believe about this moment in the passage, close in meaning or mood to what happens, and ruled out only by a particular detail. Never a silly, unrelated or opposite word that can be crossed out without reading (for "confident", use words like "hopeful", "determined" or "resigned", never "hungry" or "sleepy").
 - Keep the passage's spelling style, and words a pupil of this level can read.
-- Give 6 different versions of each question, each about a different moment or idea in the passage. In each, check every wrong word against the passage: a careful reader must be able to rule it out for certain, so it must never be a near synonym of the right word or also true. Say in the sentence itself enough to point to one moment.
+- Give 4 different versions of each question, each about a different moment or idea in the passage. In each, check every wrong word against the passage: a careful reader must be able to rule it out for certain, so it must never be a near synonym of the right word or also true. Say in the sentence itself enough to point to one moment.
 
 Respond with ONLY JSON: { "questions": [ { "n": the question number, "versions": [ { "text": "the sentence with ___", "blanks": [ { "answer": "right word", "wrong": ["w1", "w2", "w3"] } ] } ] } ] }`;
 }
@@ -116,20 +116,25 @@ function clozeVersion(raw, gaps, passage, rng) {
   return { text, blanks, correct };
 }
 
-async function rewordGaps(parsed, items, generate, rng) {
+// The gap-fill has its own, shorter limit, so a slow one is given up without losing the other rewrite.
+const GAPS_LIMIT_MS = 20000;
+
+async function rewordGaps(parsed, items, generate, rng, limitMs = GAPS_LIMIT_MS) {
   if (!items.length) return false;
-  try {
-    const answer = (await generate(clozePrompt(parsed.passage, items), { maxTokens: 2000 })).parsed;
+  let timer, late = false;
+  const work = (async () => {
+    const answer = (await generate(clozePrompt(parsed.passage, items), { maxTokens: 1500 })).parsed;
     const versions = [];
     for (const r of (answer && Array.isArray(answer.questions) ? answer.questions : [])) {
       const item = items.find((x) => x.n === Number(r && r.n));
-      for (const raw of (item && Array.isArray(r.versions) ? r.versions.slice(0, 6) : [])) {
+      for (const raw of (item && Array.isArray(r.versions) ? r.versions.slice(0, 4) : [])) {
         const v = clozeVersion(raw, item.q.blanks.length, parsed.passage, rng);
         if (v) versions.push({ ...v, item });
       }
     }
     if (!versions.length) return false;
     const verdict = (await generate(clozeCheckPrompt(parsed.passage, versions), { maxTokens: 900 })).parsed;
+    if (late) return false;
     const done = new Set();
     versions.forEach((v, i) => {
       const found = (verdict && Array.isArray(verdict.sentences) ? verdict.sentences : []).find((x) => Number(x && x.n) === i + 1);
@@ -139,10 +144,13 @@ async function rewordGaps(parsed, items, generate, rng) {
       Object.assign(v.item.q, { q: "Choose the best word for each gap.", text: v.text, blanks: v.blanks, correct: v.correct });
     });
     return done.size > 0;
-  } catch (e) {
+  })().catch((e) => {
     console.warn("Rewording the gap-fill failed:", e.message);
     return false;
-  }
+  });
+  const done = await Promise.race([work, new Promise((resolve) => { timer = setTimeout(() => { late = true; resolve(false); }, limitMs); })]);
+  clearTimeout(timer);
+  return done;
 }
 
 // The questions worth rewriting. Multiple choice only with worded answers (there is nothing to sharpen in a list of
