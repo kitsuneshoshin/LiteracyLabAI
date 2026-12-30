@@ -44,7 +44,7 @@
   .bar .n{ width:34px; text-align:right; color:var(--ink-soft); }
   table{ width:100%; border-collapse:collapse; font-size:13px; }
   th,td{ text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
-  th{ font-weight:600; color:var(--ink-soft); }
+  th{ font-weight:600; color:var(--ink-soft); white-space:nowrap; }
   .scroll{ overflow-x:auto; }
   .tag{ display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:99px; background:var(--wine-tint); color:var(--wine-ink); white-space:nowrap; }
   .tag.good{ background:var(--good-tint); color:var(--good); }
@@ -746,7 +746,7 @@ function renderUsers(){
   });
   $("uCount").textContent = list.length + " of " + DATA.users.length + " people";
   var tb = $("users"); tb.textContent = "";
-  var head = el("tr"); ["Person", "Plan", "Joined", "Writing", "Reading", "Stopped", "Word Dash", "Fix It", "Boss", "Language", "Events", "AI calls", "AI cost (est.)", "Last seen", "Cancelled"].forEach(function(h){ head.appendChild(el("th", null, h)); });
+  var head = el("tr"); ["Person", "Plan", "Joined", "Joined from", "School country", "Writing", "Reading", "Stopped", "Word Dash", "Fix It", "Boss", "Language", "Events", "AI calls", "AI cost (est.)", "Last seen", "Cancelled"].forEach(function(h){ head.appendChild(el("th", null, h)); });
   tb.appendChild(head);
   list.forEach(function(u){
     var r = el("tr", "click"); r.title = "Open this person's learner dashboard";
@@ -758,13 +758,20 @@ function renderUsers(){
       td.appendChild(el("span", "muted", " → "));
       td.appendChild(u.plan === u.cancelled.plan ? tag("cancelled", "bad") : tag(u.plan, PLAN_TAG[u.plan] || "plain"));
     } else td.appendChild(tag(u.plan, PLAN_TAG[u.plan] || "plain"));
-    [u.email || u.userId.slice(0, 8), null, when(u.joined), u.writing, u.reading, u.stopped, u.dash, u.fixit, u.boss, (u.languages && u.languages.length ? u.languages.join(", ") : "-"), u.events, DATA.aiByCustomer ? u.aiCalls : "-", DATA.aiByCustomer ? money(u.aiCost) : "-", when(u.lastSeen), u.cancelled ? when(u.cancelled.when) + " - " + u.cancelled.reason : (BILLING_CANCELLING[String(u.email || "").toLowerCase()] ? "Ends " + (BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt ? new Date(BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "soon") + " (Stripe)" : "-")].forEach(function(v){
+    [u.email || u.userId.slice(0, 8), null, when(u.joined), joinedFrom(u), (u.schoolCountries && u.schoolCountries.length ? u.schoolCountries.join(", ") : "-"), u.writing, u.reading, u.stopped, u.dash, u.fixit, u.boss, (u.languages && u.languages.length ? u.languages.join(", ") : "-"), u.events, DATA.aiByCustomer ? u.aiCalls : "-", DATA.aiByCustomer ? money(u.aiCost) : "-", when(u.lastSeen), u.cancelled ? when(u.cancelled.when) + " - " + u.cancelled.reason : (BILLING_CANCELLING[String(u.email || "").toLowerCase()] ? "Ends " + (BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt ? new Date(BILLING_CANCELLING[String(u.email).toLowerCase()].endsAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "soon") + " (Stripe)" : "-")].forEach(function(v){
       if (v === null) { r.appendChild(td); return; }
       r.appendChild(el("td", null, String(v)));
     });
     tb.appendChild(r);
   });
-  if (!list.length) { var er = el("tr"); var ec = el("td", "muted", "No one matches these filters."); ec.colSpan = 15; er.appendChild(ec); tb.appendChild(er); }
+  if (!list.length) { var er = el("tr"); var ec = el("td", "muted", "No one matches these filters."); ec.colSpan = 17; er.appendChild(ec); tb.appendChild(er); }
+}
+// Where the account was made. For accounts older than country recording, only where they have been seen since.
+function joinedFrom(u){
+  if (!u.fromCountry) return "Can't tell";
+  var name = u.fromCountry;
+  try { name = new Intl.DisplayNames(["en"], { type: "region" }).of(u.fromCountry) || name; } catch (e) {}
+  return u.fromAtSignup ? name : "Can't tell (since seen in " + name + ")";
 }
 ["uSearch", "uPlan", "uState"].forEach(function(id){ $(id).addEventListener("input", function(){ if (DATA) renderUsers(); }); });
 

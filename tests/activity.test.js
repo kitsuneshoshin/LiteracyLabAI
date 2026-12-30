@@ -261,3 +261,41 @@ test("wiring: the admin page has a run button that calls the quality check with 
   assert.match(page, /action=qa/);
   assert.ok(!/innerHTML/.test(page));
 });
+
+test("sign-up country: only a country code is noted, once, when the app is opened", async () => {
+  const run = async (cc, existing, name = "app_open") => {
+    const log = [];
+    const db = (q) => {
+      if (q.table !== "usage_events") return { data: null, error: null };
+      if (did(q, "insert")) { log.push(q.ops.find(([n]) => n === "insert")[1]); return { data: null, error: null }; }
+      return { data: existing, count: 0, error: null };
+    };
+    const headers = { authorization: "Bearer user-token" };
+    if (cc) headers["x-vercel-ip-country"] = cc;
+    await call(loadHandler("email.js", { db }), { method: "POST", query: { action: "event" }, body: { name }, headers });
+    return log.filter((r) => r.name === "joined_from");
+  };
+  assert.deepEqual((await run("AU", [])).map((r) => r.props), [{ cc: "AU" }]);
+  assert.equal((await run("AU", [{ id: "x" }])).length, 0, "already noted");
+  assert.equal((await run("", [])).length, 0, "no header");
+  assert.equal((await run("XX", [])).length, 0, "unknown");
+  assert.equal((await run("AU", [], "view")).length, 0, "only on opening the app");
+});
+
+test("sign-up country: told apart from a later visit, with school countries, and not counted as activity", () => {
+  const two = [{ id: "a", created_at: "2026-11-01T00:00:00Z" }, { id: "b", created_at: "2026-08-01T00:00:00Z" }, { id: "c", created_at: "2026-11-01T00:00:00Z" }];
+  const from = (id) => ({ profile_id: id, name: "joined_from", props: { cc: "AU" }, created_at: "2026-11-01T01:00:00Z" });
+  const r = buildActivity({
+    profiles: two, events: [from("a")], countryRows: [from("a"), from("b")],
+    children: [{ id: "k", profile_id: "c", country: "🇬🇧 United Kingdom" }], now: NOW,
+  });
+  const u = (id) => r.users.find((x) => x.userId === id);
+  assert.equal(u("a").fromCountry, "AU");
+  assert.equal(u("a").fromAtSignup, true);
+  assert.equal(u("a").events, 0);
+  assert.equal(u("a").lastSeen, null);
+  assert.equal(u("b").fromAtSignup, false);
+  assert.equal(u("c").fromCountry, null);
+  assert.deepEqual(u("c").schoolCountries, ["United Kingdom"]);
+  assert.equal(r.totals.events, 0);
+});

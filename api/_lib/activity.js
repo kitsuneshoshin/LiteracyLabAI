@@ -207,10 +207,12 @@ function summariseLanguages(rows) {
   };
 }
 
-function buildActivity({ events = [], submissions = [], profiles = [], children = [], cancellations = [], leagueRows = [], translationRows = [], truncated = false, now = new Date(), days = 30 }) {
+function buildActivity({ events = [], submissions = [], profiles = [], children = [], cancellations = [], leagueRows = [], translationRows = [], countryRows = [], truncated = false, now = new Date(), days = 30 }) {
   const emailByProfile = {};
   for (const p of profiles) emailByProfile[p.id] = p.email || "";
   const since = new Date(now.getTime() - days * 86400000).toISOString();
+  // The sign-up country row is a note about the account, not something the person did.
+  events = events.filter((e) => e.name !== "joined_from");
   const evs = events.filter((e) => String(e.created_at) >= since);
   const subs = submissions.map((s) => shapeSubmission(s, emailByProfile));
 
@@ -227,7 +229,7 @@ function buildActivity({ events = [], submissions = [], profiles = [], children 
   const failures = evs.filter((e) => /_failed$/.test(e.name));
 
   const perUser = {};
-  for (const p of profiles) perUser[p.id] = { userId: p.id, email: p.email || "", plan: p.plan, joined: p.created_at, writing: 0, reading: 0, stopped: 0, events: 0, dash: 0, fixit: 0, boss: 0, lastSeen: null, cancelled: null, languages: [] };
+  for (const p of profiles) perUser[p.id] = { userId: p.id, email: p.email || "", plan: p.plan, joined: p.created_at, writing: 0, reading: 0, stopped: 0, events: 0, dash: 0, fixit: 0, boss: 0, lastSeen: null, cancelled: null, languages: [], fromCountry: null, fromAtSignup: false, schoolCountries: [] };
   // Newest cancellation per account: when, and the reason they gave (the webhook's wording)
   for (const c of cancellations) {
     const u = perUser[c.profile_id]; if (!u) continue;
@@ -249,6 +251,20 @@ function buildActivity({ events = [], submissions = [], profiles = [], children 
     else if (e.name === "fixit_round") u.fixit += 1;
     else if (e.name === "boss_round") u.boss += 1;
     if (!u.lastSeen || e.created_at > u.lastSeen) u.lastSeen = e.created_at;
+  }
+  // Where they connected from. Only counts as where they joined if it was noted within two days of the account being made;
+  // older accounts were noted on a later visit.
+  for (const r of countryRows) {
+    const u = perUser[r.profile_id]; const cc = r.props && r.props.cc;
+    if (!u || !cc) continue;
+    u.fromCountry = cc;
+    u.fromAtSignup = Date.parse(r.created_at) - Date.parse(u.joined) < 2 * 86400000;
+  }
+  // The country chosen for each learner's schoolwork (without its flag).
+  for (const c of children) {
+    const u = perUser[c.profile_id];
+    const name = String(c.country || "").replace(/^[^A-Za-z]+/, "");
+    if (u && name && !u.schoolCountries.includes(name)) u.schoolCountries.push(name);
   }
   const langs = summariseLanguages(translationRows);
   for (const id of Object.keys(langs.byUser)) if (perUser[id]) perUser[id].languages = langs.byUser[id];

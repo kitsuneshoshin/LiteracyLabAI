@@ -554,7 +554,19 @@ async function handleEvent(req, res) {
   const childId = UUID.test(String(body.childId || "")) ? String(body.childId) : null;
   const { error } = await supabase.from("usage_events").insert({ profile_id: user.id, child_id: childId, name: ev.name, props: ev.props });
   if (error) console.error("Saving a usage event failed:", error.message);
+  if (ev.name === "app_open") await noteCountry(supabase, user.id, req);
   return res.status(204).end();
+}
+
+// The country an account first connected from, kept once. Vercel works it out from the connection; only the two-letter
+// code is saved, never the network address. Like the events themselves, a failure here is never the app's problem.
+async function noteCountry(supabase, userId, req) {
+  const cc = String((req.headers && req.headers["x-vercel-ip-country"]) || "").toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc) || cc === "XX") return;
+  const { data, error } = await supabase.from("usage_events").select("id").eq("profile_id", userId).eq("name", "joined_from").limit(1);
+  if (error || (data && data.length)) return;
+  const saved = await supabase.from("usage_events").insert({ profile_id: userId, child_id: null, name: "joined_from", props: { cc } });
+  if (saved.error) console.error("Saving the sign-up country failed:", saved.error.message);
 }
 
 // ------------------------------------------------------------------ the owner's activity report
@@ -598,7 +610,7 @@ async function handleActivity(req, res) {
     return { data: all, error: null, truncated: true };
   };
   const { weekOf } = require("./_lib/league");
-  const [events, submissions, profiles, children, cancellations, leagueQ, transQ] = await Promise.all([
+  const [events, submissions, profiles, children, cancellations, leagueQ, transQ, fromQ] = await Promise.all([
     readEvents(),
     supabase.from("submissions").select("id, profile_id, child_id, kind, tier, country, grade_label, interest, content, feedback, word_count, score, total_questions, model_used, created_at").order("created_at", { ascending: false }).limit(limit),
     supabase.from("profiles").select("id, email, plan, created_at").limit(2000),
@@ -608,12 +620,15 @@ async function handleActivity(req, res) {
     // Games and languages are extras: if either read fails the rest of the report still loads.
     supabase.from("vocab_game").select("league:state->league, child_profiles!inner(country, grade_idx)").filter("state->league->>week", "eq", String(weekOf(Date.now()))).limit(3000),
     supabase.from("submissions").select("profile_id, translations:content->translations").not("content->translations", "is", null).limit(3000),
+    // Where each account connected from, whatever the window: it is recorded once.
+    supabase.from("usage_events").select("profile_id, props, created_at").eq("name", "joined_from").limit(3000),
   ]);
   const failed = [events, submissions, profiles, children, cancellations].find((r) => r.error);
   if (failed) throw new Error(`Activity report query failed: ${failed.error.message}`);
   const leagueRows = leagueQ.error ? [] : (leagueQ.data || []).map((r) => ({ league: r.league, country: r.child_profiles && r.child_profiles.country, grade_idx: r.child_profiles && r.child_profiles.grade_idx }));
   const translationRows = transQ.error ? [] : (transQ.data || []);
-  const report = buildActivity({ events: events.data || [], submissions: submissions.data || [], profiles: profiles.data || [], children: children.data || [], cancellations: cancellations.data || [], leagueRows, translationRows, truncated: events.truncated, days });
+  const countryRows = fromQ.error ? [] : (fromQ.data || []);
+  const report = buildActivity({ countryRows, events: events.data || [], submissions: submissions.data || [], profiles: profiles.data || [], children: children.data || [], cancellations: cancellations.data || [], leagueRows, translationRows, truncated: events.truncated, days });
   // What each account's AI use cost in the same window. An extra: if it cannot be read, the page says so.
   try {
     const { usageByCustomer, utcDay } = require("./_lib/aiUsage");
