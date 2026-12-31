@@ -9,6 +9,10 @@ Internal engineering changelog, not linked from the site. One entry per shipped 
 
 - `ae4be0a` Vocabulary tab: Word Dash panel matches the word bank panel
 - `4b3583d` Vocabulary bank heading: capital V
+## 2027-01-01
+
+- `11a1b22` Owner dashboard: removed the "Joined from" column from the people table.
+
 ## 2026-12-31
 
 - Fixed (NODE-6): feedback no longer fails when a word example uses the word with an ordinary ending ("personified" for "personify").
