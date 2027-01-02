@@ -5888,8 +5888,6 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
     ? feedback.vocab.map(v=>[v.term, v.definition, v.example, v.trick, v.characteristics, v.nonExample])
     : vocabFor(interest, tier, country);
   const bossCount = onBattle ? bossList(submittedText, feedback && feedback.highlights).length : 0;
-  const [showMore, setShowMore] = useState(false);
-  useEffect(() => { setShowMore(false); }, [submissionId]);
 
   return (
     <div className="animate-float-in flex flex-col gap-4 min-w-0">
@@ -5897,7 +5895,7 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
 
       <LastTimeCard lastTime={feedback?.lastTime} />
 
-      {/* One strength and one next step lead; everything else waits behind a button so a child isn't handed it all at once. */}
+      {/* One strength and one next step lead; the rest follows in sections that start open and can each be closed. */}
       <div className="grid md:grid-cols-2 gap-4 items-stretch">
         <div className="min-w-0 [&>.card]:h-full">
           <FeedbackNote tone="glow" kicker="What you did well">
@@ -5913,27 +5911,11 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
 
       <NowYouTry session={session} backendLive={backendLive} submissionId={submissionId} submittedText={submittedText} feedback={original || feedback} />
 
-      <button type="button" onClick={()=>setShowMore(!showMore)} aria-expanded={showMore}
-        className="focus-ring card w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-start">
-        <span className="min-w-0">
-          <span className="block font-display font-semibold text-[15px]" style={{ color: "var(--ink)" }}>{showMore ? "Hide the extra feedback" : "See more feedback"}</span>
-          <span className="block text-[13px]" style={{ color: "var(--ink-soft)" }}>Your writing with notes, new words and more.</span>
-        </span>
-        <IconChevron size={16} strokeWidth={2.2} style={{ color: "var(--ink-faint)", transform: showMore ? "rotate(180deg)" : "none", flexShrink: 0 }} />
-      </button>
-
-      {showMore && (
-      <OpenSections.Provider value={true}>
-      <div className="flex flex-col gap-4 min-w-0">
-
       {submittedText && feedback?.highlights && (
-        <div className="card p-5 sm:p-6">
-          <div className="mb-3">
-            <div className="label-mono mb-1" style={{ color: "var(--ink-soft)" }}>FIG.1 &nbsp; Your piece</div>
-            <h3 className="font-display text-xl" style={{ color: "var(--ink)" }}>Your submission, annotated</h3>
-          </div>
+        <Collapsible id="piece" defaultOpen={true} borderColor="var(--border)" iconBg="var(--navy-tint)" iconColor="var(--ink)"
+          icon={<IconBook size={16} strokeWidth={2.2} />} title="Your submission, annotated" teaser={submittedText}>
           <AnnotatedText text={submittedText} highlights={feedback.highlights} revisedStory={feedback.revisedStory} />
-        </div>
+        </Collapsible>
       )}
 
       {/* One column: sections of very different heights side by side left big gaps, so they stack at full width. */}
@@ -5945,17 +5927,14 @@ function FeedbackPanelBody({ bossBeaten, tier, gradeLabel, country, interest, co
       <DevicesPanel feedback={feedback} />
       <ExamTechniquePanel feedback={feedback} />
 
-      {vocabList.length > 0 && <Collapsible id="vocab" defaultOpen={false} borderColor="var(--border)" iconBg="var(--cyan-tint)" iconColor="var(--cyan-ink)"
+      {vocabList.length > 0 && <Collapsible id="vocab" defaultOpen={true} borderColor="var(--border)" iconBg="var(--cyan-tint)" iconColor="var(--cyan-ink)"
         icon={<IconSparkle size={16} strokeWidth={2.2} />} title={`Vocabulary Upgrades — ${interestLabel} Edition`}
         teaser={vocabList.map(([term])=>term).join(", ")}>
         <VocabList items={vocabList} />
       </Collapsible>}
       </div>
-      </div>
-      </OpenSections.Provider>
-      )}
 
-      {/* Outside the fold, so families on a plan without these can see what Premium adds. */}
+      {/* So families on a plan without these can see what Premium adds. */}
       {premiumSectionsLocked && (
         <LockedFeature title="Spelling & grammar check and overall score are on Premium"
           blurb="Premium adds a dedicated spelling and grammar check for every piece, plus a whole-piece score out of 10 with the reason behind it."
@@ -6000,7 +5979,7 @@ const EXAM_BAND_META = {
 // wall of boxes) - the student/parent controls what stays open, and each
 // header always shows a one-line teaser so a collapsed section still
 // visibly "does something" rather than looking like it vanished.
-// One button that opens or closes every section on the page. Every result starts with its sections closed.
+// One button that opens or closes every section on the page. The reading result starts with its sections closed.
 function ExpandAllBar(){
   const [allOpen, setAllOpen] = useState(false);
   return (
@@ -6013,13 +5992,9 @@ function ExpandAllBar(){
   );
 }
 
-// Inside "See more feedback" every section starts open: one press shows everything.
-const OpenSections = React.createContext(false);
-
 function Collapsible({ id, icon, iconBg, iconColor, title, teaser, borderColor, defaultOpen, staticOpen, children }){
-  // Nothing is remembered between visits: each result starts with the section's own default (closed, for every section).
-  const openAll = React.useContext(OpenSections);
-  const [openState, setOpenState] = useState(!!defaultOpen || openAll);
+  // Nothing is remembered between visits: each result starts with the section's own default (open for writing, closed for reading).
+  const [openState, setOpenState] = useState(!!defaultOpen);
   const setOpen = setOpenState;
   useEffect(() => {
     const onAll = (e) => setOpenState(!!e.detail);
@@ -6061,7 +6036,7 @@ function ExamTechniquePanel({ feedback }){
   const rows = Array.isArray(feedback?.examTechnique) ? feedback.examTechnique : null;
   if (!rows || rows.length === 0) return null;
   return (
-    <Collapsible id="exam" defaultOpen={false} borderColor="var(--gold)" iconBg="var(--gold-tint)" iconColor="var(--gold-ink)"
+    <Collapsible id="exam" defaultOpen={true} borderColor="var(--gold)" iconBg="var(--gold-tint)" iconColor="var(--gold-ink)"
       icon={<IconGrad size={16} strokeWidth={2.2} />} title="Exam-Technique Scoring"
       teaser={feedback.examSummary || `${rows.length} objective${rows.length === 1 ? "" : "s"} scored`}>
       <p className="text-[12.5px] mb-4" style={{ color: "var(--ink-faint)" }}>
@@ -6165,7 +6140,7 @@ function SpellingGrammarPanel({ feedback }){
   const total = Number.isInteger(feedback?.spellingGrammarTotal) ? feedback.spellingGrammarTotal : items.length;
   const moreThanShown = total > items.length;
   return (
-    <Collapsible id="spelling" defaultOpen={false} borderColor="var(--border)"
+    <Collapsible id="spelling" defaultOpen={true} borderColor="var(--border)"
       iconBg={clean ? "var(--good-tint)" : "var(--gold-tint)"} iconColor={clean ? "var(--good)" : "var(--gold-ink)"}
       icon={clean ? <IconCheck size={15} strokeWidth={2.4} /> : <IconAlert size={15} strokeWidth={2.2} />}
       title="Spelling & Grammar Check"
@@ -6210,7 +6185,7 @@ function DevicesPanel({ feedback }){
   const usedNames = new Set(used.map((u) => u.device));
   const next = dc.tryNext && dc.tryNext.device ? dc.tryNext : null;
   return (
-    <Collapsible id="devices" defaultOpen={false} borderColor="var(--border)" iconBg="var(--gold-tint)" iconColor="var(--gold-ink)"
+    <Collapsible id="devices" defaultOpen={true} borderColor="var(--border)" iconBg="var(--gold-tint)" iconColor="var(--gold-ink)"
       icon={<IconGrid size={15} strokeWidth={2.2} />} title="Persuasive Devices (AFOREST)"
       teaser={used.length + " of " + dc.devices.length + " used" + (next ? ", try " + next.device : "")}>
       <div className="flex flex-wrap gap-1.5 mb-3" role="list" aria-label="The seven AFOREST devices">
@@ -6260,7 +6235,7 @@ function FrameworkTipPanel({ feedback }){
   // actually rewritten to apply the framework.
   if (!tip?.name || !tip?.quote || !tip?.revision) return null;
   return (
-    <Collapsible id="framework" defaultOpen={false} borderColor="var(--navy)" iconBg="var(--navy-tint)" iconColor="var(--ink)"
+    <Collapsible id="framework" defaultOpen={true} borderColor="var(--navy)" iconBg="var(--navy-tint)" iconColor="var(--ink)"
       icon={<IconGrid size={15} strokeWidth={2.2} />} title={`Framework Spotlight — ${tip.name}`} teaser={`One of your sentences, rewritten to show ${tip.name}`}>
       {tip.description && (
         <p className="text-[13px] mb-3" style={{ color: "var(--ink-faint)" }}>{tip.description}</p>
@@ -6344,7 +6319,7 @@ function ResponsesPanel({ feedback }){
   const used = new Set(revisedLabels.map(l=>l.part));
   const missing = parts.filter(p=>!used.has(p.name));
   return (
-    <Collapsible id="responses" defaultOpen={false} borderColor="var(--navy)" iconBg="var(--navy-tint)" iconColor="var(--ink)"
+    <Collapsible id="responses" defaultOpen={true} borderColor="var(--navy)" iconBg="var(--navy-tint)" iconColor="var(--ink)"
       icon={<IconGrid size={15} strokeWidth={2.2} />} title={`See ${info.name} at Work`}
       teaser="In your response, and in a model response">
       <p className="text-[13px] mb-3" style={{ color: "var(--ink-faint)" }}>{info.description}</p>
